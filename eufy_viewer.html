@@ -280,6 +280,7 @@
     </div>
 
     <!-- LOGIC -->
+    <script src="firebase-config.js"></script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, query, limitToLast, onValue, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -323,8 +324,17 @@
 
         if (DATABASE_URL.includes("PASTE_YOUR")) document.getElementById('config-warning').classList.remove('hidden');
 
-        const app = initializeApp({ databaseURL: DATABASE_URL });
-        const db = getDatabase(app);
+        import {getAuth, onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        const app = initializeApp(window.firebaseConfig);
+        const viewerAuth = getAuth(app);
+        await viewerAuth.authStateReady();
+        const leaveViewer = () => location.replace('/login.html?tool=eufy_viewer.html');
+        if (!viewerAuth.currentUser || viewerAuth.currentUser.isAnonymous) {
+            leaveViewer();
+            throw new Error('Sign in to view notifications');
+        }
+        onAuthStateChanged(viewerAuth, u => { if (!u || u.isAnonymous) leaveViewer(); });
+        const db = getDatabase(app, DATABASE_URL);
 
         // --- FILTER TOGGLING ---
 

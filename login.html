@@ -117,7 +117,7 @@
                 try {
                     await firebase.auth().signInWithEmailAndPassword(email, password);
                     // Success - Redirect to Portal
-                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
+                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
                 } catch (error) {
                     
                     submitBtn.disabled = false;
@@ -130,7 +130,7 @@
             // Check if already logged in
             firebase.auth().onAuthStateChanged((user) => {
                 if (user && !user.isAnonymous) {
-                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
+                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
                 }
             });
         });

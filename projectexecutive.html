@@ -2852,8 +2852,12 @@ function installEntrance(){
 
             if (!eufyEls.carousel) return; // Exit if widget not in DOM
 
-            const eufyApp = initializeApp({ databaseURL: EUFY_DATABASE_URL }, 'eufy-viewer');
-            const eufyDb = getDatabase(eufyApp);
+            const {getAuth: getViewerAuth} = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js");
+                const eufyApp = initializeApp(window.firebaseConfig);
+                const viewerAuth = getViewerAuth(eufyApp);
+                await viewerAuth.authStateReady();
+                if (!viewerAuth.currentUser || viewerAuth.currentUser.isAnonymous) return;
+            const eufyDb = getDatabase(eufyApp, EUFY_DATABASE_URL);
 
             // Firestore reference for settings persistence
             const fsDb = firebase.firestore();
