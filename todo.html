@@ -10,7 +10,7 @@
         if (typeof firebase !== 'undefined' && typeof firebaseConfig !== 'undefined') {
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             firebase.auth().onAuthStateChanged((user) => {
-                if (!user) window.location.href = 'login.html';
+                if (!user || user.isAnonymous) location.replace('/login.html?tool=todo.html');
             });
         }
     </script>
@@ -364,7 +364,7 @@
             getFirestore, collection, addDoc, updateDoc, deleteDoc, doc,
             onSnapshot, serverTimestamp, writeBatch
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         // --- Configuration ---
         // --- Configuration ---
@@ -416,13 +416,14 @@
             if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                 await signInWithCustomToken(auth, __initial_auth_token);
             } else {
-                await signInAnonymously(auth);
+                await auth.authStateReady();
+                if (!auth.currentUser || auth.currentUser.isAnonymous) return location.replace('/login.html?tool=todo.html');
             }
         };
         initAuth();
 
         onAuthStateChanged(auth, (user) => {
-            if (user) {
+            if (user && !user.isAnonymous) {
                 currentUser = user;
                 // SHARED PATH: artifacts/site-tasks/global/board/tasks
                 const ref = collection(db, 'artifacts', appId, 'global', 'board', 'tasks');

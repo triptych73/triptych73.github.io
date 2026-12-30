@@ -117,20 +117,20 @@
                 try {
                     await firebase.auth().signInWithEmailAndPassword(email, password);
                     // Success - Redirect to Portal
-                    window.location.href = 'projectexecutive.html';
+                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
                 } catch (error) {
-                    console.error(error);
+                    
                     submitBtn.disabled = false;
                     submitBtn.textContent = "Enter Portal";
-                    errorMsg.textContent = "Access Denied: " + error.message;
+                    errorMsg.textContent = "Unable to sign in. Check your details and try again.";
                     errorMsg.classList.remove('hidden');
                 }
             });
 
             // Check if already logged in
             firebase.auth().onAuthStateChanged((user) => {
-                if (user) {
-                    window.location.href = 'projectexecutive.html';
+                if (user && !user.isAnonymous) {
+                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
                 }
             });
         });

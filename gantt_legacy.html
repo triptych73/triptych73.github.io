@@ -316,7 +316,7 @@
 
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getAuth, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import { getFirestore, doc, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         // --- Firebase Configuration ---
@@ -428,12 +428,13 @@
                     }
                 } catch (e) {
                     try {
-                        await signInAnonymously(auth);
+                        await auth.authStateReady();
+                if (!auth.currentUser || auth.currentUser.isAnonymous) return location.replace('/login.html?tool=gantt_legacy.html');
                     } catch (anonError) {
                         console.error("Auth Failure", anonError);
                         const errorCode = anonError.code || 'UNKNOWN';
                          if (errorCode === 'auth/configuration-not-found') {
-                             this.setStatus('ENABLE ANON AUTH', 'text-alert');
+                             this.setStatus('SIGN IN REQUIRED', 'text-alert');
                         } else {
                              this.setStatus(`AUTH: ${errorCode}`, 'text-alert');
                         }
@@ -488,7 +489,7 @@
             }
 
             async saveData() {
-                if (!auth.currentUser) return;
+                if (!auth.currentUser || auth.currentUser.isAnonymous) return;
                 this.setStatus('SYNCING...', 'text-blue-400');
                 
                 const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'st_mary_project', 'main');
@@ -737,7 +738,7 @@
                 window.addEventListener('touchend', (e) => this.handleGlobalEnd(e));
                 
                 onAuthStateChanged(auth, (user) => {
-                    if (user) {
+                    if (user && !user.isAnonymous) {
                         this.setupDataListener(user);
                     }
                 });

@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'firebase/auth';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
 import { getFirestore, doc, onSnapshot, setDoc } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -20,7 +20,8 @@ export const APP_ID = 'default-app';
 
 export const signIn = async () => {
     try {
-        await signInAnonymously(auth);
+        await auth.authStateReady();
+                if (!auth.currentUser || auth.currentUser.isAnonymous) return location.replace('/login.html?tool=gantt/');
     } catch (error) {
         console.error("Firebase Auth Error", error);
     }
@@ -28,7 +29,7 @@ export const signIn = async () => {
 
 export const subscribeToData = (callback) => {
     return onAuthStateChanged(auth, (user) => {
-        if (user) {
+        if (user && !user.isAnonymous) {
             const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'st_mary_project', 'main');
             return onSnapshot(docRef, (doc) => {
                 if (doc.exists()) {
@@ -43,7 +44,7 @@ export const subscribeToData = (callback) => {
 };
 
 export const saveData = async (tasks, projectStartDate) => {
-    if (!auth.currentUser) return;
+    if (!auth.currentUser || auth.currentUser.isAnonymous) return;
     const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'st_mary_project', 'main');
 
     try {

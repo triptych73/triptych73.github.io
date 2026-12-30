@@ -121,17 +121,17 @@
                     // Success
                     window.location.href = 'drawings-viewer.html';
                 } catch (error) {
-                    console.error(error);
+                    
                     submitBtn.disabled = false;
                     submitBtn.textContent = "Enter Archive";
-                    errorMsg.textContent = "Access Denied: " + error.message;
+                    errorMsg.textContent = "Unable to sign in. Check your details and try again.";
                     errorMsg.classList.remove('hidden');
                 }
             });
 
             // Check if already logged in
             firebase.auth().onAuthStateChanged((user) => {
-                if (user) {
+                if (user && !user.isAnonymous) {
                     window.location.href = 'drawings-viewer.html';
                 }
             });

@@ -297,7 +297,7 @@
         import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         // --- Firebase Configuration ---
         const firebaseConfig = {
@@ -458,7 +458,7 @@
         }
 
         async function saveToFirebase() {
-            if (!auth.currentUser) return;
+            if (!auth.currentUser || auth.currentUser.isAnonymous) return;
 
             const tileStates = state.tiles.map(t => t.state);
 
@@ -1894,7 +1894,8 @@
         }
 
         // --- Firebase Init ---
-        signInAnonymously(auth).then(() => {
+        auth.authStateReady().then(() => {
+            if (!auth.currentUser || auth.currentUser.isAnonymous) return location.replace('/login.html?tool=bell-chamber/bell_chamber.html');
             onSnapshot(doc(db, 'artifacts', APP_ID, 'configurations', DOC_ID), (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();

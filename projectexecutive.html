@@ -1832,11 +1832,70 @@ window.mountSomersetMonitor=startMonitor;
         if (typeof firebase !== 'undefined' && typeof firebaseConfig !== 'undefined') {
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
-            firebase.auth().onAuthStateChanged((user) => {
+            // Portal session controls. Never store tokens or passwords in the activity marker.
+function protectPortalSession(user) {
+    const auth = firebase.auth();
+    const key = 'portal.activity.v1';
+    const idle = 60 * 60 * 1000;
+    let last = Date.now(), stopped = false, freshUntil = 0;
+    const read = () => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(key));
+            if (saved?.uid === user.uid && Number.isFinite(saved.at) && saved.at <= Date.now())
+                return saved.at;
+        } catch {}
+        return 0;
+    };
+    const touch = () => {
+        last = Date.now();
+        try { localStorage.setItem(key, JSON.stringify({uid:user.uid,at:last})); } catch {}
+    };
+    const exit = async () => {
+        if (stopped) return;
+        stopped = true;
+        document.getElementById('protected-content').hidden = true;
+        document.querySelectorAll('dialog[open]').forEach(d => d.close());
+        try { await auth.signOut(); }
+        finally { location.replace('login.html'); }
+    };
+    const active = () => {
+        if (stopped || auth.currentUser?.uid !== user.uid) return false;
+        if (Date.now() - Math.max(last,read()) >= idle) { exit(); return false; }
+        return true;
+    };
+    const previous = read();
+    const signedIn = Date.parse(user.metadata?.lastSignInTime || '') || 0;
+    if (previous && signedIn < previous) last = previous;
+    if (!active()) return false;
+    touch();
+    user.getIdTokenResult().then(token => {
+        freshUntil = Date.parse(token.authTime) + idle;
+    }).catch(() => {});
+    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn';
+    window.addEventListener('click', e => {
+        if (!active()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+        if (!e.target.closest?.(controls) || Date.now() < freshUntil) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (confirm('Please sign in again to use building controls. No command was sent. Sign out now?')) exit();
+    },true);
+    const activity = e => {
+        if (e.isTrusted && Date.now() - last > 15000 && active()) touch();
+    };
+    for (const type of ['pointerdown','keydown','scroll','touchstart'])
+        window.addEventListener(type,activity,{capture:true,passive:true});
+    document.addEventListener('visibilitychange',active);
+    window.addEventListener('pageshow',active);
+    setInterval(active,15000);
+    return true;
+}
+
+        firebase.auth().onAuthStateChanged((user) => {
                 const overlay = document.getElementById('loading-overlay');
                 const content = document.getElementById('protected-content');
 
-                if (user) {
+                if (user && !user.isAnonymous) {
+                    if (!protectPortalSession(user)) return;
                     // Authenticated: Show Content
                     setTimeout(() => {
                         overlay.style.opacity = '0';
@@ -2739,7 +2798,7 @@ function installEntrance(){
                     const storageRef = firebase.storage().ref(storagePath);
                     console.log('Getting download URL...');
                     const url = await storageRef.getDownloadURL();
-                    console.log('Audio URL:', url);
+                    
                     const audio = new Audio(url);
                     await audio.play();
                     console.log('Audio playing');
