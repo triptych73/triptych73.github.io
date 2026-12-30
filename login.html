@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Entrance | St Mary Somerset</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-app-compat.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-auth-compat.min.js"></script>
+    
+    
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,13 @@
                 </div>
             </div>
 
-            <button type="submit" id="submitBtn"
+            <div id="factorGroup" hidden>
+              <label for="factorCode" class="block text-left text-xs tracking-widest text-bronze uppercase">Authenticator code</label>
+              <p class="my-3 text-left text-sm text-portland">Enter the six digits from your authenticator app.</p>
+              <input type="text" id="factorCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required disabled class="w-full bg-white/5 border-b border-white/10 p-3 text-xl tracking-widest text-portland focus:outline-none focus:border-bronze">
+              <button id="startOver" type="button" class="mt-4 text-xs text-bronze underline">Back to sign in</button>
+            </div>
+            <button type="submit" id="submitBtn" disabled
                 class="w-full bg-bronze text-midnight py-4 text-xs uppercase tracking-[0.15em] hover:bg-white hover:text-midnight transition-all duration-300 shadow-lg font-bold">
                 Enter Portal
             </button>
@@ -88,53 +94,72 @@
     </div>
 
     <script src="firebase-config.js"></script>
-    <script>
-        // Init Logic
-        document.addEventListener('DOMContentLoaded', () => {
-            const loginForm = document.getElementById('loginForm');
-            const errorMsg = document.getElementById('errorMsg');
-            const submitBtn = document.getElementById('submitBtn');
+    <script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getAuth, onAuthStateChanged, signInWithEmailAndPassword, getMultiFactorResolver, TotpMultiFactorGenerator} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+const auth=getAuth(initializeApp(firebaseConfig));
+const el=id=>document.getElementById(id);
+const form=el('loginForm'), submit=el('submitBtn'),error=el('errorMsg'),code=el('factorCode');
+const initialLabel=submit.textContent.trim();
+const allowed=['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'];
+const tool=new URLSearchParams(location.search).get('tool');
+const dest=location.pathname.endsWith('/drawing-app/login.html')?'drawings-viewer.html':allowed.includes(tool)?'/'+tool:'/projectexecutive.html';
+let challenge=null, hint=null;
+function step(next) {
+  challenge=next;
+  for(const id of ['email','password']){
+    el(id).parentElement.hidden=!!next;
+    el(id).disabled=!!next;
+  }
+  el('password').value='';
+  el('factorGroup').hidden=!next;
+  code.disabled=!next;
+  code.value='';
+  submit.textContent=next?'Verify code':initialLabel;
+  error.classList.add('hidden');
+  (next?code:el('password')).focus();
+}
+function notice(message){
+ error.textContent=message;
+ error.classList.remove('hidden');
+}
+el('startOver').addEventListener('click',()=>{if(!submit.disabled)step(null)});
+onAuthStateChanged(auth,user=>{ if(user&&!user.isAnonymous) location.replace(dest) });
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(submit.disabled)return;
+ error.classList.add('hidden');
+ submit.disabled=true;
+ submit.textContent='Verifying…';
+ try {
+  if(challenge){
+   const value=code.value.trim();
+   code.value='';
+   if(!/^\d{6}$/.test(value)){notice('Enter the six digits from your authenticator.');return}
+   await challenge.resolveSignIn(TotpMultiFactorGenerator.assertionForSignIn(hint.uid,value));
+  }else{
+   await signInWithEmailAndPassword(auth,el('email').value.trim(),el('password').value);
+  }
+ }catch(e){
+  if(e.code==='auth/multi-factor-auth-required'){
+   const resolver=getMultiFactorResolver(auth,e);
+   hint=resolver.hints.find(h=>h.factorId===TotpMultiFactorGenerator.FACTOR_ID);
+   if(hint)step(resolver);
+   else notice('No supported authenticator is available. Contact the administrator.');
+  }else if(challenge && e.code==='auth/invalid-verification-code'){
+   notice('Check the code and try again.');code.focus();
+  }else if(challenge){
+   step(null);notice('Please sign in again to get a fresh challenge.');
+  }else notice('Unable to sign in. Check your details and try again.');
+ }finally{
+  el('password').value='';
+  submit.disabled=false;
+  submit.textContent=challenge?'Verify code':initialLabel;
+ }
+});
+submit.disabled=false;
 
-            if (typeof firebaseConfig === 'undefined' || !firebaseConfig.apiKey) {
-                errorMsg.textContent = "System Error: Firebase Configuration Missing.";
-                errorMsg.classList.remove('hidden');
-                return;
-            }
-
-            if (!firebase.apps.length) {
-                firebase.initializeApp(firebaseConfig);
-            }
-
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const email = document.getElementById('email').value;
-                const password = document.getElementById('password').value;
-
-                submitBtn.disabled = true;
-                submitBtn.textContent = "Verifying...";
-                errorMsg.classList.add('hidden');
-
-                try {
-                    await firebase.auth().signInWithEmailAndPassword(email, password);
-                    // Success - Redirect to Portal
-                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
-                } catch (error) {
-                    
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = "Enter Portal";
-                    errorMsg.textContent = "Unable to sign in. Check your details and try again.";
-                    errorMsg.classList.remove('hidden');
-                }
-            });
-
-            // Check if already logged in
-            firebase.auth().onAuthStateChanged((user) => {
-                if (user && !user.isAnonymous) {
-                    location.replace(['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'].includes(new URLSearchParams(location.search).get('tool')) ? '/' + new URLSearchParams(location.search).get('tool') : '/projectexecutive.html');
-                }
-            });
-        });
-    </script>
+</script>
 </body>
 
 </html>
