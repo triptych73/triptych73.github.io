@@ -210,7 +210,143 @@
         </header>
 
         <!-- Building monitoring. Read-only display, inside the authenticated portal. -->
-        <div id="somerset-monitor"></div><div class="hx hx-head" style="padding:8px 0"><button data-bm-tools="lights" type="button">Lighting controls</button><button type="button" class="hx-camera hx-primary" data-bm-tools="camera">Watch front door · 45 s</button></div>
+        <style>
+.hx,.hx-box{color:#f3efea;font:14px/1.4 'Segoe UI',system-ui,sans-serif;min-width:0}
+.hx{padding:16px}.hx-head,.hx-actions,.hx-slider{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.hx h3,.hx-box h3{font:22px Georgia,serif;color:#f6e5ce;margin:0}
+.hx small,.hx-box small,.hx-box p,.hx p{color:#beb6ac;font-size:12px;line-height:1.45}
+.hx button,.hx-box button,.hx-camera{cursor:pointer;color:#efd3a6;border:1px solid #69553f;background:#30291f;border-radius:9px;padding:8px 12px;font:600 13px/1.15 system-ui;min-height:42px;touch-action:manipulation}
+.hx button:disabled,.hx-box button:disabled{opacity:.48;cursor:default}
+#hx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:6px;margin:12px 0}
+#hx-grid button{font-size:12px;padding:5px 3px;background:#242427;border-color:#414042;color:#ded9d3}
+#hx-grid .hx-lit,.hx .hx-primary,.hx-box .hx-primary{color:#1e1c1a;background:#deb984}
+.hx-box{position:fixed;box-sizing:border-box;inset:0;width:min(calc(100vw - 18px),600px);max-width:none;max-height:94vh;max-height:94dvh;margin:auto;padding:0;background:#171718;border:1px solid #665540;border-radius:18px;overscroll-behavior:contain;overflow:auto;box-shadow:0 16px 64px #0009}
+.hx-box::backdrop{background:#080808cd}
+.hx-box header,.hx-box footer{position:sticky;padding:12px 14px;background:#1e1d1c;z-index:2}
+.hx-box header{top:0;border-bottom:1px solid #443e36}.hx-box footer{bottom:0;border-top:1px solid #443e36}
+.hx-content{padding:10px 14px}.hx-line{display:grid;align-items:center;gap:6px;grid-template-columns:72px 1fr auto auto;padding:9px 0;border-bottom:1px solid #ffffff17}
+.hx-line label{padding:10px 0;font-weight:600}.hx-box input{accent-color:#deb984;vertical-align:middle}.hx-box input[type=checkbox]{width:18px;height:18px}
+.hx-slider{grid-column:1/-1}.hx-slider input{min-width:80px;width:55%;flex:1;height:36px}
+.hx-device{display:grid;gap:6px;grid-template-columns:36px 1fr 36px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}
+.hx-device small{grid-column:2/-1}.hx summary{padding:12px 0;cursor:pointer;color:#deb984}
+.hx-actions{justify-content:flex-start}.hx-actions button{flex:1;padding:6px;font-size:12px}.hx-box #hx-message{color:#f5ce93;font-size:13px;margin-top:5px}
+.hx-camera{display:none}.entrance-admin .hx-camera{display:block}
+#hx-camera canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(90vh - 170px);max-height:calc(90dvh - 170px);margin:auto;background:#0d0e10}
+#hx-camera canvas[hidden]{display:none}#hx-live{font-size:13px;color:#efcc94;padding:12px 0}
+@media(max-width:380px){.hx-line button{padding:6px 9px}.hx-line{grid-template-columns:64px 1fr auto auto}.hx-content{padding:8px 10px}}
+#tower-panels{display:grid;grid-template-columns:1fr 1fr;grid-column:1/-1;gap:16px;margin-bottom:16px;color:#e8e5df;font:14px/1.4 Inter,system-ui,sans-serif;min-width:0}
+#tower-panels *{box-sizing:border-box}
+.tp-card{min-width:0;display:flex;flex-direction:column;border:1px solid #ffffff16;border-radius:10px;background:linear-gradient(135deg,#1b2027,#14171c 90%);padding:18px;container-type:inline-size}
+.tp-top,.tp-bottom,.tp-flex,.tp-tools,.tp-top h3,.tp-watch,.tp-key,.tp-key span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tp-top{min-height:42px;border-bottom:1px solid #ffffff16;padding-bottom:11px;margin-bottom:10px}
+.tp-top h3{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#e3c99e;margin:0}
+.tp-top svg{fill:none;stroke:currentColor;stroke-width:1.5;width:20px;height:20px}
+.tp-top>span,.tp-bottom,.tp-desk small,.tp-desk label,.tp-key,.tp-tools select,#tp-countframe{font:11px/1.5 'JetBrains Mono',monospace;color:#b9c0cc}
+.tp-bottom{border-top:1px solid #ffffff16;padding-top:7px;margin-top:auto}
+.tp-card button,.tp-card input,.tp-card select{font:inherit;min-width:0;color:inherit;border:1px solid #ffffff23;border-radius:7px;background:#ffffff05;padding:8px 10px}
+.tp-card button{cursor:pointer;touch-action:manipulation;min-height:38px}
+.tp-card button:hover:not(:disabled){background:#ffffff13}
+.tp-card button:focus-visible,.tp-card input:focus-visible{outline:2px solid #e6bd7a;outline-offset:2px}
+.tp-card button:disabled{opacity:.45;cursor:default}
+.tp-card .tp-watch,.tp-card .tp-gold{border-color:#c8a77870;background:#c8a77814;color:#edce9e;font-size:13px;min-height:36px}
+.tp-card .tp-bottom button{border:none;color:#dbbb8c;background:none;font-size:12px;padding:3px}
+.tp-card p,#tp-state{margin:5px 0 8px;color:#b6bfca;font:12px/1.5 Inter,system-ui,sans-serif}
+.tp-plan{display:grid;grid-template-columns:55% 1fr;gap:3%;align-items:center;padding:0 0 14px}
+.tp-blueprint{position:relative;width:100%;height:427px;max-width:305px;margin:auto;background:radial-gradient(ellipse,#445b711e,transparent 75%)}
+.tp-sky{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+#tp-decks{position:absolute;top:35.9%;bottom:3%;left:0;right:0;display:grid;grid-template-rows:44fr 44fr 44fr 30fr 44fr 52fr}
+.tp-floor{display:flex;align-items:stretch;padding:2px 0;gap:3px;position:relative;margin:0 19% 0 20%}
+.tp-floor>small{position:absolute;right:108%;top:50%;transform:translateY(-50%);font:10px monospace;color:#9aa7b6}
+.tp-floor>button,.tp-floor>span{display:flex;align-items:center;justify-content:center;flex:1;background:#232d38ba;border-radius:2px;font:500 13px monospace;color:#dae1eb;border:1px solid #899aad4d;padding:0;min-height:0}
+.tp-floor>span{font-size:10px;color:#8d98a8;border:0;background:transparent;letter-spacing:.09em}
+.tp-floor>button.lit{color:#ffe6b5;background:linear-gradient(0deg,#845e2f79,#dda35266);box-shadow:inset 0 0 16px #f8bc6a42,0 0 16px #edac4520;border-color:#f9c778aa}
+.tp-floor>button[aria-pressed=true]{outline:1.5px solid #f2d2a2;outline-offset:-2px;color:white}
+.tp-floor>button:disabled{background:repeating-linear-gradient(135deg,#878d9742 0 1px,transparent 1px 6px);color:#b4becd;opacity:.65}
+.tp-desk{display:flex;flex-direction:column;gap:11px;min-width:0;align-self:center}
+.tp-key{justify-content:flex-start;flex-wrap:wrap;font:11px system-ui;gap:6px 12px}
+.tp-key span{gap:4px}.tp-key i{width:9px;height:9px;border:1px solid #77808c;border-radius:2px;background:#344351}.tp-key span:first-child i{background:#d8aa68;border-color:#ffdfa5}.tp-key span:last-child i{background:linear-gradient(135deg,transparent 42%,#89919c 42% 58%,transparent 58%)}
+.tp-room{font:26px Georgia,serif;margin:3px 0 5px}
+.tp-reading{color:#e1c59a;font-size:14px}
+.tp-desk input[type=range]{width:100%;accent-color:#d8b986;padding:0;border:0;height:29px;display:block;margin:5px 0}
+.tp-desk output{color:#e9c590;font-family:monospace}
+.tp-split{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tp-groups{display:grid;gap:7px}
+.tp-groups button,#tp-set{font-size:13px;width:100%;padding:7px 4px}
+.tp-tools{margin:0 0 9px}.tp-tools strong{font:24px Georgia,serif}
+.tp-tools select{max-width:59%;font-size:13px;background:#1e232b}
+.tp-visits{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding-bottom:8px}
+#tp-strip{display:flex;flex-direction:column;gap:6px}
+#tp-strip button{display:grid;place-items:center;padding:0;position:relative;overflow:hidden;background:#0a0d11;height:62px}
+#tp-strip button[aria-pressed=true]{border:2px solid #f0c88e}
+#tp-strip canvas{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#tp-strip span{position:absolute;bottom:0;left:0;right:0;padding:7px 2px 2px;color:#fff;background:linear-gradient(transparent,#000d);font:10px monospace;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#tp-picked{min-width:0}
+#tp-scene{position:relative;width:100%;height:202px;padding:0;display:block;overflow:hidden;background:#0e1116;margin-bottom:9px}
+#tp-picture{width:100%;height:100%;object-fit:contain}
+#tp-age{position:absolute;top:8px;left:8px;font:11px monospace;border-radius:4px;background:#101419eb;color:#f4d09e;padding:3px 6px}
+.tp-tags{gap:6px;margin:9px 0}.tp-tags input{flex:1;width:50px;font-size:16px}
+.tp-directions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tp-directions button{padding:3px;font-size:12px}
+.tp-directions [aria-pressed=true],.tp-groups [aria-pressed=true]{border-color:#c3a27299;color:#f0d09c;background:#deb57414}
+#tp-state:empty{display:none}#tp-pop img{max-height:70vh;max-width:100%;margin:auto;display:block}
+#tower-panels [hidden]{display:none!important}
+@media(max-width:1000px){#tower-panels{grid-template-columns:1fr}}
+@container(max-width:420px){.tp-plan{grid-template-columns:56% 1fr;gap:1%}.tp-floor{margin:0 9% 0 16%}.tp-floor>button{font-size:11px}.tp-floor>small{font-size:9px;right:104%}.tp-sky{width:124%;left:-10%;clip-path:inset(0 9% 0 8%)}.tp-room{font-size:21px}.tp-desk{gap:9px}.tp-visits{display:block}#tp-strip{flex-direction:row;gap:4px;margin:0 0 10px}#tp-strip button{flex:1;height:58px;max-width:64px}.tp-directions button{font-size:11px}#tp-scene{height:182px}}
+@media(max-width:600px){.tp-card{padding:12px}#tower-panels{gap:12px}}
+@container(max-width:300px){.tp-floor{margin:0 6% 0 13%}.tp-floor>small{font-size:8px}.tp-floor>button{font-size:10px}.tp-top h3{font-size:11px}.tp-desk button{font-size:11px}.tp-top>span,.tp-bottom{font-size:10px}.tp-key{gap:4px}.tp-plan{gap:3%}.tp-desk p{font-size:11px}}</style><div id="somerset-monitor"><div id="tower-panels" slot="tower">
+<section class="tp-card" aria-label="Tower lighting">
+<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8zM9 20h6m-5 3h4"/></svg>Lighting</h3><span id="tp-count">Last reports</span></div>
+<div class="tp-plan">
+<div class="tp-blueprint">
+<svg class="tp-sky" viewBox="0 0 254 423" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+ <pattern id="tp-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#d4bf9b" opacity=".26"/></pattern>
+ <pattern id="tp-stone" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H28M0 7H28M14 0V7M0 7v7" fill="none" stroke="#b5c4d2" opacity=".21" stroke-width=".7"/></pattern>
+ <g id="tp-finial"><path d="M-8 87V72h2v-7l-2-2v-3h3V49l-3-4v-3h4L-2 26l-3-4 3-2L0 4l2 16 3 2-3 4 2 16h4v3l-3 4v11h3v3l-2 2v7h2v15Z" fill="#24282d"/><circle cy="3" r="1.5"/><path d="M0 8v79M-5 42H5M-6 63H6M-8 72H8"/></g>
+</defs>
+<g stroke="#a9bacb" stroke-width=".8" stroke-linejoin="round" fill="none" opacity=".6">
+<path fill="url(#tp-stone)" d="M44 415V98l-9-10h22v-9h147v9h16l-9 10v317z"/>
+<use href="#tp-finial" x="67"/><use href="#tp-finial" x="128"/><use href="#tp-finial" x="189"/>
+<path d="M32 88h191l-3 5H35ZM38 96h179M45 99h166M43 106h170M39 147h177v4H39zM52 106v41m5-41v41m141-41v41m6-41v41M108 146v-20a20 20 0 0 1 40 0v20M112 146v-20a16 16 0 0 1 32 0v20M128 110v36m-14-26h28m-30 6h32m-32 5h32m-32 5h32m-32 5h32"/>
+<path d="M43 153h10v258H43zm160 0h9v258h-9zM36 413h185v4H36zM27 421h202" fill="url(#tp-hatch)"/>
+<path d="M40 195h176m-176 44h176m-176 44h176m-176 30h176m-176 44h176" stroke-width="1.6"/>
+<path d="M5 152h245M5 196h245M5 240h245M5 284h245M5 314h245M5 358h245M5 410h245" stroke-dasharray="2 4" opacity=".5"/>
+<path d="M48 155v254m159-254v254m-79-254v129M97 362v43m51-43v43"/>
+</g></svg>
+<div id="tp-decks"></div></div>
+<div class="tp-desk">
+<div class="tp-key"><span><i></i>On</span><span><i></i>Off</span><span><i></i>Unmapped</span></div>
+<div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p></div>
+<div id="tp-dimmer" hidden><div class="tp-flex"><label for="tp-level">Brightness</label><output id="tp-value"></output></div><input id="tp-level" type="range" min="1" max="100"><button id="tp-set" class="tp-gold">Set level</button></div>
+<div class="tp-split"><button id="tp-off">Off</button><button id="tp-on">On</button></div>
+<div class="tp-groups"><button id="tp-multi">Select several</button><button id="tp-all">All mapped</button></div>
+<p id="tp-msg" role="status">Select a room to see its controls.</p>
+</div></div>
+<div class="tp-bottom"><span>Room schematic · levels 1–6</span><button id="tp-inventory">Inventory ↗</button></div>
+</section>
+<section class="tp-card" id="tp-entry" aria-label="Front door visits">
+<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h12v17M9 20V6l6-1v14l-6 1zm4-7h1"/></svg>Front door</h3><button class="tp-watch" id="tp-live" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zm12 4 6-3v10l-6-3z"/></svg>Live view</button></div>
+<div id="tp-private" hidden>
+<div class="tp-tools"><strong>People</strong><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
+<div class="tp-visits"><div id="tp-strip" aria-label="Recent visits"></div>
+<div id="tp-picked">
+<button id="tp-scene" title="Open full picture"><img id="tp-picture" hidden alt="Selected doorbell event"><span id="tp-age"></span></button>
+<div class="tp-flex"><b id="tp-date"></b><span id="tp-countframe"></span></div>
+<p id="tp-detection"></p>
+<div class="tp-directions" id="tp-presets" style="grid-template-columns:repeat(3,1fr)" aria-label="Manual labels"></div>
+<div class="tp-flex tp-tags"><input id="tp-who" type="text" placeholder="Add a name or group" aria-label="Visit label" maxlength="36" list="tp-names"><datalist id="tp-names"></datalist><button id="tp-save">Tag</button></div>
+<div class="tp-directions" id="tp-direction"></div>
+<p id="tp-saved">Manual tags stay in this browser.</p>
+</div>
+</div></div>
+<div id="tp-state" role="status">Administrator sign-in required for pictures.</div>
+<div class="tp-bottom"><span id="tp-closure">Last inferred closure</span><button id="tp-history">Door log ↗</button></div>
+</section>
+</div></div><div id="bm-tools"><dialog class="hx-box" id="tp-pop"><header class="hx-head"><h3 id="tp-caption">Inventory</h3><button id="tp-dismiss">Close</button></header><div class="hx-content" id="tp-inside"></div></dialog><dialog class="hx-box" id="hx-camera" aria-label="Entrance camera">
+<header class="hx-head"><h3>Front door</h3><button id="hx-stop" type="button">Stop &amp; close</button></header>
+<div class="hx-content"><div id="hx-live" role="status">Waiting for video</div><canvas hidden id="hx-video"></canvas>
+<div class="hx-head"><button id="hx-zoom" type="button">Zoom top</button><button type="button" id="hx-restart" hidden>Watch again</button><small>45 s maximum · No audio</small></div></div>
+</dialog></div>
         <script>
 (function(){
 const frame="<style>:host{display:block;margin-bottom:28px;--gold:#c2aa83;--light:#ebe9e2;--dim:#a3a8b2;--line:#ffffff15;--soft:#ffffff09;--green:#65cbb2;--amber:#e5b378;--mono:'JetBrains Mono',monospace;--serif:Cinzel,Georgia,serif}\n*,*:before,*:after{box-sizing:border-box}h2,h3,p{margin:0}button,input{font:inherit;color:inherit;border:none;background:none;padding:0}svg{display:block}#bm{scroll-margin-top:66px}#bm button{line-height:1.5}#bm #bm-toggle{display:flex}#bm [hidden]{display:none!important}\n#preview,#preview div,#bm .row,#bm .heading,#bm .label,#bm .legend,#bm .btn,.boundary{display:flex;align-items:center;gap:12px}\n#preview,#bm .heading,#bm .row,.boundary{justify-content:space-between}\n#preview,.boundary,footer,#bm .label,#bm .cap,#bm .stamp,#bm .badge,#bm .tabs button,#bm th,#bm .btn{font:400 11px/1.5 var(--mono);letter-spacing:.095em;text-transform:uppercase}\n#preview{height:48px;background:#0f1115f7;position:sticky;top:0;z-index:40;padding:0 24px;border-bottom:1px solid var(--line);color:#c8c9cc}\n#preview div{gap:21px}#preview b{color:var(--gold)}#preview span{border-left:1px solid #ffffff30;padding-left:21px}\n#preview em{font-style:normal;border:1px solid #baa47e5c;color:var(--gold);padding:4px 9px;border-radius:4px;background:#b69a6e0c}\n#preview a:hover{color:var(--gold)}\nbody header{padding-top:30px!important;padding-bottom:24px!important}body header>div{align-items:center!important}body header h1{margin:0 0 5px!important;font-weight:400;font-size:clamp(27px,3.15vw,43px)!important}\nbody header p{color:#9da2ab!important}body header>div>div:last-child{opacity:.65}\nbody main{opacity:.78}\n#bm,.boundary{max-width:1600px;margin:auto;padding:0 48px;min-width:0}\n.boundary{margin:42px auto 18px;color:var(--gold)}.boundary span{color:var(--dim);text-align:right;letter-spacing:.04em}\nfooter{text-align:center;padding:35px;color:var(--dim)}\n#bm{font:400 14px/1.55 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--light)}\n#bm *{box-sizing:border-box;min-width:0}\n#bm h2{font:400 clamp(22px,2vw,30px)/1.32 var(--serif);color:var(--gold);margin:0}\n#bm .stamp{font-size:11px;letter-spacing:.045em;color:var(--dim)}\n#bm .stamp time{color:#d7d9dc}\n#bm .tabs{display:flex;gap:30px;border-bottom:1px solid var(--line);margin:8px 0 20px}\n#bm button{color:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s}\n#bm button:focus-visible,#bm [tabindex]:focus-visible,#preview a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}\n#bm .tabs button{padding:12px 0;color:#a6aab4;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.09em}\n#bm .tabs button[aria-pressed=true]{color:var(--light);border-color:var(--gold)}\n#bm .tabs button:hover,#bm .btn:hover{color:#fff}\n#bm .deck{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}\n#bm article{display:flex;flex-direction:column;grid-column:span 4;background:linear-gradient(130deg,#1b1e24ec,#15181ef5);border:1px solid #ffffff15;border-radius:9px;padding:20px 22px;overflow:hidden}\n#bm article.wide{grid-column:span 8}#bm article.half{grid-column:span 6}#bm article.full{grid-column:1/-1}\n#bm .label{gap:9px;color:var(--gold);font-size:12px;letter-spacing:.1em}\n#bm .i{width:18px;height:18px;display:inline-block;flex:none;vertical-align:middle}\n#bm .badge{display:inline-flex;align-items:center;gap:6px;letter-spacing:.04em;color:var(--dim);font-size:10px}\n#bm .badge.warn{color:var(--amber)}\n#bm .badge:before,#bm .key:before{content:'';display:inline-block;vertical-align:middle;width:6px;height:6px;border-radius:50%;background:currentColor}\n#bm .btn{gap:7px;color:var(--gold);width:fit-content;letter-spacing:.055em;font-size:11px;min-height:32px}\n#bm .btn .i{width:15px;height:15px}\n#bm .value{font:400 clamp(32px,3vw,45px)/1.15 var(--serif);letter-spacing:-.02em;color:#f7f6ef}\n#bm .unit{font:400 .48em/1.2 Inter,sans-serif;color:#b5bac3;letter-spacing:0}\n#bm .metric{display:flex;flex-direction:column;gap:5px}\n#bm .metrics{display:flex;gap:clamp(20px,4vw,70px);align-items:flex-end;margin:18px 0 8px}\n#bm .minor{font:400 22px/1.25 var(--mono);color:#e0dfdc}\n#bm .cap{font-size:10px;color:var(--dim);letter-spacing:.07em}\n#bm .fine,#bm small{font:400 12px/1.55 Inter,sans-serif;color:var(--dim)}\n#bm .line{height:1px;background:var(--line);margin:15px 0}\n#bm .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--line);margin-top:auto;padding-top:10px}\n#bm .legend{font-size:12px;color:var(--dim);flex-wrap:wrap;gap:6px 19px}\n#bm .key:before{margin-right:7px;color:var(--gold)}\n#bm .mint:before{color:var(--green)}\n#bm .seg{display:flex;flex-wrap:wrap;gap:2px;background:#0e111660;border:1px solid var(--line);padding:3px;border-radius:6px}\n#bm .seg button,#bm .chip{font:400 11px/1.4 var(--mono);padding:5px 10px;border-radius:4px;color:#acb1ba}\n#bm .seg button[aria-pressed=true],#bm .chip[aria-pressed=true]{background:#c1a77c24;color:#e5c89b}\n#bm .seg button:hover,#bm .chip:hover{background:#ffffff14}\n#bm .plot{position:relative;margin:9px 0 10px;cursor:crosshair;touch-action:pan-y}\n#bm .plot svg{width:100%;display:block;overflow:visible}\n#bm .tip{position:absolute;padding:7px 11px;background:#080a0ff5;color:#fff;pointer-events:none;border:1px solid #ffffff25;border-radius:5px;font:11px/1.7 var(--mono);z-index:4;white-space:nowrap;top:7px}\n#bm .shaftbox{display:flex;gap:18px;align-items:center;flex:1;margin:12px 0 18px}\n#bm .shaft{width:34%;max-width:126px;min-width:88px;height:202px;flex:none}\n#bm .floordata{display:grid;gap:8px;flex:1}\n#bm .serif{font:400 24px/1.3 var(--serif)}\n#bm .notice{color:#e6b77f;font-size:12px;line-height:1.55}\n#bm .callout{border-left:2px solid #ac926a;padding:8px 12px;background:#cca77109;color:#c9c6bf;font-size:13px;line-height:1.6;margin:14px 0}\n#bm .pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0 12px}\n#bm .pairs .value{font-size:clamp(25px,2.05vw,34px)}\n#bm .rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:11px 0 15px}\n#bm .rooms div{text-align:center;border:1px solid var(--line);font:12px var(--mono);color:#b0b4bc;background:var(--soft);padding:7px 0;border-radius:3px}\n#bm .rooms .unmapped{border-style:dashed;color:#ebbb80}\n#bm .rooms .on{background:#b6a17d3d;color:#efd6b2}\n#bm .stack{display:grid;gap:11px;margin:16px 0}\n#bm .sub{color:var(--dim);font-size:13px}\n#bm .smallrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}\n#bm .smallrow:last-child{border-bottom:0}\n#bm .plain{color:var(--dim);font:12px/1.6 var(--mono)}\n#bm .green{color:var(--green)}\n#bm .analysis{font-size:14px;line-height:1.7;color:#c4c7cc;margin:12px 0}\n#bm strong{font-weight:500;color:#f4f1e9}\n#bm .chartrow{display:grid;grid-template-columns:52px 1fr 120px;align-items:center;gap:9px;font:12px var(--mono);margin:12px 0}\n#bm .track{background:var(--soft);height:9px;border-radius:2px}\n#bm .track div{height:100%;background:var(--gold);border-radius:2px}\n#bm .scroll{overflow:auto;max-height:440px;margin-top:12px}\n#bm table{width:100%;text-align:left;border-collapse:collapse;font-size:13px}\n#bm table th{background:#20242b;position:sticky;top:0;color:var(--dim);white-space:nowrap}\n#bm td,#bm th{padding:10px;border-bottom:1px solid var(--line);font-size:12px}\n#bm td{font-family:var(--mono);white-space:nowrap}\n#bm .diff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}\n#bm input[type=range]{width:100%;accent-color:var(--gold);margin:10px 0}\n#bm .sectionhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}\n#bm .hint{padding:14px 2px 0;color:var(--dim);font-size:12px;line-height:1.65}\n#bm .wrap{flex-wrap:wrap}\n#bm .tight{margin:10px 0}\n#bm .bars{margin-top:12px}\n#bm .fresh{color:var(--green)}\n#bm .scale{display:flex;align-items:center;justify-content:space-between}\n#bm .scale span{font-size:11px;color:var(--dim)}\n@media(max-width:1150px){#bm,.boundary{padding:0 24px}#bm .deck{gap:12px}#bm article{padding:16px}#bm .shaftbox{gap:10px}#bm .metrics{gap:24px}#bm .rooms div{font-size:11px}#bm .stamp{font-size:10px}#bm .tabs{gap:24px}#bm .label{font-size:11px}}\n@media(max-width:960px){#bm article,#bm article.half{grid-column:span 6}#bm article.wide{grid-column:1/-1}#bm .shaftbox{gap:20px}#bm .tabs{gap:20px}#bm .stamp{font-size:10px}#preview div{gap:12px}}\n@media(max-width:720px){#bm,.boundary{padding:0 15px}#bm .heading{flex-direction:column;align-items:flex-start;gap:6px}#bm .tabs{gap:0;justify-content:space-between}#bm .tabs button{font-size:10px;letter-spacing:.02em;padding:11px 0}#bm article,#bm article.half,#bm article.wide{grid-column:1/-1}#preview{padding:0 15px;font-size:10px}#preview span,#preview a[href=\"#bm\"],body header>div>div:last-child{display:none}body header{padding:21px 15px 18px!important}body header>div{padding-bottom:16px!important;align-items:flex-start!important}body header p{font-size:10px!important}#bm .metrics{justify-content:space-between;gap:9px}#bm .minor{font-size:17px}#bm .value{font-size:30px}#bm .cap{font-size:9px}#bm .label{font-size:11px;letter-spacing:.05em}#bm .badge{font-size:9px}#bm .seg button{padding:5px 7px;font-size:10px}#bm .foot{padding-top:9px}#bm .btn{min-height:36px}#bm .chartrow{grid-template-columns:44px 1fr 106px;font-size:11px}#bm .shaftbox{gap:22px}#bm .hint{font-size:11px}.boundary{font-size:10px}.boundary span{max-width:48%}#bm .diff .minor{font-size:16px}#bm .tabs{margin-bottom:14px}#bm .deck{gap:12px}#bm .row{gap:8px}}\n@media(max-width:380px){#bm article{padding:13px}#bm .tabs button{font-size:9px}#bm .minor{font-size:15px}#bm .metrics .value{font-size:25px}#bm .metrics .cap{font-size:8.5px}#bm .seg button{padding:4px 6px}#bm .label{font-size:10px}#bm .shaftbox{gap:14px}#preview div{gap:9px}}\n\n\n#bm .scroll{scrollbar-color:#5a574f #171a1f;scrollbar-width:thin}\n@media(max-width:720px){\n #bm .compact td,#bm .compact th{padding:9px 4px;font-size:11px;letter-spacing:0}\n #bm .compact th{font-size:10px;white-space:normal}\n #bm .compact .clock{display:block;color:#f5f3ed}\n #bm .compact td:has(+td+td):nth-child(2){white-space:normal}\n #bm .longtable thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}\n #bm .longtable tbody,#bm .longtable tr{display:block}\n #bm .longtable tr{padding:10px 0}\n #bm .longtable td{display:flex;align-items:center;justify-content:space-between;border:0;padding:3px 6px}\n #bm .longtable td:before{content:attr(data-title);color:var(--dim);font-size:11px}\n #bm .longtable td:first-child{background:#ffffff0b;color:var(--gold);margin-bottom:6px}\n}\n@media(max-width:375px){#bm .compact td,#bm .compact th{font-size:10px;padding:8px 3px}}\n#bm [hidden]{display:none!important}\n#bm .heading{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}\n#bm .stamp{text-align:right}\n#bm-toggle{display:inline-flex;align-items:center;gap:8px;justify-content:center;border:1px solid #c2aa834d;color:var(--gold)!important;background:#c2aa830a;padding:8px 12px;border-radius:5px;font:11px var(--mono);text-transform:uppercase;letter-spacing:.055em;min-height:38px}\n#bm-toggle:hover{background:#c2aa831a}\n#bm-toggle[aria-expanded=\"false\"] svg{transform:rotate(180deg)}\n#bm.folded .heading{padding:10px 14px 10px 18px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(120deg,#1c2027,#15181d)}\n#bm.folded h2{font-size:clamp(15px,1.45vw,21px)}\n#bm.folded .stamp{display:none}\n#bm-strip{display:flex;gap:clamp(14px,2.5vw,46px);justify-content:center;align-items:center;font:13px var(--mono);color:var(--light)}\n#bm-strip>span{display:flex;align-items:center;gap:7px;white-space:nowrap}\n#bm-strip .i{color:var(--gold);height:16px;width:16px}\n#bm-strip .stale,#bm-strip .stale .i{color:var(--amber)}\n#bm-strip small{font:11px var(--mono)}\n#bm-strip .attention{font-size:11px;color:var(--amber);cursor:pointer}\n#bm-strip .attention:hover{text-decoration:underline}\n#bm .hint.warning{color:var(--amber)}\n@media(max-width:960px){#bm .heading{grid-template-columns:1fr auto;gap:7px 10px}#bm-toggle{grid-area:1/2}#bm .stamp,#bm-strip{grid-area:2/1/3/3;text-align:left}#bm-strip{justify-content:space-between;gap:10px;padding-top:5px}#bm.folded .heading{padding:8px 13px 13px}}\n@media(max-width:570px){#bm h2{font-size:18px}#bm-toggle{font-size:10px;padding:6px 9px;gap:5px}#bm-strip{font-size:12px;gap:6px;flex-wrap:wrap}#bm-strip small{display:none}#bm-strip>span{gap:4px}#bm-strip .attention{font-size:10px}#bm.folded h2{font-size:16px}}\n@media(max-width:385px){#bm h2,#bm.folded h2{font-size:14px}#bm .heading{gap:6px}#bm-toggle{padding:5px 7px}#bm-strip{font-size:11px}#bm-strip .i{height:13px;width:13px}#bm.folded .heading{padding:7px 8px 11px}}\n</style><section id=\"bm\" aria-label=\"Building monitoring\">\n<div class=\"heading\">\n<h2>Building monitoring</h2>\n<div class=\"stamp\"><span id=\"bm-kind\">Snapshot</span> <time id=\"captured\"></time></div>\n<div id=\"bm-strip\" hidden aria-live=\"polite\">Waiting for readings</div>\n<button type=\"button\" id=\"bm-toggle\" aria-expanded=\"true\" aria-controls=\"bm-detail\"><span>Minimise</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"m3 10 5-5 5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/></svg></button>\n</div>\n<div id=\"bm-detail\"><div class=\"tabs\" id=\"bm-tabs\" aria-label=\"Monitoring views\"></div>\n<div id=\"bm-content\"></div></div>\n</section>\n";
@@ -286,9 +422,7 @@ function liftCard(){
  return card('lift','Lift',badge(stale?'Stale signal':'Last report',stale),`<div class="shaftbox">${shaft()}<div class="floordata">${cap('Last reported')}<div class="value">Level ${S[1]}</div><span class="plain">${when(S[0])}</span><div class="notice">${door?'Door position unconfirmed':stale?'Current position unconfirmed':'State · '+clean(S[2])}</div><div style="border-top:1px solid var(--line);padding-top:9px">${fine('Last logged movement')}<br>${f[4]==='RELEVEL'?'Re-level':`L${f[1]} → L${f[2]}`} · ${f[3].toFixed(1)} s <span class="plain">${time(f[0])}</span></div></div></div>${view===1?levels():''}${foot('Lift · 4 stops',view===0?btn(1,'Lift history'):btn(2,'Power'))}`)
 }
 function ambient(){return card('temp','Climate',badge(T-c[0]>1800000?'Stale report':'Tuya',T-c[0]>1800000),`<div class="pairs">${metric('Air temperature',c[1].toFixed(2),'°C',true)}${metric('Humidity',c[2].toFixed(1),'%',true)}</div>${plot('mini','Recent air temperature in degrees Celsius')}${foot(when(c[0]),btn(3,'Trends'))}`)}
-function lighting(){return card('light','Lighting',badge('Last · '+when(Math.max(...H.map(h=>h[3]||0)))),`<div class="tight"><span class="serif">${lit} reported on</span> ${fine(' · '+H.length+' devices')}</div><div class="rooms">${[11,12,13,21,41,42,51,52,61,62].map(n=>{let h=H.find(r=>hxMapped(r)&&r[1].startsWith('R'+n+' ')&&/Relay|Dimmer/.test(r[1]));return `<div class="${!h?'unmapped':h[2]>0?'on':''}" title="${h?clean(h[1])+' · '+(h[2]??'—')+'%':'No output mapped'}">R${n}</div>`}).join('')}</div>${foot('R62 has no mapped output', '<button class="btn" data-bm-tools="lights">Controls</button>' )}`)}
-function access(){return card('door','Entrance',badge('Audio'),`<div class="stack"><div>${cap('Last inferred closure')}<div class="serif">${close?when(close[0]):'Unknown'}</div></div>${ '<button class="btn hx-watch" data-bm-tools="camera">Watch live · 45 s</button>' }</div>${foot('Alarm status unknown',btn(4,'Access log'))}`)}
-function overview(){return powerPanel(false)+liftCard()+ambient()+lighting()+access()}
+function overview(){return powerPanel(false)+liftCard()+ambient()}
 const bars=(items,suffix='')=>`<div class="bars">${items.map(([label,n,total])=>`<div class="chartrow"><span>${clean(label)}${suffix}</span><div class="track"><div style="width:${total?100*n/total:0}%"></div></div><span style="text-align:right">${total?Math.round(100*n/total)+'%  · '+n+'/'+total:'No stops'}</span></div>`).join('')}</div>`;
 function lift(){
  const show=L.filter(x=>!ui.history||x[4]===['','TRIP','RELEVEL'][ui.history]),count=type=>dayL.filter(x=>x[4]===type).length;
@@ -401,8 +535,10 @@ root.querySelectorAll('[data-plot]').forEach(el=>{
 })
 }
 function render(){
+ const lastClose=document.getElementById('tp-closure');
+ if(lastClose)lastClose.textContent=close?'Possible closure · '+when(close[0]):'Closure time unknown';
  tabs.innerHTML=titles.map((v,i)=>`<button aria-pressed="${view===i}" data-page="${i}">${v}</button>`).join('');
- content.innerHTML=`${D.offline?'<div class="notice">Cached readings. Check the connection before relying on timestamps.</div>':''}<div class="deck">${[overview,lift,energy,climate,systems][view]()}</div><div class="hint">${D.offline?'Cached readings · ':''}Times in GMT · Monitoring only. ${view===0?'Open Systems to check the age of each source.':'Building controls are below.'}</div>`;
+ content.innerHTML=`${D.offline?'<div class="notice">Cached readings. Check the connection before relying on timestamps.</div>':''}${[0,4].includes(view)?'<slot name="tower"></slot>':''}<div class="deck">${[overview,lift,energy,climate,systems][view]()}</div><div class="hint">${D.offline?'Cached readings · ':''}Chart times in GMT. ${view===0?'Open Systems to check the age of each source.':'Open Overview for room controls.'}</div>`;
  if(view===1){impact();$('#timer').oninput=e=>{ui.timer=+e.target.value;impact()}}
  draw();
 }
@@ -725,48 +861,7 @@ window.mountSomersetMonitor=startMonitor;
                             </div>
                         </div>
 
-                        <section class="glass-panel rounded-lg hx" id="bm-tools">
-<style>
-.hx,.hx-box{color:#f3efea;font:14px/1.4 'Segoe UI',system-ui,sans-serif;min-width:0}
-.hx{padding:16px}.hx-head,.hx-actions,.hx-slider{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.hx h3,.hx-box h3{font:22px Georgia,serif;color:#f6e5ce;margin:0}
-.hx small,.hx-box small,.hx-box p,.hx p{color:#beb6ac;font-size:12px;line-height:1.45}
-.hx button,.hx-box button,.hx-camera{cursor:pointer;color:#efd3a6;border:1px solid #69553f;background:#30291f;border-radius:9px;padding:8px 12px;font:600 13px/1.15 system-ui;min-height:42px;touch-action:manipulation}
-.hx button:disabled,.hx-box button:disabled{opacity:.48;cursor:default}
-#hx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:6px;margin:12px 0}
-#hx-grid button{font-size:12px;padding:5px 3px;background:#242427;border-color:#414042;color:#ded9d3}
-#hx-grid .hx-lit,.hx .hx-primary,.hx-box .hx-primary{color:#1e1c1a;background:#deb984}
-.hx-box{position:fixed;box-sizing:border-box;inset:0;width:min(calc(100vw - 18px),600px);max-width:none;max-height:94vh;max-height:94dvh;margin:auto;padding:0;background:#171718;border:1px solid #665540;border-radius:18px;overscroll-behavior:contain;overflow:auto;box-shadow:0 16px 64px #0009}
-.hx-box::backdrop{background:#080808cd}
-.hx-box header,.hx-box footer{position:sticky;padding:12px 14px;background:#1e1d1c;z-index:2}
-.hx-box header{top:0;border-bottom:1px solid #443e36}.hx-box footer{bottom:0;border-top:1px solid #443e36}
-.hx-content{padding:10px 14px}.hx-line{display:grid;align-items:center;gap:6px;grid-template-columns:72px 1fr auto auto;padding:9px 0;border-bottom:1px solid #ffffff17}
-.hx-line label{padding:10px 0;font-weight:600}.hx-box input{accent-color:#deb984;vertical-align:middle}.hx-box input[type=checkbox]{width:18px;height:18px}
-.hx-slider{grid-column:1/-1}.hx-slider input{min-width:80px;width:55%;flex:1;height:36px}
-.hx-device{display:grid;gap:6px;grid-template-columns:36px 1fr 36px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff14}
-.hx-device small{grid-column:2/-1}.hx summary{padding:12px 0;cursor:pointer;color:#deb984}
-.hx-actions{justify-content:flex-start}.hx-actions button{flex:1;padding:6px;font-size:12px}.hx-box #hx-message{color:#f5ce93;font-size:13px;margin-top:5px}
-.hx-camera{display:none}.entrance-admin .hx-camera{display:block}
-#hx-camera canvas{display:block;max-width:100%;width:auto;height:auto;max-height:calc(90vh - 170px);max-height:calc(90dvh - 170px);margin:auto;background:#0d0e10}
-#hx-camera canvas[hidden]{display:none}#hx-live{font-size:13px;color:#efcc94;padding:12px 0}
-@media(max-width:380px){.hx-line button{padding:6px 9px}.hx-line{grid-template-columns:64px 1fr auto auto}.hx-content{padding:8px 10px}}
-</style>
-<div class="hx-head"><h3>Lighting</h3><button id="hx-open" class="hx-primary" type="button">Control lights</button></div>
-<div id="hx-grid"></div><p id="hx-count">Waiting for reports</p><small>Last reported levels · R62 has no mapped output</small>
-<dialog class="hx-box" id="hx-dialog" aria-label="Lighting controls">
-<header><div class="hx-head"><h3>Lighting</h3><button id="hx-close" type="button">Close</button></div><small id="hx-access">Checking access</small></header>
-<div class="hx-content"><p>Last reported levels and changes. On sets full brightness. Adjust a slider, then tap Set to dim.</p>
-<div id="hx-rows"></div>
-<p>R62 has a switch input only. No output is assigned.</p>
-<details><summary id="hx-devices">Inventory</summary><div id="hx-inventory"></div></details></div>
-<footer><div class="hx-actions"><button type="button" data-write id="hx-select">Select all mapped</button><button type="button" data-write data-bulk id="hx-off">Selection off</button><button type="button" data-write data-bulk id="hx-on">Selection on</button></div><small id="hx-selected"></small><div role="status" id="hx-message"></div></footer>
-</dialog>
-<dialog class="hx-box" id="hx-camera" aria-label="Entrance camera">
-<header class="hx-head"><h3>Front door</h3><button id="hx-stop" type="button">Stop &amp; close</button></header>
-<div class="hx-content"><div id="hx-live" role="status">Waiting for video</div><canvas hidden id="hx-video"></canvas>
-<div class="hx-head"><button id="hx-zoom" type="button">Zoom top</button><button type="button" id="hx-restart" hidden>Watch again</button><small>45 s maximum · No audio</small></div></div>
-</dialog>
-</section>
+                        
 </div>
 <!-- Second Row: Doorbell & Home Security -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -2224,79 +2319,67 @@ window.mountSomersetMonitor=startMonitor;
             };
 
             // --- HELVAR CONTROL LOGIC (Updated) ---
-            function initHelvarControl() {
- const panel=document.getElementById('bm-tools'), db=firebase.firestore(), auth=firebase.auth();
- if(panel.dataset.init||!auth.currentUser)return;
- panel.dataset.init='1';
- for(const dialog of panel.querySelectorAll('dialog'))document.body.append(dialog);
+            function initHelvarControl(){
+ const host=document.getElementById('somerset-monitor'),panel=document.getElementById('tower-panels');
+ if(!host||!panel||panel.dataset.ready)return;
+ panel.dataset.ready='1';
+ const db=firebase.firestore(),auth=firebase.auth(),uid=auth.currentUser?.uid;
+ if(!uid)return;
+ const q=id=>document.getElementById('tp-'+id);
+ for(const dialog of document.querySelectorAll('#bm-tools dialog'))document.body.append(dialog);
  installEntrance();
- const uid=auth.currentUser.uid;
  const rooms={R11:11,R12:18,R13:28,R21:22,R41:21,R42:14,R51:20,R52:12,R61:19};
- const keys=Object.keys(rooms), chosen=new Set(), reports=new Map();
- const q=id=>document.getElementById('hx-'+id), notice=q('message'), sheet=q('dialog');
- const level=d=>Number.isInteger(d?.level)&&d.level>=0&&d.level<=100?d.level:null;
- const dim=r=>[18,28].includes(rooms[r]);
- let owner=false,online=false,pending=false,closed=false,receipt=null;
- const valid=r=>reports.has(r);
+ const keys=Object.keys(rooms),reports=new Map(),picked=new Set(['R12']),dim=r=>[18,28].includes(rooms[r]);
+ const valid=r=>reports.has(r),level=d=>Number.isInteger(d?.level)&&d.level>=0&&d.level<=100?d.level:null;
+ const notice=q('msg');
+ let owner=false,closed=false,online=false,pending=false,receipt=null,multi=false,devices=[],stopPeople=()=>{},edited=false;
  const can=()=>!closed&&online&&owner&&!pending&&navigator.onLine&&auth.currentUser?.uid===uid;
+ const date=t=>t?.toDate?.().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})||'No report';
+ const add=(parent,type,text)=>{let el=document.createElement(type);el.textContent=text;parent.append(el);return el};
+ function pop(title){
+    q('caption').textContent=title;q('inside').replaceChildren();q('pop').showModal();return q('inside');
+ }
+ q('dismiss').onclick=()=>q('pop').close();
+ for(const [i,row] of [['6',['R62','R61']],['5',['R52','R51']],['4',['R42','R41']],['3',[]],['2',['R21']],['1',['R13','R12','R11']]]){
+    let floor=add(q('decks'),'div','');floor.className='tp-floor';add(floor,'small','L'+i);
+    if(!row.length)add(floor,'span','SERVICES');
+    row.forEach(r=>{
+      let b=add(floor,'button',r);b.id='tp-'+r;b.disabled=true;
+      b.onclick=()=>{if(!multi)picked.clear();if(picked.has(r))picked.delete(r);else picked.add(r);changed()};
+    });
+ }
+ function changed(){edited=false;notice.textContent=multi?'Select rooms in the tower.':'Select a room to see its controls.';refresh()}
+ q('all').onclick=()=>{picked.clear();multi=true;keys.filter(valid).forEach(r=>picked.add(r));changed()};
+ q('multi').onclick=()=>{multi=!multi;picked.clear();changed()};
+ q('set').onclick=()=>send([...picked],Number(q('level').value));
+ q('off').onclick=()=>send([...picked],0);q('on').onclick=()=>send([...picked],100);
+ q('level').oninput=()=>{edited=true;q('value').textContent=q('level').value+'%'};
  function refresh(){
-   q('access').textContent=!online?'Waiting for server readings':!owner?'Read only · administrator controls':pending?'Submitting…':'Administrator · select lights or set a dimmer';
-   sheet.querySelectorAll('[data-write]').forEach(el=>el.disabled=!can()||(el.dataset.room&&!valid(el.dataset.room))||(el.hasAttribute('data-bulk')&&!chosen.size));
-   q('selected').textContent=chosen.size+' selected';
-   q('select').textContent=chosen.size===reports.size&&chosen.size?'Clear selection':'Select all mapped';
+    let n=0,known=0;
+    for(const r of [...keys,'R62']){
+       const b=q(r),l=level(reports.get(r));
+       b.disabled=!valid(r)||pending;b.classList.toggle('lit',l>0);
+       b.setAttribute('aria-pressed',String(picked.has(r)));
+       b.title=r+' · '+(!valid(r)?'No mapped output':l===null?'Unknown':l+'%');
+       b.setAttribute('aria-label',b.title);
+       if(l>0)n++;if(l!==null)known++;
+    }
+    q('count').textContent=n+' on · '+known+' reported';
+    const list=[...picked],single=list.length===1,r=list[0],one=reports.get(r),l=level(one);
+    q('floor').textContent=single?'Level '+r[1]:'Lighting group';
+    q('room').textContent=single?r:!list.length?'Select rooms':list.length+' rooms';
+    q('reading').textContent=single?(l===null?'Unknown':l===0?'Last report · Off':'Last report · '+l+'%'):list.join(' · ');
+    q('time').textContent=single?date(one?.timestamp):'';
+    const adjustable=list.length&&list.every(dim);
+    q('dimmer').hidden=!adjustable;
+    if(adjustable&&!edited){q('level').value=single&&l>0?l:50;q('value').textContent=q('level').value+'%'}
+    q('multi').textContent=multi?'Single room':'Select several';
+    q('multi').setAttribute('aria-pressed',String(multi));
+    for(const k of ['off','on','set','level'])q(k).disabled=!can()||!list.length||list.some(r=>!valid(r));
+    q('multi').disabled=q('all').disabled=pending||!reports.size;
+    if(!owner||!online)notice.textContent=!online?'Waiting for server reports.':'Read-only lighting reports.';
+    else if(notice.textContent==='Read-only lighting reports.'||notice.textContent==='Waiting for server reports.')notice.textContent='Tap a room to select it.';
  }
- function open(room){
-   if(closed)return;
-   if(!sheet.open)sheet.showModal();
-   if(room&&valid(room)){
-     chosen.clear();chosen.add(room);
-     q('rows').querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=x.value===room);
-     q('line-'+room).scrollIntoView({block:'center'});
-   }
-   refresh();
- }
- function create(name,text,attrs={}){
-   const el=document.createElement(name);el.textContent=text;
-   for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
-   return el;
- }
- function button(text,fn,attrs={}){
-   const b=create('button',text,{type:'button',...attrs});
-   b.onclick=fn;return b;
- }
- for(const room of [...keys,'R62']){
-   const tile=button(room,()=>open(room),{id:'hx-tile-'+room});
-   tile.disabled=true;q('grid').append(tile);
-   if(room==='R62'){tile.textContent='R62 · —';tile.title='No output mapped';continue}
-   const line=create('div','',{class:'hx-line',id:'hx-line-'+room});
-   const lab=create('label',''),check=create('input','',{type:'checkbox',value:room,'data-room':room,'data-write':''});
-   check.onchange=()=>{if(check.checked)chosen.add(room);else chosen.delete(room);refresh()};
-   lab.append(check,document.createTextNode(' '+room));
-   const info=create('small','Unknown',{id:'hx-state-'+room});
-   const attrs={'data-write':'','data-room':room};
-   line.append(lab,info,button('Off',()=>send([room],0),attrs),button('On',()=>send([room],100),attrs));
-   if(dim(room)){
-     const slider=create('input','',{type:'range',min:1,max:100,value:50,'aria-label':room+' brightness',...attrs});
-     const set=button('Set 50%',()=>send([room],Number(slider.value)),attrs);
-     slider.oninput=()=>{set.textContent='Set '+slider.value+'%';slider.dataset.edited='1'};
-     const bar=create('div','',{class:'hx-slider'});bar.append(slider,set);line.append(bar);
-   }
-   q('rows').append(line);
- }
- q('select').onclick=()=>{
-   const all=chosen.size===reports.size;chosen.clear();
-   q('rows').querySelectorAll('input[type=checkbox]').forEach(x=>{x.checked=!all&&valid(x.value);if(x.checked)chosen.add(x.value)});
-   refresh();
- };
- q('on').onclick=()=>send([...chosen],100);q('off').onclick=()=>send([...chosen],0);
- q('close').onclick=()=>sheet.close();
- q('open').onclick=()=>open();
- function onClick(e){
-   const a=e.composedPath().find(x=>x.dataset?.bmTools);
-   if(a?.dataset.bmTools==='lights')open();
-   if(a?.dataset.bmTools==='camera'&&owner)window.entranceViewer?.();
- }
- document.addEventListener('click',onClick);
  async function send(list,pct){
    if(!can()||!list.length||list.some(r=>!valid(r)||(!dim(r)&&pct!==0&&pct!==100))||!Number.isInteger(pct)||pct<0||pct>100)return;
    if(list.length>1&&!confirm('Set '+list.join(', ')+' to '+(pct?'full brightness':'off')+'?'))return;
@@ -2318,52 +2401,155 @@ window.mountSomersetMonitor=startMonitor;
    }catch{notice.textContent='Request unconfirmed. Check reports before retrying.'}
    finally{pending=false;refresh()}
  }
- const sub=db.collection('helvar_devices').orderBy('addr').onSnapshot({includeMetadataChanges:true},snap=>{
-   online=!snap.metadata.fromCache;
-   reports.clear();q('inventory').replaceChildren();
-   const docs=snap.docs.map(x=>x.data()).sort((a,b)=>a.subnet-b.subnet||a.addr-b.addr);
-   for(const d of docs){
-     const room=keys.find(r=>Number(d.subnet)===1&&Number(d.addr)===rooms[r]&&d.name===r+(dim(r)?' Dimmer':' Relay'));
-     if(room)reports.set(room,d);
-     const stamp=d.timestamp?.toDate?.();
-     const row=create('div','',{class:'hx-device'});
-     row.append(create('span',d.subnet+'.'+d.addr),create('span',String(d.name||'Unnamed')),create('span',room&&level(d)!==null?level(d)+'%':'—'),create('small',stamp?stamp.toLocaleString('en-GB'):'No report'));
-     q('inventory').append(row);
+ 
+ q('inventory').onclick=()=>{
+   const box=pop('Lighting inventory');
+   add(box,'p','R62 has a switch input only. The nine mapped rooms use last reported levels.');
+   for(const x of devices){
+     const line=add(box,'div','');line.className='hx-device';
+     [x.subnet+'.'+x.addr,x.name,level(x)===null?'—':x.level+'%',date(x.timestamp)].forEach((text,i)=>add(line,i===3?'small':'span',text));
    }
-   let lit=0,known=0;
-   for(const r of keys){
-     const d=reports.get(r),l=level(d),tile=q('tile-'+r);
-     if(!d)chosen.delete(r);
-     if(l!==null)known++;
-     if(l>0)lit++;
-     const v=l===null?'?':l===0?'Off':dim(r)?l+'%':'On';
-     tile.disabled=!d;tile.textContent=r+' · '+v;tile.classList.toggle('hx-lit',l>0);
-     const stamp=d?.timestamp?.toDate?.();
-     q('state-'+r).textContent=v+' · '+(stamp?stamp.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'No report');
-     const slider=q('line-'+r).querySelector('input[type=range]');
-     if(slider&&l>0&&!slider.dataset.edited){slider.value=l;slider.nextElementSibling.textContent='Set '+l+'%'}
+ };
+ q('history').onclick=()=>{
+    const ctl=document.getElementById('building-controls');ctl.open=true;
+    document.getElementById('eufy-widget-container').scrollIntoView({block:'center',behavior:'smooth'});
+ };
+ q('live').onclick=()=>{if(owner&&!closed)window.entranceViewer()};
+ const sub=db.collection('helvar_devices').orderBy('addr').onSnapshot({includeMetadataChanges:true},snap=>{
+   online=!snap.metadata.fromCache;reports.clear();
+   devices=snap.docs.map(x=>x.data()).sort((a,b)=>a.subnet-b.subnet||a.addr-b.addr);
+   for(const d of devices){
+     const r=keys.find(r=>Number(d.subnet)===1&&Number(d.addr)===rooms[r]&&d.name===r+(dim(r)?' Dimmer':' Relay'));
+     if(r)reports.set(r,d);
    }
    if(receipt&&receipt.list.every(r=>level(reports.get(r))===receipt.pct&&reports.get(r)?.timestamp?.toMillis?.()>=receipt.time-1500)){
-     notice.textContent='New report matches the requested level.';receipt=null;
+      notice.textContent='New report matches the requested level.';receipt=null;
    }
-   q('count').textContent=lit+' reported on · '+known+' known';
-   q('devices').textContent='Inventory · '+docs.length+' devices';
-   refresh();
+   refresh()
  },()=>{online=false;refresh()});
  db.collection('entrance_live').doc('request').get({source:'server'}).then(()=>{
-   if(closed)return;
-   owner=true;refresh();document.body.classList.add('entrance-admin');
-   document.getElementById('somerset-monitor')?.shadowRoot?.host?.setAttribute('data-owner','yes');
+   if(closed)return;owner=true;document.body.classList.add('entrance-admin');refresh();q('live').hidden=false;
+   stopPeople=visitPanel(db,uid,q,pop);
  }).catch(()=>refresh());
  const invalidate=()=>{online=false;refresh()};
  window.addEventListener('offline',invalidate);
  auth.onAuthStateChanged(u=>{
    if(u?.uid===uid)return;
-   closed=true;sub();sheet.close();window.removeEventListener('offline',invalidate);
-   document.removeEventListener('click',onClick);document.body.classList.remove('entrance-admin');
-   document.getElementById('somerset-monitor')?.removeAttribute('data-owner');refresh();
+   closed=true;document.body.classList.remove('entrance-admin');sub();stopPeople();q('pop').close();q('inside').replaceChildren();panel.remove();window.removeEventListener('offline',invalidate);
  });
  refresh();
+}
+function visitPanel(db,uid,q,pop){
+ const store='somerset.visit-tags.v1.'+uid,kind=['Entry','Exit','Passing','Uncertain'];
+ const collection=db.collection('entrance_live'),ctrl=collection.doc('peopleRequest');
+ let tags={},items=[],groups=[],selected=null,key=null,current='',dead=false,timer,off=()=>{},requested=false;
+ try{tags=JSON.parse(localStorage.getItem(store)||'{}')||{}}catch{}
+ const fields=e=>tags[e.ms]||{};
+ const who=e=>fields(e).name||'';
+ const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+ const state=t=>q('state').textContent=t;
+ const controls=[];
+ function record(k,v){
+   if(!selected)return;
+   tags[selected.ms]={...fields(selected),[k]:v};
+   try{localStorage.setItem(store,JSON.stringify(tags));q('saved').textContent='Tag saved in this browser.'}
+   catch{q('saved').textContent='Browser storage unavailable. Temporary tag only.'}
+   q('filter').value='';draw()
+ }
+ kind.forEach((name,i)=>{
+   const b=document.createElement('button');b.textContent=name;b.onclick=()=>record('movement',name);
+   controls.push(b);q('direction').append(b)
+ });
+ q('save').onclick=()=>record('name',q('who').value.trim());
+ q('who').onkeydown=e=>{if(e.key==='Enter')q('save').click()};
+ q('filter').onchange=()=>{selected=null;draw()};
+ q('scene').onclick=()=>{
+   if(!selected)return;
+   const box=pop(q('date').textContent),img=new Image();
+   img.src=q('picture').src;img.alt='Doorbell event';box.append(img)
+ };
+ function thumb(e,button){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=160;button.append(canvas);
+    const img=new Image();
+    img.onload=()=>{
+      const w=img.naturalWidth,h=img.naturalHeight,[x,y,z]=e.box||[.5,h>w?.29:.5,1];
+      const side=Math.min(w,h,Math.max(36,z*Math.min(w,h)));
+      const start=(v,n)=>Math.max(0,Math.min(n-side,v*n-side/2));
+      canvas.getContext('2d').drawImage(img,start(x,w),start(y,h),side,side,0,0,160,160);
+    };
+    img.src='data:image/jpeg;base64,'+e.image;
+ }
+ function draw(){
+   const filter=q('filter'),val=filter.value;
+   filter.replaceChildren(new Option('All visits',''),new Option('Untagged','-'));
+   q('names').replaceChildren();
+   const names=[...new Set([...Object.values(tags).map(x=>x.name).filter(Boolean),...groups])].sort();
+   for(const name of names){
+      if(items.some(e=>who(e)===name))filter.add(new Option(name,'#'+name));
+      q('names').append(new Option(name,name));
+   }
+   if([...filter.options].some(o=>o.value===val))filter.value=val;
+   const list=items.filter(e=>!filter.value||(filter.value==='-'?!who(e):who(e)===filter.value.slice(1)));
+   q('strip').replaceChildren();q('private').hidden=!items.length;
+   q('picked').hidden=!list.length;
+   if(!list.length){state(items.length?'No visits match this filter.':'No person images received yet.');return}
+   const a=selected=list.find(x=>x.ms===selected?.ms)||list[0];
+   for(const e of list){
+      const b=document.createElement('button');b.setAttribute('aria-pressed',String(e===a));
+      b.title=new Date(e.ms).toLocaleString('en-GB');b.setAttribute('aria-label',(who(e)||'Visit')+' · '+b.title);
+      thumb(e,b);const caption=document.createElement('span');
+      caption.textContent=who(e)||new Date(e.ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      b.append(caption);b.onclick=()=>{selected=e;draw()};q('strip').append(b);
+   }
+   q('picture').src='data:image/jpeg;base64,'+a.image;q('picture').hidden=false;
+   q('date').textContent=new Date(a.ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+   q('countframe').textContent=a.count===1?'1 image':a.count+' images';
+   q('age').textContent=a.source==='Archive'?'Phone archive':'Doorbell event';
+   q('who').value=who(a);
+   q('presets').replaceChildren();
+   for(const name of groups){
+     const el=document.createElement('button');el.textContent=name;el.setAttribute('aria-pressed',String(who(a)===name));el.onclick=()=>record('name',name);q('presets').append(el)
+   }
+   const chosen=fields(a).movement||a.prediction;
+   controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(chosen===kind[i])));
+   q('detection').textContent=(fields(a).movement?'Marked manually':a.prediction==='Uncertain'?'Direction unknown':'Estimated movement')+(a.door?' · Door sound nearby':'');
+   state(items[0].source==='Archive'?'Showing archived alerts. Waiting for a new person event.':'');
+ }
+ async function load(){
+   if(dead||document.hidden||requested)return;
+   requested=true;
+   if(!items.length)state('Loading private pictures…');
+   try{
+     const id=current=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+     key=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['unwrapKey','wrapKey']);
+     const pub=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('spki',key.publicKey))));
+     if(dead)return;
+     off();off=collection.doc('people').onSnapshot(async snap=>{
+        const x=snap.data();
+        if(dead||current!==id||x?.session!==id||snap.metadata.fromCache)return;
+        try{
+          const aes=await crypto.subtle.unwrapKey('raw',bytes(x.wrapped),key.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
+          const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(x.iv),additionalData:new TextEncoder().encode(id)},aes,bytes(x.body));
+          if(dead||id!==current)return;
+          const data=JSON.parse(new TextDecoder().decode(plain)),list=data.visits||data;
+          groups=data.groups||['A','B','C'];
+          const newer=items.length&&list[0]?.ms>items[0].ms;
+          items=list;clearTimeout(timer);off();key=null;requested=false;
+          if(newer){selected=null;q('filter').value='';q('saved').textContent='New person alert'}
+          draw()
+        }catch{state('Unable to display the latest pictures.')}
+     },()=>state('Private pictures unavailable.'));
+     timer=setTimeout(()=>{off();requested=false;if(!dead)state('No update from the PC. Refresh to retry.')},18000);
+     await db.runTransaction(async tx=>{
+       await tx.get(ctrl);if(dead||id!==current)throw Error();
+       tx.set(ctrl,{session:id,key:pub,started:firebase.firestore.FieldValue.serverTimestamp(),watch:true})
+     },{maxAttempts:1});
+   }catch{requested=false;state('Private pictures unavailable.')}
+ }
+ const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache)load()},()=>state('Unable to receive person alerts.'));
+ const show=()=>{if(!document.hidden)load()};
+ document.addEventListener('visibilitychange',show);
+ return ()=>{dead=true;clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
 function installEntrance(){
  const db=firebase.firestore(),auth=firebase.auth(), uid=auth.currentUser?.uid;
