@@ -6,6 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>St Mary Somerset | Construction Portal</title>
 <script>
+// Monetary amounts are pence. Only aggregate the standing charge once per represented day.
+function planFor(source,override,day){
+ const valid=v=>Number.isFinite(v)&&v>=0&&v<=999;
+ const ok=v=>v&&valid(v.rate)&&valid(v.standing)&&v.rate>0;
+ const local=ok(override);
+ const p=local?override:source;
+ if(!ok(p))return null;
+ if(!local&&(!/^\d{4}-\d{2}-\d{2}$/.test(p.end)||day>p.end||!Number.isFinite(p.vat)||p.vat<0||p.vat>100))return null;
+ return {rate:p.rate,standing:p.standing,local,end:local?'':p.end,name:local?'Device estimate':String(p.name||'Building tariff').slice(0,80),vat:local?null:p.vat}
+}
+function billed(p,kwh,days=0){
+ if(!p||!Number.isFinite(kwh)||kwh<0||!Number.isInteger(days)||days<0)return '—';
+ const cents=Math.round((kwh*p.rate+days*p.standing)*100000)/100000;
+ return '£'+(Math.round(cents)/100).toFixed(2)
+}
+function planEnd(x){
+ return new Date(x+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+}
+
+</script>
+<script>
 (()=>{
  let requested=new URLSearchParams(location.search).get('building')==='1';
  const key='somerset.building.return';
@@ -620,6 +641,12 @@
 #tp-inside .td-layer input{width:100%}
 @media(max-width:540px){#td-home .ts-rail button,#td-home #td-stars button{min-height:39px}}
 
+#tp-inside .ts-line .td-line{flex-wrap:wrap}
+#tp-inside .ts-line .td-line span{flex:1 1 165px}
+#tp-inside .ts-line .td-line select{max-width:100%;width:auto}
+#tp-inside .ts-line small[data-sound-time]{display:block;color:#99ccda;margin-block:5px}
+#tp-inside .td5-about{padding-block:10px}
+#tp-inside .td5-about .td-buttons label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 </style><div id="somerset-monitor"><div id="tower-panels" slot="tower">
 <div id="td-hub" hidden><div><b id="td-summary">Daily briefing</b><small id="td-summary-sub"><span id="td-metrics">Checking reports</span><button id="td-doorlink" type="button" class="td-doorlink">Front door ↓</button></small></div>
     <div class="td-buttons"><button id="td-brief">Briefing</button><button id="td-activity">Activity</button><button id="td-issues">Alerts</button><button id="td-groups">Groups</button><button id="td-trends">Trends</button><a href="?building=1">Building app ↗</a></div></div>
@@ -844,11 +871,12 @@ function tdInsights(i){
  }
  if(i===2){
    const price=D.tariff,monthly=m.avg===null?null:m.avg*new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
-   const cost=k=>price&&k!=null?'£'+(price*k/100).toFixed(2):'—';
+   const cost=k=>billed(price,k),daysInMonth=new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
+   const expiry=price?.end&&price.end<m.today.slice(0,8)+daysInMonth;
    const series=m.hourly.map(([k,x])=>[k.padStart(2,'0')+'h',v(x[4]/1000,'',2),x[1]+' W',cost(x[4]/1000)]).reverse();
    const peaks=D.power.filter(([t,w])=>w>=10000&&t<=now&&now-t<86400000);
    const matches=peaks.filter(([t])=>m.trips.some(([end,,,duration])=>t>=end-duration*1000-3000&&t<=end+3000));
-   return section('power','Meter & cost',price?price+' p/kWh':'Set tariff in Briefing',row('At last demand · per hour',cost(W/1000))+row('Today · observed',v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('At recent daily rate',monthly===null?'Needs 3 complete days':v(monthly,' kWh/mo')+' · '+cost(monthly))+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. No standing charge. Adjust the rate in Briefing.'))+
+   return section('power','Meter & cost',price?(price.local?'Device · ':'')+price.rate.toFixed(2)+' p/kWh':'Check tariff in Briefing',row('At last demand · per hour',cost(W/1000))+row('Today · usage only',r.wh==null?'—':v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('Standing charge',price?price.standing.toFixed(2)+'p/day':'—')+row('Today incl. one day charge',billed(price,r.wh==null?NaN:r.wh/1000,1))+row('Month estimate incl. daily charges',monthly===null?'Needs 3 complete days':expiry?'Tariff ends this month':v(monthly,' kWh/mo')+' · '+billed(price,monthly,daysInMonth))+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. Hourly and lift figures exclude the standing charge. Today includes observed usage only plus one charge where shown. See Briefing for tariff details.'))+
    section('chart','Electricity and weather','Daily observations',table(['GMT','Meter h','kWh','Outside °C','Peak RH'],m.sorted.filter(d=>m.days[d].last).slice(0,10).map(d=>{
        const x=m.days[d];return [d.slice(5),v(x.coverage/3600,'',1),v(x.wh/1000,'',2),x.outN?v(x.outSum/x.outN,'',1):'—',v(x.rh,'%')]
    }))+fine('Weather is the mean of available London City observations. Partial days and different working patterns affect the comparison.'))+
@@ -1105,7 +1133,12 @@ function startMonitor(db,uid){
  let update,delayed,closed=false;
  const ms=t=>t?.toMillis?.()||0;
  const floor=v=>/^[0123]$/.test(String(v))?String(v):'?';
- function parse(doc){if(!doc.exists)throw Error();return JSON.parse(doc.data().data)}
+ function parse(doc){
+    if(!doc.exists)throw Error();
+    const value=doc.data(),obj=JSON.parse(value.data);
+    if(value.electricityPlan)obj.electricityPlan=value.electricityPlan;
+    return obj
+ }
  function validate(a,z){
   function list(rows,len,fn){
    if(!Array.isArray(rows)||!rows.length||!rows.every(x=>Array.isArray(x)&&x.length>=len&&fn(x)))throw Error('Invalid report');
@@ -1157,7 +1190,10 @@ function startMonitor(db,uid){
    }
    if(pi.camera?.at>(pc.camera?.at||0))D.tower.camera=pi.camera;
    if(pi.weather?.[0]>(pc.weather?.[0]||0))D.tower.weather=pi.weather;
-   try{D.tariff=JSON.parse(localStorage.getItem('tower.desk.'+uid)||'{}').rate}catch{}
+   D.contract=a.electricityPlan||null;
+   let localRate;
+   try{localRate=JSON.parse(localStorage.getItem('tower.desk.'+uid)||'{}').estimate}catch{}
+   D.tariff=planFor(D.contract,localRate,new Date(D.at).toISOString().slice(0,10));
    for(const src of [pc,pi])for(const key of ['power','climate']){
      const rows=src[key];
      if(Array.isArray(rows)&&rows.length>=2&&rows.at(-1)[0]>(D[key].at(-1)?.[0]||0)&&rows.every(r=>Array.isArray(r)&&r.length>=(key==='power'?3:4)&&r.every(Number.isFinite)))D[key]=rows;
@@ -3517,8 +3553,11 @@ function towerDesk(host,db,auth,uid,q,pop){
     for(const x of persons)push(x.ms,'Person',x.movement||'');
     for(const t of presses)push(t,'Button press');
     for(const t of releases)push(t,'Release acknowledged');
-    for(const [t] of D.sounds||[])if(marks[t]!=='Other')push(t,'Sound',marks[t]==='Door'?'Marked door':'Possible impact');
-    for(const [t] of D.allSounds||[])if(marks[t]==='Door')push(t,'Sound','Marked door');
+    for(const [t] of D.sounds||[])if(!marks[t]||marks[t]==='Door')push(t,'Sound',marks[t]==='Door'?'Marked door':'Possible impact');
+    for(const [t] of D.allSounds||[]){
+       if(marks[t]==='Door')push(t,'Sound','Marked door');
+       if(['Key','Latch','Motor'].includes(marks[t]))push(t,'Witnessed sound',({Key:'Key turn',Latch:'Thumb latch',Motor:'Motor release'})[marks[t]])
+    }
     const groups=[];
     for(const c of cues.sort((a,b)=>a.t-b.t)){
        let g=groups.at(-1);
@@ -3570,7 +3609,7 @@ function towerDesk(host,db,auth,uid,q,pop){
        }
        g.night=g.list.some(c=>!/^Lift|^R\d/.test(c.k)&&nightAt(c.t));
        g.hasPerson=!!faces.length;g.bell=of('Button press').length>0;
-       g.title=g.hasPerson?'Person at entrance':g.bell?'Doorbell pressed':of('Release acknowledged').length?'Release acknowledged':sounds[0]?.v||'Sound';
+       g.title=g.hasPerson?'Person at entrance':g.bell?'Doorbell pressed':of('Release acknowledged').length?'Release acknowledged':sounds[0]?.v||of('Witnessed sound')[0]?.v||'Sound';
        g.conf='Direction unknown';
        if(tags.length){g.title=tags.length===1?'Marked '+tags[0].toLowerCase():'Mixed manual tags';g.conf='Manual review'}
        else if(g.ambiguous)g.conf='Direction unclear · shared lift timing';
@@ -3615,7 +3654,7 @@ function towerDesk(host,db,auth,uid,q,pop){
    btn(bar,'All events',()=>timeline());btn(bar,'Review sounds',review);
    const text=label(p,''),note=add(p,'details','','td5-about');
    add(note,'summary','How the estimates work');
-   label(note,'A person, press, release or sound starts a 40 s group. A person and impact within 25 s followed by a lift report from L02 within 10 minutes suggests arrival. A lift report to L02 up to 10 minutes before the impact suggests departure. This allows time downstairs. Gaps over 90 s have lower confidence. If the same journey fits multiple groups, direction stays open. Other lift reports (90 s) and lighting changes (60 s) give nearby context. Coincidences and passers-by are possible. Confidence is a rule of thumb. Manual tags take priority. Sounds marked Other are excluded.');
+   label(note,'A person, press, release or sound starts a 40 s group. A person and impact within 25 s followed by a lift report from L02 within 10 minutes suggests arrival. A lift report to L02 up to 10 minutes before the impact suggests departure. This allows time downstairs. Gaps over 90 s have lower confidence. If the same journey fits multiple groups, direction stays open. Other lift reports (90 s) and lighting changes (60 s) give nearby context. Coincidences and passers-by are possible. Confidence is a rule of thumb. Manual tags take priority. Only unmarked sounds or marked door closures can support a direction estimate. Key, latch and motor labels are manual.');
    label(note,'Night review highlights presses, release acknowledgements and people near lift journeys or impacts between 23:00 and 06:00 London time. Only recent camera groups and sound reports are available. The open page keeps recent person and impact times for 12 minutes if the lists roll over. Releases are from this browser.');
    const list=add(p,'div','','td5-list');
    function draw(){
@@ -3687,9 +3726,10 @@ function towerDesk(host,db,auth,uid,q,pop){
    if(a!==null&&b!==null)detail(p,'Re-levels per 100 trips · previous → last 3 days',a.toFixed(1)+' → '+b.toFixed(1));
    else label(p,'Re-levelling trend needs six past days with at least ten reported trips each.');
    label(p,'Recent reports only. Slower flags a median increase above both 10% and 1 s. The indoor sensor does not measure hydraulic oil. Comparisons cannot diagnose faults.');
+   const unit=planFor(feed.contract,prefs.estimate,m.today)?.rate;
    head(p,'Estimated energy per ascent');
-   for(const [k,v] of Object.entries(m.routeRef))if(+k[0]<+k[1]&&v[3]>0)detail(p,stopName(k[0])+' → '+stopName(k[1]),v[3].toFixed(3)+' kWh'+(prefs.rate>0?' · '+(v[3]*prefs.rate).toFixed(2)+'p':''));
-   label(p,'Historical single-leg estimates. Actual journey energy can vary.'+(prefs.rate>0?'':' Enter pence per kWh in Briefing to see prices.'))
+   for(const [k,v] of Object.entries(m.routeRef))if(+k[0]<+k[1]&&v[3]>0)detail(p,stopName(k[0])+' → '+stopName(k[1]),v[3].toFixed(3)+' kWh'+(unit>0?' · '+(v[3]*unit).toFixed(2)+'p':''));
+   label(p,'Historical single-leg estimates. Actual journey energy can vary.'+(unit>0?'':' Check the tariff in Briefing to see prices.'))
  }
  function trends(){
     if(!safe()||!feed)return;
@@ -3836,6 +3876,82 @@ function review(){
    const p=open('Sound review');mode='review';
    const now=Date.now(),rows=(feed.allSounds||[]).filter(x=>now>=x[0]&&now-x[0]<48*3600000);
    const marks=prefs.review||{};
+   const types={Latch:'Thumb latch',Key:'Key turn',Door:'Door closure',Motor:'Motor release',Other:'Other sound'};
+   const bank=prefs.soundExamples||{};
+   const records=feed.door||[];
+   function profile(t){
+      const event=records.find(r=>r[0]===t&&r[1]==='DOOR_CLOSED');
+      if(!event||!['tone','rumble','sustained','impact','uncertain','overload'].includes(event[2])||!(event[3]>0&&event[3]<=3))return null;
+      return event[2]+' · '+Math.round(event[3]*1000)+' ms'
+   }
+   const lab=add(p,'details','','td5-about');
+   add(lab,'summary','Thumb latch, key and motor comparison');
+   label(lab,'Only mark a sound if you witnessed it. A release acknowledgement on this device is a timing clue. It cannot confirm the motor ran. Mark a mixture Unsure. Brief or quiet clicks may never be reported.');
+   label(lab,'This compares the first reported sound in each group by category and duration. Matching examples can have different causes. No audio is recorded here. Examples stay on this device.');
+   const samples=add(lab,'div','');
+   const similar=(t,signature)=>{
+       const tally={};
+       for(const [key,v] of Object.entries(bank))if(Math.abs(+key-t)>10000&&v.signature===signature&&types[v.kind])tally[v.kind]=(tally[v.kind]||0)+1;
+       return Object.keys(tally).map(k=>types[k]+' × '+tally[k]).join(' · ')
+   };
+   function compare(){
+      samples.replaceChildren();
+      const examples=Object.values(bank);
+      for(const [kind,name] of Object.entries(types))detail(samples,name+' examples',examples.filter(x=>x.kind===kind).length);
+      const conflicts=new Set();
+      for(const x of examples)if(examples.some(y=>x.kind!==y.kind&&y.signature===x.signature))conflicts.add(x.signature);
+      if(conflicts.size)label(samples,conflicts.size+' profiles have more than one witnessed cause. These sounds cannot be separated by the available measurements.');
+      else label(samples,'A unique match in a small sample cannot confirm the cause of a sound.');
+      for(const el of p.querySelectorAll('[data-sound-time]')){
+        const t=Number(el.dataset.soundTime),sig=profile(t),past=sig&&similar(t,sig);
+        el.textContent=sig?(sig+(past?' · Similar examples — '+past:'')):'No duration profile available'
+      }
+   }
+
+   const trialBox=add(p,'details','','td5-about');
+   add(trialBox,'summary','Log a witnessed action');
+   label(trialBox,'Tap immediately after a known action, even if the sound list is empty. Leave at least 10 seconds between trials. These buttons only mark the time on this device. They cannot operate the door.');
+   const trialButtons=add(trialBox,'div','','td-buttons'),message=label(trialBox,''),reports=add(trialBox,'div','');
+   message.setAttribute('role','status');
+   let trials=Array.isArray(prefs.trials)?prefs.trials.slice(0,60):[];
+   function storeTrials(){prefs.trials=trials;save()}
+   function tally(){
+     if(!safe()||!feed)return;
+     reports.replaceChildren();
+     const t=Date.now(),outcomes=[];
+     for(const sample of trials){
+       if(!sample.result){
+          if(t-sample.at<12000){outcomes.push('Waiting for reports');continue}
+          if(feed.offline||navigator.onLine===false){outcomes.push('Offline · check later');continue}
+          if(t-sample.at>300000){sample.result='Window expired'}
+          else{
+             const events=feed.door.filter(x=>x[1]==='DOOR_CLOSED'&&x[0]>=sample.at-4000&&x[0]<=sample.at+2000);
+             sample.result=events.length===0?'No nearby report':events.length>1?'Several reports':(events[0][2]||'Unclassified')+' · '+Math.round(events[0][3]*1000)+' ms'
+          }
+          storeTrials()
+       }
+       outcomes.push(sample.result)
+     }
+     if(!trials.length){label(reports,'No actions logged yet.');return}
+     for(const k of ['Latch','Key','Door','Motor']){
+       const a=trials.filter(x=>x.kind===k&&x.result&&x.result!=='Window expired');
+       if(a.length)detail(reports,types[k]+' · nearby report',a.filter(x=>x.result!=='No nearby report').length+' / '+a.length)
+     }
+     for(const [i,x] of trials.slice(0,10).entries())detail(reports,time(x.at)+' · '+types[x.kind],outcomes[i]);
+   }
+   for(const k of ['Latch','Key','Door','Motor'])btn(trialButtons,'Log '+types[k].toLowerCase(),()=>{
+     if(!safe())return;
+     const at=Date.now();
+     if(at-trials[0]?.at<10000){message.textContent='Wait 10 seconds between actions.';return}
+     trials=[{at,kind:k},...trials].slice(0,60);storeTrials();message.textContent=types[k]+' logged. Check results after 12 seconds.';tally()
+   });
+   const trialActions=add(trialBox,'div','','td-buttons');
+   btn(trialActions,'Check results',tally);
+   btn(trialActions,'Undo latest',()=>{trials.shift();storeTrials();message.textContent='';tally()});
+   label(trialBox,'Check after 12 seconds and within 5 minutes. Compares reports from 4 seconds before to 2 seconds after the tap. A nearby sound may be unrelated. Missing or delayed data can also give no match. Last 60 trials only. This does not label sounds automatically.');
+   trialBox.ontoggle=()=>{if(trialBox.open)tally()};
+
+
    function evidence([t]){
       const cues=[];
       const match=clips.map(c=>{
@@ -3847,6 +3963,8 @@ function review(){
          const {elapsed,d,gap}=match;
          cues.push(!d?'Clip start '+Math.round(Math.abs(elapsed))+' s '+(elapsed<0?'later':'earlier')+' · duration unknown':gap===0?'Within clip · +'+Math.round(elapsed)+' s':Math.ceil(gap)+' s '+(elapsed<0?'before':'after')+' clip')
       }
+      const release=ack.find(a=>near(a,t,4));
+      if(release)cues.push('This device acknowledged release within 4 s');
       if(people.some(x=>near(x.ms,t,20)))cues.push('Person ±20 s');
       if(bells.some(x=>near(x,t,20)))cues.push('Press ±20 s');
       if(feed.lift.some(x=>x[4]==='TRIP'&&near(x[0],t,12)))cues.push('Lift report ±12 s');
@@ -3858,7 +3976,7 @@ function review(){
      let kept=0,omitted=0,wrong=0,right=0;
      for(const [t,,hidden] of rows){
        if(marks[t]==='Door')hidden?omitted++:kept++;
-       if(marks[t]==='Other')hidden?right++:wrong++
+       if(types[marks[t]]&&marks[t]!=='Door')hidden?right++:wrong++
      }
      detail(result,'Sound groups · reviewed / available',(kept+omitted+wrong+right)+' / '+rows.length);
      detail(result,'Door closures kept / set aside',kept+' / '+omitted);
@@ -3866,10 +3984,10 @@ function review(){
      if(kept+wrong)detail(result,'Confirmed doors among reviewed sounds kept',Math.round(kept*100/(kept+wrong))+'%');
      if(kept+omitted)detail(result,'Reviewed closures retained',Math.round(kept*100/(kept+omitted))+'%')
    }
-   score();
+   score();compare();
    label(p,'Review witnessed events or check a clip. Timing alone cannot confirm passage. Scores cover reviewed groups only, including those set aside. Missed sounds cannot be counted. Marks stay on this device.');
    const bar=add(p,'div','','td-buttons'),filter=add(bar,'select','');filter.setAttribute('aria-label','Review filter');
-   for(const [k,v] of [['all','All sounds'],['near','With camera or press'],['set','Set aside'],['open','Unreviewed'],['night','Night · 23–06 London']])filter.add(new Option(v,k));
+   for(const [k,v] of [['all','All sounds'],['near','With camera or press'],['set','Set aside'],['ack','Near release acknowledgement'],['key','Thumb latch, key or motor labels'],['open','Unreviewed'],['night','Night · 23–06 London']])filter.add(new Option(v,k));
    btn(bar,'Check recordings',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
    label(p,clips.length?'Using the last loaded recording list. Look for a second view before labelling an uncertain sound.':'Open Clips first for recording times. The sound list uses up to 60 recent microphone reports.');
    const list=add(p,'div','','td-stream');
@@ -3877,19 +3995,25 @@ function review(){
      list.replaceChildren();
      rows.forEach(([t,reason,hidden],i)=>{
        const {match,cues}=links[i],f=filter.value;
-       if(f==='near'&&!match&&!cues.some(s=>/^(Person|Press)/.test(s))||f==='set'&&!hidden||f==='open'&&marks[t]||f==='night'&&!nightAt(t))return;
+       if(f==='ack'&&!cues.some(x=>x.startsWith('This device'))||f==='key'&&!['Key','Motor','Latch'].includes(marks[t])||f==='near'&&!match&&!cues.some(s=>/^(Person|Press)/.test(s))||f==='set'&&!hidden||f==='open'&&marks[t]||f==='night'&&!nightAt(t))return;
        const card=add(list,'div','','ts-line'),l=add(card,'label','','td-line');add(l,'span',time(t)+' · '+(hidden?'Set aside':'Kept')+' · '+reason);
        const sel=add(l,'select','');sel.setAttribute('aria-label','Sound at '+time(t));
-       for(const k of ['Unsure','Door','Other'])sel.add(new Option(k,k));
+       sel.add(new Option('Unsure','Unsure'));
+       for(const [k,v] of Object.entries(types))sel.add(new Option(v,k));
+       add(card,'small','').dataset.soundTime=String(t);
        sel.value=marks[t]||'Unsure';
        sel.onchange=()=>{
          if(sel.value==='Unsure')delete marks[t];else marks[t]=sel.value;
-         prefs.review=Object.fromEntries(Object.entries(marks).sort((a,b)=>+b[0]-a[0]).slice(0,500));save();score()
+         const signature=profile(t);
+         if(!signature||!marks[t])delete bank[t];else bank[t]={kind:marks[t],signature};
+         prefs.review=Object.fromEntries(Object.entries(marks).sort((a,b)=>+b[0]-a[0]).slice(0,500));
+         for(const id of Object.keys(bank))if(!prefs.review[id])delete bank[id];
+         prefs.soundExamples=bank;save();score();compare()
        };
        if(cues.length)add(card,'small',cues.join(' · '));
        if(match)btn(card,'Review clip',()=>{if(!safe())return;q('pop').close();host.nextClip=match.c.id;document.getElementById('tp-recordings').click()})
      });
-     if(!list.children.length)label(list,'No matching groups in the available reports.')
+     compare();if(!list.children.length)label(list,'No matching groups in the available reports.')
    }
    filter.onchange=render;render()
 }
@@ -3946,10 +4070,19 @@ function recap(p,d){
     for(const k of [...new Set([m.today,...m.sorted])])menu.add(new Option(displayDay(k)+(k===m.today?' · Today':''),k));
     menu.value=d;menu.onchange=()=>brief(menu.value);
     const report=add(p,'div','');
+    const tariff=planFor(feed.contract,prefs.estimate,d);
     head(report,displayDay(d)+' · GMT');
     if(x.last)label(report,'Meter window '+new Date(x.first).toISOString().slice(11,16)+' – '+new Date(x.last).toISOString().slice(11,16)+' GMT'+(x.gaps?' · gaps in sampling':'')+(x.reset?' · counter reset':''));
     detail(report,'Electricity recorded',x.wh!=null?(x.wh/1000).toFixed(2)+' kWh':'—');
-    if(prefs.rate>0&&x.wh!=null)detail(report,'Estimated usage cost','£'+(x.wh*prefs.rate/100000).toFixed(2));
+    if(tariff){
+       detail(report,tariff.local?'Device rate':'Building rate',tariff.rate.toFixed(2)+'p/kWh');
+       if(finite(x.wh)){
+          detail(report,'Estimated usage cost',billed(tariff,x.wh/1000));
+          detail(report,'Standing charge · one day',tariff.standing.toFixed(2)+'p');
+          detail(report,'Estimated total · recorded use plus one day',billed(tariff,x.wh/1000,1));
+          label(report,'Illustration at the selected rate. Missing readings can understate usage. No extra VAT added.')
+       }
+    }else label(report,'Cost unavailable. Check the tariff and its end date below.');
     detail(report,'Trips / re-levelling',x.trips!=null||x.levels!=null?(x.trips??0)+' / '+(x.levels??0):'—');
     detail(report,'Longer than route threshold',x.trips?(x.slow??0):'—');
     detail(report,'Estimated lift ascents',x.ascent!=null?(x.ascent/10000).toFixed(2)+' kWh':'—');
@@ -3980,9 +4113,29 @@ function recap(p,d){
     btn(actions,'Night review',()=>incidents('attention'));btn(actions,'Energy & maintenance',trends);
     service(p,m);
     head(p,'Electricity tariff');
-    const bar=add(p,'div','','td-buttons'),input=add(bar,'input','');input.type='number';input.max='999';input.min='0';input.step='0.01';input.placeholder='p/kWh';input.setAttribute('aria-label','Pence per kWh');input.value=prefs.rate||'';
-    btn(bar,'Save rate',()=>{if(!input.checkValidity()||+input.value>999)return input.reportValidity();prefs.rate=+input.value;save();host.dispatchEvent(new Event('tower-options'));brief(d)});
-    label(p,'Pence per kWh, excluding standing charges. Stored on this device.')
+    const source=feed.contract,contract=planFor(source,null,d);
+    if(contract){
+       label(p,contract.name);
+       detail(p,'Unit rate',contract.rate.toFixed(2)+'p/kWh');
+       detail(p,'Standing charge',contract.standing.toFixed(2)+'p/day');
+       detail(p,'Last day',planEnd(contract.end));
+       label(p,'Rates include '+contract.vat+'% VAT. No additional tax added. Older days are illustrations at this rate. Confirm the contract start against your bill.')
+    }else label(p,source?.end&&d>source.end?'Fixed term ended. Update the tariff before estimating later dates.':'Building rate unavailable. Reopen the page online to retry.');
+    const box=add(p,'details','','td5-about');box.open=!!tariff?.local;
+    add(box,'summary',tariff?.local?'Device override active':'Try different rates on this device');
+    const bar=add(box,'div','','td-buttons');
+    const field=(title,value)=>{
+      const l=add(bar,'label',title+' '),i=add(l,'input','');
+      i.type='number';i.max='999';i.min='0';i.step='0.01';i.required=true;i.style.width='98px';i.setAttribute('aria-label',title);i.value=value??'';return i
+    };
+    const input=field('Pence per kWh',tariff?.rate),fixed=field('Pence per day',tariff?.standing??0);
+    input.min='0.01';
+    const apply=()=>{save();host.dispatchEvent(new Event('tower-options'));brief(d)};
+    btn(bar,'Save rate',()=>{if(input.reportValidity()&&fixed.reportValidity()){prefs.estimate={rate:+input.value,standing:+fixed.value};apply()}});
+    btn(bar,'Use building tariff',()=>{delete prefs.estimate;apply()});
+    label(box,'Saved estimates override the shared tariff on this device until reset. Enter 0 for no standing charge.')
+
+
  }
  function alerts(){
     if(!feed)return;
