@@ -1051,8 +1051,8 @@ root.querySelectorAll('[data-plot]').forEach(el=>{
 })
 }
 function doorGroups(sounds,trips,all=false){
- const list=[],rows=sounds.filter(x=>x[1]==='DOOR_CLOSED').map(([t,k,category,duration])=>({
-   t,d:duration,category,reason:({tone:'Tone',rumble:'Rumble',sustained:'Sustained'})[category]||''
+ const list=[],rows=sounds.filter(x=>x[1]==='DOOR_CLOSED').map(([t,k,category,duration,ms])=>({
+   t,d:duration,category,click:category==='impact'&&Number.isInteger(ms)&&ms>=1950&&ms<=3050?ms:0,reason:({tone:'Tone',rumble:'Rumble',sustained:'Sustained'})[category]||''
  })).sort((a,b)=>a.t-b.t);
  for(const [time,,,,type] of trips){
     if(type!=='TRIP')continue;
@@ -1076,14 +1076,15 @@ function doorGroups(sounds,trips,all=false){
        g={first:t,last:t,n:0,reason:x.reason,impact:false};list.push(g)
     }
     g.n++;g.last=t;if(x.category==='impact')g.impact=true;
+    if(!x.reason&&x.click&&!g.click)g.click=x.click;
  }
- return list.reverse().map(g=>[g.first,[g.reason|| (g.impact?'Impact':'Unverified'),g.n>1?g.n+' sounds':'1 sound'].join(' · ')])
+ return list.reverse().map(g=>[g.first,[g.reason|| (g.impact?'Impact':'Unverified'),g.n>1?g.n+' sounds':'1 sound',g.click?'Possible key or thumb latch · '+(g.click/1000).toFixed(2)+' s before impact':''].filter(Boolean).join(' · '),g.click||0])
 }
 function render(){
  const parent=scope.host;
  if(parent){
     const sounds=doorGroups(D.door,D.lift);
-    parent.towerFeed={...D,sounds,allSounds:doorGroups(D.door,D.lift,true).map(([t,k])=>[t,k,!sounds.some(x=>x[0]===t)])};
+    parent.towerFeed={...D,sounds,allSounds:doorGroups(D.door,D.lift,true).map(([t,k,ms])=>[t,k,!sounds.some(x=>x[0]===t),ms])};
     parent.dispatchEvent(new Event('tower-feed'))
  }
  const lastClose=document.getElementById('tp-closure');
@@ -1234,7 +1235,7 @@ function startMonitor(db,uid){
     const x=doc.data(),posted=ms(x.timestamp),raw=x.local_time||'';
     const local=Date.parse(raw+(/(?:Z|[+-]\d\d:\d\d)$/.test(raw)?'':'Z'));
     const end=posted-local> -250&&posted-local<10000?local:posted;
-    return [end,String(x.event),String(x.sound_kind||''),Number(x.duration_seconds)||0]
+    return [end,String(x.event),String(x.sound_kind||''),Number(x.duration_seconds)||0,x.click_before_ms]
  }));
  watch('lights',db.collection('helvar_devices').orderBy('addr'),v=>v.docs.map(doc=>{const x=doc.data();return [String(x.subnet)+'.'+String(x.addr),String(x.name||'Unnamed'),Number.isInteger(x.level)&&x.level>=0&&x.level<=100?x.level:null,ms(x.timestamp)]}));
  const timer=setInterval(queue,60000);
@@ -3558,6 +3559,8 @@ function towerDesk(host,db,auth,uid,q,pop){
        if(marks[t]==='Door')push(t,'Sound','Marked door');
        if(['Key','Latch','Motor'].includes(marks[t]))push(t,'Witnessed sound',({Key:'Key turn',Latch:'Thumb latch',Motor:'Motor release'})[marks[t]])
     }
+    const earlier=new Map((D.sounds||[]).filter(x=>x[2]).map(([t,,ms])=>[t,ms]));
+    for(const c of cues)if(c.k==='Sound'&&earlier.has(c.t))c.v+=' · Possible key or thumb latch · '+(earlier.get(c.t)/1000).toFixed(2)+' s before impact';
     const groups=[];
     for(const c of cues.sort((a,b)=>a.t-b.t)){
        let g=groups.at(-1);
@@ -3985,17 +3988,18 @@ function review(){
      if(kept+omitted)detail(result,'Reviewed closures retained',Math.round(kept*100/(kept+omitted))+'%')
    }
    score();compare();
+   label(p,'A short, high-pitched click about 2–3 seconds before an impact may be a key or thumb latch. It cannot distinguish the two or confirm entry. A missing click does not rule out a closure.');
    label(p,'Review witnessed events or check a clip. Timing alone cannot confirm passage. Scores cover reviewed groups only, including those set aside. Missed sounds cannot be counted. Marks stay on this device.');
    const bar=add(p,'div','','td-buttons'),filter=add(bar,'select','');filter.setAttribute('aria-label','Review filter');
-   for(const [k,v] of [['all','All sounds'],['near','With camera or press'],['set','Set aside'],['ack','Near release acknowledgement'],['key','Thumb latch, key or motor labels'],['open','Unreviewed'],['night','Night · 23–06 London']])filter.add(new Option(v,k));
+   for(const [k,v] of [['all','All sounds'],['click','Possible key or thumb latch'],['near','With camera or press'],['set','Set aside'],['ack','Near release acknowledgement'],['key','Thumb latch, key or motor labels'],['open','Unreviewed'],['night','Night · 23–06 London']])filter.add(new Option(v,k));
    btn(bar,'Check recordings',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
    label(p,clips.length?'Using the last loaded recording list. Look for a second view before labelling an uncertain sound.':'Open Clips first for recording times. The sound list uses up to 60 recent microphone reports.');
    const list=add(p,'div','','td-stream');
    function render(){
      list.replaceChildren();
-     rows.forEach(([t,reason,hidden],i)=>{
+     rows.forEach(([t,reason,hidden,click],i)=>{
        const {match,cues}=links[i],f=filter.value;
-       if(f==='ack'&&!cues.some(x=>x.startsWith('This device'))||f==='key'&&!['Key','Motor','Latch'].includes(marks[t])||f==='near'&&!match&&!cues.some(s=>/^(Person|Press)/.test(s))||f==='set'&&!hidden||f==='open'&&marks[t]||f==='night'&&!nightAt(t))return;
+       if(f==='click'&&(!click||hidden)||f==='ack'&&!cues.some(x=>x.startsWith('This device'))||f==='key'&&!['Key','Motor','Latch'].includes(marks[t])||f==='near'&&!match&&!cues.some(s=>/^(Person|Press)/.test(s))||f==='set'&&!hidden||f==='open'&&marks[t]||f==='night'&&!nightAt(t))return;
        const card=add(list,'div','','ts-line'),l=add(card,'label','','td-line');add(l,'span',time(t)+' · '+(hidden?'Set aside':'Kept')+' · '+reason);
        const sel=add(l,'select','');sel.setAttribute('aria-label','Sound at '+time(t));
        sel.add(new Option('Unsure','Unsure'));
