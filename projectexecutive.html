@@ -307,7 +307,14 @@
 @media(max-width:1000px){#tower-panels{grid-template-columns:1fr}}
 @container(max-width:420px){.tp-plan{grid-template-columns:56% 1fr;gap:1%}.tp-floor{margin:0 9% 0 16%}.tp-floor>button{font-size:11px}.tp-floor>small{font-size:9px;right:104%}.tp-sky{width:124%;left:-10%;clip-path:inset(0 9% 0 8%)}.tp-room{font-size:21px}.tp-desk{gap:9px}.tp-visits{display:block}#tp-strip{flex-direction:row;gap:4px;margin:0 0 10px}#tp-strip button{flex:1;height:58px;max-width:64px}.tp-directions button{font-size:11px}#tp-scene{height:182px}}
 @media(max-width:600px){.tp-card{padding:12px}#tower-panels{gap:12px}}
-@container(max-width:300px){.tp-floor{margin:0 6% 0 13%}.tp-floor>small{font-size:8px}.tp-floor>button{font-size:10px}.tp-top h3{font-size:11px}.tp-desk button{font-size:11px}.tp-top>span,.tp-bottom{font-size:10px}.tp-key{gap:4px}.tp-plan{gap:3%}.tp-desk p{font-size:11px}}#td-hub{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:14px 18px;background:linear-gradient(110deg,#17252a,#191f25 52%,#191d24);border:1px solid #94cac234;border-radius:10px}
+@container(max-width:300px){.tp-floor{margin:0 6% 0 13%}.tp-floor>small{font-size:8px}.tp-floor>button{font-size:10px}.tp-top h3{font-size:11px}.tp-desk button{font-size:11px}.tp-top>span,.tp-bottom{font-size:10px}.tp-key{gap:4px}.tp-plan{gap:3%}.tp-desk p{font-size:11px}}
+#td-roomlog{font:12px system-ui;color:#efce99;padding:6px 0;text-decoration:underline;text-underline-offset:4px}
+#td-roomlog[hidden]{display:none}
+.td-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:7px;margin:14px 0}
+#tp-inside .td-sheet .td-strip button{padding:4px;font-size:12px}
+.td-strip canvas{display:block;width:100%;max-width:120px;margin:0 auto 6px}
+.td-stream .td-line select{min-width:90px!important}
+#td-hub{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:14px 18px;background:linear-gradient(110deg,#17252a,#191f25 52%,#191d24);border:1px solid #94cac234;border-radius:10px}
 #td-hub[hidden],#tp-car[hidden]{display:none}
 #td-hub>div:first-child{flex:1}
 #td-hub b{color:#e2dbc9;font:normal 19px/1.35 Georgia,serif}
@@ -382,7 +389,7 @@
     <g fill="#8eabbc" stroke="none" font-size="11" font-family="monospace"><text x="14" y="21">SECTION / 01</text><text x="14" y="40">+41.39</text><text x="14" y="109">COPING</text><text x="14" y="290">EXTENSION</text></g><path d="M42 581.59 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 581.59H42"/><path d="M165 568.94 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 568.94H165"/><text x="12" y="564.94" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">01</text><path d="M42 540.63 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 540.63H42"/><text x="12" y="536.63" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">02</text><path d="M42 491.35 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 491.35H42"/><text x="12" y="487.35" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">03</text><path d="M42 459.33 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 459.33H42"/><text x="12" y="455.33" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">04</text><path d="M42 402.77 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 402.77H42"/><text x="12" y="398.77" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">05</text><path d="M42 363.58 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 363.58H42"/><text x="12" y="359.58" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">06</text><path d="M165 318.52 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 318.52H165"/><text x="12" y="314.52" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">07</text><path d="M220 278.44 H320v3H220Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 278.44H220"/><text x="12" y="274.44" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">08</text><path d="M165 236.34 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 236.34H165"/><text x="12" y="232.34" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">09</text><path d="M165 193.93 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 193.93H165"/><text x="12" y="189.93" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">10</text><path d="M165 152.47 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 152.47H165"/><text x="12" y="148.47" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">RF</text></g></svg><button type="button" id="tp-R61" class="td-r" style="left:50.588%;width:40.882%;top:53.920%;height:6.343%" disabled>R61</button><button type="button" id="tp-R62" class="td-r" style="left:14.412%;width:24.118%;top:53.920%;height:6.343%" disabled>R62</button><button type="button" id="tp-R51" class="td-r" style="left:50.588%;width:40.882%;top:61.430%;height:5.365%" disabled>R51</button><button type="button" id="tp-R52" class="td-r" style="left:14.412%;width:24.118%;top:61.430%;height:5.365%" disabled>R52</button><button type="button" id="tp-R41" class="td-r" style="left:50.588%;width:40.882%;top:67.962%;height:8.260%" disabled>R41</button><button type="button" id="tp-R42" class="td-r" style="left:14.412%;width:24.118%;top:67.962%;height:8.260%" disabled>R42</button><button type="button" id="tp-R11" class="td-r" style="left:50.588%;width:40.882%;top:77.388%;height:17.102%" disabled>R11</button><button type="button" id="tp-R21" class="td-r" style="left:14.412%;width:24.118%;top:82.725%;height:7.047%" disabled>R21</button><button type="button" id="tp-R13" class="td-r" style="left:13.824%;width:15.882%;top:90.938%;height:5.660%" disabled>R13</button><button type="button" id="tp-R12" class="td-r" style="left:30.294%;width:16.176%;top:90.938%;height:5.660%" disabled>R12</button><span class="td-note" style="left:14.412%;width:24.118%;top:77.388%;height:4.170%">Plant</span><span class="td-note" style="left:50.588%;width:40.882%;top:47.240%;height:5.513%">Kitchen</span><span class="td-note" style="left:50.588%;width:40.882%;top:40.223%;height:5.850%">Dining</span><span class="td-note" style="left:50.588%;width:40.882%;top:33.155%;height:5.902%">Bedroom</span><span class="td-note" style="left:50.588%;width:40.882%;top:26.245%;height:5.743%">Mezzanine</span><span class="td-car" id="tp-car" hidden></span></div>
 <div class="tp-desk">
 <div class="tp-key"><span><i></i>On</span><span><i></i>Off</span><span><i></i>Unmapped</span></div>
-<div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p></div>
+<div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p><button id="td-roomlog" type="button">Room history</button></div>
 <div id="tp-dimmer" hidden><div class="tp-flex"><label for="tp-level">Brightness</label><output id="tp-value"></output></div><input id="tp-level" type="range" min="1" max="100"><button id="tp-set" class="tp-gold">Set level</button></div>
 <div class="tp-split"><button id="tp-off">Off</button><button id="tp-on">On</button></div>
 <div class="tp-groups"><button id="tp-multi">Select several</button><button id="tp-all">All mapped</button></div>
@@ -563,7 +570,7 @@ function tdInsights(i){
       return [k[0]+' → '+k[1],v(q[0]?.[3],' s',1),v(b[1],' s',1),v(b[2],' s',1),q.filter(m.delay).length+' / '+q.length]
    });
    return section('lift','Journey checks',m.slow.length+' longer',table(['Stop','Last','Typical','95th','Longer'],compare)+fine('Controller stops 0–3 correspond to floors 2, 4, 5 and 6. Reference covers 4,570 single journeys, 1 Nov – 28 Dec 2026. Longer means above both the route median + 2 s and the 95th percentile + 15%.'))+
-     section('chart','Re-levelling trend','Per 100 trips',row('Today',m.ratio===null?'Waiting for 20 trips':m.ratio)+row('Reference median',a.ref?.rates?.[0]??'—')+row('Reference 90th percentile',a.ref?.rates?.[1]??'—')+table(['Day GMT','Trips','Re-levels','Longer'],m.sorted.slice(0,7).map(d=>[d.slice(5),m.days[d].trips||0,m.days[d].levels||0,m.days[d].slow||0]))+fine('Reported events only. Partial days and multi-leg trips can skew results. No assessment of lift safety.'))
+     section('chart','Re-levelling trend','Per 100 trips',row('Today',m.ratio===null?'Waiting for 20 trips':m.ratio)+row('Mean timed correction today',r.timedCorrections?v(r.correctionDs/r.timedCorrections/10,' s',1):'—')+row('Reference median',a.ref?.rates?.[0]??'—')+row('Reference 90th percentile',a.ref?.rates?.[1]??'—')+table(['Day GMT','Trips','Re-levels','Longer'],m.sorted.slice(0,7).map(d=>[d.slice(5),m.days[d].trips||0,m.days[d].levels||0,m.days[d].slow||0]))+fine('Reported events only. Partial days and multi-leg trips can skew results. No assessment of lift safety.'))
  }
  if(i===2){
    const price=D.tariff,monthly=m.avg===null?null:m.avg*new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
@@ -572,11 +579,15 @@ function tdInsights(i){
    const peaks=D.power.filter(([t,w])=>w>=10000&&t<=now&&now-t<86400000);
    const matches=peaks.filter(([t])=>m.trips.some(([end,,,duration])=>t>=end-duration*1000-3000&&t<=end+3000));
    return section('power','Meter & cost',price?price+' p/kWh':'Set tariff in Briefing',row('At last demand · per hour',cost(W/1000))+row('Today · observed',v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('At recent daily rate',monthly===null?'Needs 3 complete days':v(monthly,' kWh/mo')+' · '+cost(monthly))+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. No standing charge. Adjust the rate in Briefing.'))+
+   section('chart','Electricity and weather','Daily observations',table(['GMT','Meter h','kWh','Outside °C','Peak RH'],m.sorted.filter(d=>m.days[d].last).slice(0,10).map(d=>{
+       const x=m.days[d];return [d.slice(5),v(x.coverage/3600,'',1),v(x.wh/1000,'',2),x.outN?v(x.outSum/x.outN,'',1):'—',v(x.rh,'%')]
+   }))+fine('Weather is the mean of available London City observations. Partial days and different working patterns affect the comparison.'))+
    section('chart','Demand watch','GMT',row('Recent sample median',v(m.run,' W'))+row('Earlier 6 h window',v(m.base,' W'))+row('01–05 average'+(m.night.length?' · '+m.night[0][0].slice(5):''),v(m.nightW,' W'))+row('Prior nights',m.nightRef==null?'Needs 3 comparison nights':v(m.nightRef,' W'))+table(['Today','kWh','Peak','Cost'],series)+fine('Peak from sampled reports. Counter increments use receipt hour. An unusual peak alone cannot identify equipment.'))
  }
  if(i===3){
    const margin=dew==null?null:C-dew;
    return section('temp','Moisture watch','Single sensor',row('Calculated dew point',v(dew,' °C',1))+row('Air above dew point',v(margin,' °C',1))+row('Highest humidity today',v(r.rh,'%',1))+fine('Condensation is possible on surfaces at or below the dew point. Surface temperatures and other floors are unmeasured.'))+
+   section('chart','Indoor conditions','Daily range',table(['GMT','Low °C','High °C','Peak RH'],m.sorted.filter(d=>m.days[d].low!=null).map(d=>{const x=m.days[d];return [d.slice(5),v(x.low,'',1),v(x.high,'',1),v(x.rh,'%')]}))+fine('Observed sensor range only. Recording starts with this collector.'))+
    section('temp','London City Airport',m.outside?'EGLC':'Older or missing',row('Observed',dateAt(V[0]))+row('Outdoor temperature',v(V[1],' °C',1))+row('Wind speed',v(V[3],' kt'))+row('Indoor minus outdoor',m.outside&&now-m.ct<3600000?v(C-V[1],' °C',1):'—')+fine('Nearby conditions from NOAA Aviation Weather Center. Wind at the tower roof may differ.'))
  }
  if(i===4){
@@ -773,7 +784,8 @@ function doorGroups(sounds,trips,all=false){
 function render(){
  const parent=scope.host;
  if(parent){
-    parent.towerFeed={...D,sounds:doorGroups(D.door,D.lift)};
+    const sounds=doorGroups(D.door,D.lift);
+    parent.towerFeed={...D,sounds,allSounds:doorGroups(D.door,D.lift,true).map(([t,k])=>[t,k,!sounds.some(x=>x[0]===t)])};
     parent.dispatchEvent(new Event('tower-feed'))
  }
  const lastClose=document.getElementById('tp-closure');
@@ -2139,7 +2151,7 @@ function protectPortalSession(user) {
     user.getIdTokenResult().then(token => {
         freshUntil = Date.parse(token.authTime) + idle;
     }).catch(() => {});
-    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button,#td-apply,#td-sync,#td-activity,.td-stream button';
+    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button,#td-apply,#td-sync,#td-activity,#td-brief,.td-strip button,.td-stream button';
     window.addEventListener('click', e => {
         if (!active()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (!e.target.closest?.(controls) || Date.now() < freshUntil) return;
@@ -2743,6 +2755,75 @@ function towerDesk(host,db,auth,uid,q,pop){
     if(new Date().getHours()>=7)notify('brief'+m.today,'Your daily briefing is ready.',2,'brief');
     if(mode==='activity'&&q('pop').open&&get('timeline'))renderTimeline()
  }
+function roomHistory(){
+   const room=q('room').textContent;
+   if(!/^R\d\d$/.test(room)||!safe()||!feed)return;
+   const name={R11:'Library',R12:'Kitchenette',R13:'WC',R21:'Entrance',R41:'Tower',R42:'Extension',R51:'Tower',R52:'Extension',R61:'Tower'}[room];
+   const p=open(room+' · '+(name||'Room'));mode='room';
+   const hist=(feed.tower?.rooms?.[room]||[]).map(x=>[...x]);
+   const current=feed.lights.find(x=>x[1]===room+' Relay'||x[1]===room+' Dimmer');
+   if(current?.[3])detail(p,'Last report',time(current[3])+' · '+(current[2]===null?'Unknown':current[2]+'%'));
+   head(p,'Reported lighting changes');
+   for(const [t,n] of hist.reverse())detail(p,time(t),n?n+'%':'Off');
+   label(p,'First observed value and up to 48 changes received by the PC. Unreported changes and gaps are possible. No room temperature sensor is assigned.')
+}
+get('roomlog').onclick=roomHistory;
+function review(){
+   if(!safe()||!feed)return;
+   const p=open('Sound review');mode='review';
+   const rows=(feed.allSounds||[]).filter(x=>Date.now()-x[0]<48*3600000);
+   const marks=prefs.review||{};
+   const result=add(p,'div','');
+   function score(){
+     result.replaceChildren();
+     let kept=0,omitted=0,wrong=0,right=0;
+     for(const [t,,hidden] of rows){
+       if(marks[t]==='Door')hidden?omitted++:kept++;
+       if(marks[t]==='Other')hidden?right++:wrong++
+     }
+     detail(result,'Door closures kept / set aside',kept+' / '+omitted);
+     detail(result,'Other sounds kept / set aside',wrong+' / '+right);
+     if(kept+wrong)detail(result,'Confirmed doors among reviewed sounds kept',Math.round(kept*100/(kept+wrong))+'%')
+   }
+   score();
+   label(p,'Check against the recording or a known event. Rate only sounds you can verify. Labels are local to this device. These counts cover reviewed groups in the available 48 h window and cannot count undetected sounds.');
+   btn(p,'Check recordings',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
+   if(!rows.length)label(p,'No sound groups reported.');
+   const list=add(p,'div','','td-stream');
+   for(const [t,reason,hidden] of rows){
+      const l=add(list,'label','','td-line');add(l,'span',time(t)+' · '+(hidden?'Set aside':'Kept')+' · '+reason);
+      const sel=add(l,'select','');sel.setAttribute('aria-label','Sound at '+time(t));
+      for(const k of ['Unsure','Door','Other'])sel.add(new Option(k,k));
+      sel.value=marks[t]||'Unsure';
+      sel.onchange=()=>{
+        if(sel.value==='Unsure')delete marks[t];else marks[t]=sel.value;
+        prefs.review=Object.fromEntries(Object.entries(marks).sort((a,b)=>+b[0]-a[0]).slice(0,500));save();score()
+      }
+   }
+}
+function service(p,m){
+   head(p,'Lift servicing');
+   const line=add(p,'div','','td-buttons');
+   const input=add(line,'input','');input.type='date';input.setAttribute('aria-label','Last service date');input.max=m.today;input.value=prefs.service||'';
+   btn(line,'Save date',()=>{
+      if(!input.reportValidity())return;
+      prefs.service=input.value;save();brief(m.today)
+   });
+   if(!prefs.service){label(p,'Enter the last confirmed service date on this device.');return}
+   const days=m.sorted.filter(x=>x>prefs.service&&m.days[x].trips!=null);
+   detail(p,'Days since service',Math.floor((Date.parse(m.today)-Date.parse(prefs.service))/86400000));
+   detail(p,'Recorded journeys after service day',days.length?days.reduce((n,d)=>n+m.days[d].trips,0):'—');
+   label(p,'Only trips in the rolling 15-day record are counted. This can be a partial total.')
+}
+function recap(p,d){
+   const gallery=add(p,'div','','td-strip');
+   host.dispatchEvent(new CustomEvent('tower-recap',{detail:{d,gallery}}));
+   if(!gallery.children.length)gallery.remove();
+   else label(p,'Images for this day from the six latest private visits. Select a picture to review it. Downloads contain text only.')
+}
+
+ const clearRecap=()=>q('inside').querySelectorAll('.td-strip').forEach(e=>e.remove());
+ q('pop').addEventListener('close',clearRecap);
  function brief(day){
     if(!feed)return;
     const m=tdModel(feed),d=day||m.today,x=m.days[d]||{},p=open('Daily briefing');mode='brief';
@@ -2762,6 +2843,8 @@ function towerDesk(host,db,auth,uid,q,pop){
     if(labels.length)detail(report,'Manual visit tags',['Entry','Exit','Passing','Uncertain'].map(k=>[k,labels.filter(e=>e.movement===k).length]).filter(v=>v[1]).map(v=>v.join(' ')).join(' · '));
     detail(report,'Microphone reports',x.raw??'—');
     detail(report,'Air temperature',x.low==null?'—':x.low.toFixed(1)+' – '+x.high.toFixed(1)+' °C');
+    if(x.outN)detail(report,'Mean outdoor reading',(x.outSum/x.outN).toFixed(1)+' °C · '+x.outN+' samples');
+    if(m.avg&&x.coverage>=22*3600&&d===m.today&&x.wh!=null)detail(report,'Against recent daily average',Math.round(100*(x.wh/1000/m.avg-1))+'% · observed so far');
     detail(report,'Peak humidity',x.rh==null?'—':x.rh.toFixed(1)+'%');
     label(report,'Observed records only. A dash indicates no report. Individual feeds can start partway through a day. Totals refresh every few minutes.');
     if(d===m.today){
@@ -2769,9 +2852,11 @@ function towerDesk(host,db,auth,uid,q,pop){
       if(!m.alarms.length)label(report,'No current monitoring alerts.');
       for(const x of m.alarms)detail(report,x.title,x.detail)
     }
+    recap(p,d);
     const actions=add(p,'div','','td-buttons');
     btn(actions,'Save report',()=>{const txt='St Mary Somerset · '+d+'\n'+Array.from(report.children,e=>e.innerText).join('\n');const href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=href;a.download='Somerset-'+d+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000)});
     btn(actions,'Lift',()=>jump(1));btn(actions,'Energy',()=>jump(2));btn(actions,'Climate',()=>jump(3));
+    service(p,m);
     head(p,'Electricity tariff');
     const bar=add(p,'div','','td-buttons'),input=add(bar,'input','');input.type='number';input.max='999';input.min='0';input.step='0.01';input.placeholder='p/kWh';input.setAttribute('aria-label','Pence per kWh');input.value=prefs.rate||'';
     btn(bar,'Save rate',()=>{if(!input.checkValidity()||+input.value>999)return input.reportValidity();prefs.rate=+input.value;save();host.dispatchEvent(new Event('tower-options'));brief(d)});
@@ -2821,6 +2906,7 @@ function towerDesk(host,db,auth,uid,q,pop){
     for(const [t,n] of feed.sounds||[])push(t,'door','Possible impact',n);
     for(const x of m.a.contact||[])push(x[0],'contact','Unassigned contact',x[1]?'Closed':'Open');
     for(const x of feed.lift)if(x[4]==='TRIP')push(x[0],'lift','Lift · '+x[1]+' → '+x[2],x[3].toFixed(1)+' s');
+    for(const [name,values] of Object.entries(m.a.rooms||{}))for(const [t,n] of values.slice(1))push(t,'light',name+' change',n+'%');
     for(const x of feed.lights)if(/^R\d\d (Relay|Dimmer)$/.test(x[1]))push(x[3],'light',x[1],x[2]===null?'Unknown':x[2]+'%');
     const pos=list.scrollTop;list.replaceChildren();
     for(const x of rows.sort((a,b)=>b.t-a.t).slice(0,180)){
@@ -2834,8 +2920,9 @@ function towerDesk(host,db,auth,uid,q,pop){
  function timeline(){
     const p=open('Activity · 48 hours');mode='activity';
     const bar=add(p,'div','','td-buttons'),sel=add(bar,'select','');sel.id='td-kind';sel.setAttribute('aria-label','Activity type');
-    for(const [k,v] of [['','All activity'],['door','Front door'],['lift','Lift'],['light','Last light reports'],['contact','Contact']])sel.add(new Option(v,k));
+    for(const [k,v] of [['','All activity'],['door','Front door'],['lift','Lift'],['light','Lighting'],['contact','Contact']])sel.add(new Option(v,k));
     sel.onchange=renderTimeline;
+    btn(bar,'Review sounds',review);
     btn(bar,'Clips',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
     label(p,'London time · Recent reports only. Timing does not prove who entered. Open Clips to load the private recording index.');
     add(p,'div','','td-stream').id='td-timeline';renderTimeline()
@@ -2852,7 +2939,7 @@ function towerDesk(host,db,auth,uid,q,pop){
  const events={'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
  for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
  update();
- return ()=>{gone=true;feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
+ return ()=>{gone=true;clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
 }
 function setupClips(db,auth,uid,localRead){
  const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
@@ -3082,6 +3169,7 @@ function setupDoorRelease(){
     q('count').textContent=n+' on · '+known+' reported';
     const list=[...picked],single=list.length===1,r=list[0],one=reports.get(r),l=level(one);
     q('floor').textContent=single?'Level '+r[1]:'Lighting group';
+    document.getElementById('td-roomlog').hidden=!single;
     q('room').textContent=single?r:!list.length?'Select rooms':list.length+' rooms';
     q('reading').textContent=single?(l===null?'Unknown':l===0?'Last report · Off':'Last report · '+l+'%'):list.join(' · ');
     q('time').textContent=single?date(one?.timestamp):'';
@@ -3264,6 +3352,18 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  };
  const tower=document.getElementById('somerset-monitor');
  tower.addEventListener('tower-select',tapVisit);
+ const recapImages=({detail:{gallery,d}})=>{
+    if(dead||!gallery?.isConnected||!q('inside').contains(gallery))return;
+    for(const item of items.slice(0,6)){
+       if(new Date(item.ms).toISOString().slice(0,10)!==d)continue;
+       const b=document.createElement('button');b.type='button';
+       thumb(item,b);
+       b.append(new Date(item.ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'}));
+       b.onclick=()=>{if(dead)return;q('pop').close();tapVisit({detail:item.ms})};
+       gallery.append(b)
+    }
+ };
+ tower.addEventListener('tower-recap',recapImages);
  try{setSharing(localStorage.getItem(sharing)==='on')}catch{}
  function record(k,v){
    if(!selected)return;
@@ -3367,7 +3467,7 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  let queued=false;const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache){if(requested)queued=true;else load()}},()=>state('Unable to receive person alerts.'));
  const show=()=>{if(!document.hidden)load()};
  document.addEventListener('visibilitychange',show);
- return ()=>{dead=true;stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
+ return ()=>{dead=true;tower.removeEventListener('tower-recap',recapImages);stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
 function installEntrance(){
  const db=firebase.firestore(),auth=firebase.auth(), uid=auth.currentUser?.uid;
