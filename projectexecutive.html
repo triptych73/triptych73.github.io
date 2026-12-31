@@ -330,7 +330,7 @@
 <div class="tp-bottom"><span>Room schematic · levels 1–6</span><button id="tp-inventory">Inventory ↗</button></div>
 </section>
 <section class="tp-card" id="tp-entry" aria-label="Front door visits">
-<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h12v17M9 20V6l6-1v14l-6 1zm4-7h1"/></svg>Front door</h3><button class="tp-watch" id="tp-live" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zm12 4 6-3v10l-6-3z"/></svg>Live view</button></div>
+<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h12v17M9 20V6l6-1v14l-6 1zm4-7h1"/></svg>Front door</h3><div class="dc-launch"><button class="tp-watch" id="tp-recordings" type="button" hidden>Clips</button><button class="tp-watch" id="tp-live" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zm12 4 6-3v10l-6-3z"/></svg>Live view</button></div></div>
 <div class="door-action"><button id="door-unlock-btn" type="button" hidden disabled>Release door · 3 s</button><span id="tp-release-note" role="status">Building network · Confirm before release</span></div>
 <div id="tp-private" hidden>
 <div class="tp-tools"><strong>People</strong><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
@@ -348,7 +348,54 @@
 <div id="tp-state" role="status">Administrator sign-in required for pictures.</div>
 <div class="tp-bottom"><span id="tp-closure">Last inferred closure</span><button id="tp-history">Door log ↗</button></div>
 </section>
-</div></div><div id="bm-tools"><dialog class="hx-box" id="tp-pop"><header class="hx-head"><h3 id="tp-caption">Inventory</h3><button id="tp-dismiss">Close</button></header><div class="hx-content" id="tp-inside"></div></dialog><dialog class="hx-box" id="hx-camera" aria-label="Entrance camera">
+</div></div><div id="bm-tools"><dialog id="dc-box" aria-label="Front door recordings">
+<style>
+#dc-box{width:min(920px,96vw);max-width:none;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;background:#12161b;color:#e7e5df;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 24px 110px #0009;padding:0;margin:auto;font:14px/1.4 system-ui,sans-serif;color-scheme:dark}
+#dc-box::backdrop{background:#03060ad9}
+#dc-box *{box-sizing:border-box}
+#dc-box button,#dc-box select{font:inherit;cursor:pointer;min-height:42px;border-radius:7px;border:1px solid #ffffff1f;background:#222830;color:inherit;padding:7px 12px;touch-action:manipulation}
+#dc-box :focus-visible{outline:2px solid #edce9b;outline-offset:1px}
+#dc-box button:hover{border-color:#d9be8e99}
+#dc-box button[aria-pressed=true]{color:#ffe2b1;background:#352f26;border-color:#d7b47a99}
+#dc-box header,#dc-box .dc-flex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dc-box header{padding:12px 17px;border-bottom:1px solid #ffffff1a;background:#1a1f26;position:sticky;top:0;z-index:3}
+#dc-box h2{font:24px Georgia,serif;margin:0;color:#f0dbb9}
+#dc-box small,#dc-box #dc-caption{font:11px/1.5 'JetBrains Mono',monospace;color:#b3bfca}
+#dc-box .dc-body{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:16px}
+#dc-box .dc-body>div{min-width:0}
+#dc-stage{display:grid;align-items:center;justify-items:center;height:min(56vh,520px);background:#080b0e;border-radius:9px;overflow:hidden;border:1px solid #ffffff17}
+#dc-stage>*{grid-area:1/1}
+#dc-video{width:100%;height:min(56vh,520px);background:black;object-fit:contain}
+#dc-note{font-size:14px;text-align:center;color:#c2c8d2;padding:16px;max-width:300px}
+#dc-box [hidden]{display:none!important}
+#dc-box #dc-caption{margin:12px 0 3px;color:#edcd9d}
+#dc-about{color:#c5ccd4;font-size:13px}
+#dc-list{overflow:auto;max-height:43vh;min-height:85px;scrollbar-width:thin;margin:10px 0;padding:2px}
+#dc-box #dc-list button{width:100%;background:#191f26;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px;padding:10px}
+#dc-box #dc-list button[aria-pressed=true]{color:#ffe2b1;background:#332d25}
+#dc-list b{display:block;font:15px/1.5 monospace}
+#dc-list i{font:12px/1.4 monospace;color:#dcbf92;text-align:right;white-space:nowrap}
+#dc-box .dc-tabs{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dc-date{flex:1;min-width:0}
+#dc-box .dc-foot{display:block;padding-top:10px;border-top:1px solid #ffffff1a}
+#tp-entry .dc-launch{display:flex;gap:6px}
+#tp-entry .dc-launch button{padding:7px 10px;min-height:42px}
+@container(max-width:365px){#tp-entry .tp-top{flex-wrap:wrap}#tp-entry .dc-launch button{padding:6px 8px;font-size:12px}}
+@media(max-width:660px){#dc-box .dc-body{display:block;padding:10px}#dc-stage,#dc-video{height:min(35dvh,360px)}#dc-box header{padding:8px 11px}#dc-box h2{font-size:19px}#dc-about{margin-bottom:12px}#dc-list{max-height:30dvh}#dc-box .dc-tabs{margin-top:6px}}
+</style>
+<header><div><h2>Front door recordings</h2><small>St Mary Somerset · London time</small></div><button type="button" id="dc-close">Close</button></header>
+<div class="dc-body">
+<div><div id="dc-stage"><video id="dc-video" hidden playsinline controls muted preload="metadata" controlslist="nodownload" disablepictureinpicture></video><div id="dc-note" role="status">Choose a clip to play.</div></div>
+<p id="dc-caption"></p><p id="dc-about"></p></div>
+<div>
+<div class="dc-flex"><select aria-label="Day" id="dc-date"></select><button id="dc-reload" type="button">Refresh</button></div>
+<div class="dc-tabs"><button type="button" id="dc-clips">Clips</button><button type="button" id="dc-sounds">Sounds</button></div>
+<div id="dc-list"></div>
+<small class="dc-foot" id="dc-foot">Silent playback · Last 48 hours. Sounds are possible closures. Rapid repeats are grouped.</small>
+</div></div>
+</dialog>
+
+<dialog class="hx-box" id="tp-pop"><header class="hx-head"><h3 id="tp-caption">Inventory</h3><button id="tp-dismiss">Close</button></header><div class="hx-content" id="tp-inside"></div></dialog><dialog class="hx-box" id="hx-camera" aria-label="Entrance camera">
 <header class="hx-head"><h3>Front door</h3><button id="hx-stop" type="button">Stop &amp; close</button></header>
 <div class="hx-content"><div id="hx-live" role="status">Waiting for video</div><canvas hidden id="hx-video"></canvas>
 <div class="door-action"><button id="hx-release" type="button" hidden disabled>Release door · 3 s</button><span id="hx-release-note" role="status">Building network · Confirm before release</span></div>
@@ -1886,7 +1933,7 @@ function protectPortalSession(user) {
     user.getIdTokenResult().then(token => {
         freshUntil = Date.parse(token.authTime) + idle;
     }).catch(() => {});
-    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release';
+    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button';
     window.addEventListener('click', e => {
         if (!active()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (!e.target.closest?.(controls) || Date.now() < freshUntil) return;
@@ -2393,7 +2440,140 @@ function protectPortalSession(user) {
             };
 
             // --- HELVAR CONTROL LOGIC (Updated) ---
-            function initHelvarControl(){
+            function setupClips(db,auth,uid,localRead){
+ const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
+ const note=by('note'),caption=by('caption'),about=by('about'),list=by('list'),days=by('date');
+ const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+ const fmt=(s,opts)=>new Date(s*1000).toLocaleString('en-GB',{timeZone:'Europe/London',...opts});
+ const clock=s=>fmt(s,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ const day=s=>fmt(s,{weekday:'short',day:'numeric',month:'short'});
+ const put=(p,tag,text)=>{const el=document.createElement(tag);el.textContent=text;p.append(el);return el};
+ const gap=(c,s)=>!c.seconds?null:s.a>c.start+c.seconds?s.a-c.start-c.seconds:s.b<c.start?s.b-c.start:0;
+ const dist=t=>{const d=Math.max(1,Math.round(Math.abs(t)));return (d>=60?Math.floor(d/60)+' min ':'')+(d%60)+' s'};
+ const relation=t=>t===null?'Timing pending':t===0?'Sound during clip':dist(t)+(t>0?' after clip':' before clip');
+ let clips=[],sounds=[],tab=0,url=null,epoch=0,waiting=null,selected=null,dead=false;
+ const alive=n=>!dead&&n===epoch&&box.open&&auth.currentUser?.uid===uid;
+ function stop(){
+   ++epoch;waiting?.();waiting=null;
+   player.onerror=null;player.onloadedmetadata=null;player.pause();player.hidden=true;
+   player.removeAttribute('src');player.load();
+   if(url)URL.revokeObjectURL(url);url=null;note.hidden=false;
+ }
+ function close(){
+   stop();clips=[];sounds=[];selected=null;list.replaceChildren();days.replaceChildren();
+   note.textContent=caption.textContent=about.textContent='';
+   if(box.open)box.close()
+ }
+ async function request(item,n){
+   if(localRead)return localRead(item);
+   const pair=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},false,['wrapKey','unwrapKey']);
+   const key=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('spki',pair.publicKey))));
+   if(!alive(n))throw Error();
+   const id=rnd(),ref=db.collection('entrance_clips').doc(id);
+   await ref.set({started:firebase.firestore.FieldValue.serverTimestamp(),key,item});
+   if(!alive(n))throw Error();
+   const head=await new Promise((resolve,reject)=>{
+     let off=()=>{},timer;
+     const done=x=>{clearTimeout(timer);off();waiting=null;x?resolve(x):reject(Error())};
+     timer=setTimeout(()=>done(),item==='index'?22000:85000);waiting=()=>done();
+     off=ref.onSnapshot(s=>{
+        if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+        const v=s.data();if(v?.state)done(v)
+     },()=>done())
+   });
+   if(!alive(n)||head.state!=='ready'||!Number.isInteger(head.count)||head.count<1||head.count>24)throw Error();
+   const aes=await crypto.subtle.unwrapKey('raw',head.wrapped.toUint8Array(),pair.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
+   const parts=await Promise.all(Array.from({length:head.count},async(_,i)=>{
+      const piece=await ref.collection('pieces').doc(String(i)).get({source:'server'});
+      return piece.data().data.toUint8Array()
+   }));
+   if(!alive(n))throw Error();
+   const buf=await new Blob(parts).arrayBuffer();
+   return crypto.subtle.decrypt({name:'AES-GCM',iv:head.iv.toUint8Array(),additionalData:new TextEncoder().encode(id+'/'+item)},aes,buf)
+ }
+ function nearest(c){
+    if(!c.seconds||!sounds.length)return null;
+    return sounds.reduce((a,b)=>Math.abs(gap(c,a))<Math.abs(gap(c,b))?a:b)
+ }
+ function closest(s){
+    const cs=clips.filter(c=>c.seconds);
+    return cs.length?cs.reduce((a,b)=>Math.abs(gap(a,s))<Math.abs(gap(b,s))?a:b):null
+ }
+ function describe(c,s){
+    caption.textContent=day(c.start)+' · '+clock(c.start)+(c.seconds?' – '+clock(c.start+c.seconds):'');
+    about.textContent=s?'Sound · '+(day(s.a)===day(c.start)?'':day(s.a)+' ')+clock(s.a)+' · '+relation(gap(c,s))+'.':'No sound time to compare yet.'
+ }
+ async function play(c,s){
+    stop();const n=epoch;selected=c.id;
+    for(const row of list.children)row.setAttribute('aria-pressed',String(row.dataset.clip===selected&&(!tab||row.dataset.time===String(s.a))));
+    describe(c,s);note.textContent=c.seconds?'Loading private video…':'Fetching the recording from the doorbell…';
+    try{
+       const data=await request(c.id,n);
+       if(!alive(n))return;
+       url=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
+       player.onerror=()=>{if(alive(n)){stop();note.textContent='Playback failed. Select the clip to retry.'}};
+       player.onloadedmetadata=()=>{
+         if(!alive(n))return;
+         if(!c.seconds&&Number.isFinite(player.duration)){c.seconds=player.duration;describe(c,s||nearest(c));draw()}
+       };
+       player.src=url;player.hidden=false;note.hidden=true;
+       player.play().catch(()=>{if(alive(n))caption.textContent+=' · Press play'})
+    }catch{if(alive(n))note.textContent='Clip unavailable. Check the PC connection and sign-in, then retry.'}
+ }
+ function draw(){
+    const cs=clips.filter(x=>day(x.start)===days.value),ss=sounds.filter(x=>day(x.a)===days.value);
+    by('clips').textContent='Clips · '+cs.length;by('sounds').textContent='Sounds · '+ss.length;
+    by('clips').setAttribute('aria-pressed',String(!tab));by('sounds').setAttribute('aria-pressed',String(!!tab));
+    list.replaceChildren();
+    for(const x of tab?ss:cs){
+       const b=put(list,'button','');b.type='button';
+       const c=tab?closest(x):x,s=tab?x:nearest(c);
+       b.dataset.clip=c?.id||'';b.dataset.time=String(s?.a);
+       const text=put(b,'span','');
+       put(text,'b',(tab?'∿  ':'▷  ')+clock(tab?s.a:c.start));
+       const diff=c&&s?gap(c,s):null;
+       put(text,'small',tab?(c?'Nearest timed clip · '+(day(c.start)===day(s.a)?'':day(c.start)+' ')+clock(c.start):'No timed clip'):(diff===null?(c.seconds?'No sound reports':'Open to check timing'):relation(diff)));
+       put(b,'i',tab?s.count+(s.count===1?' sound':' sounds'):(c.seconds?Math.round(c.seconds)+' s':'Eufy'));
+       if(c)b.onclick=()=>play(c,s);else b.disabled=true;
+       b.setAttribute('aria-pressed',String(!tab&&selected===c?.id));
+    }
+    if(!list.children.length)put(list,'small',tab?'No sound reports on this day.':'No clips indexed for this day.');
+ }
+ async function load(){
+    stop();const n=epoch;selected=null;tab=0;note.textContent='Checking the PC recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
+    list.replaceChildren();days.replaceChildren();clips=[];sounds=[];caption.textContent=about.textContent='';
+    try{
+       const result=await request('index',n);
+       if(!alive(n))return;
+       const v=JSON.parse(new TextDecoder().decode(result));
+       clips=v.clips;
+       for(const [a,b] of v.sounds){
+          const prev=sounds.at(-1);
+          if(prev&&b-prev.b<=2&&b-prev.first<=6){prev.b=b;prev.count++}
+          else sounds.push({a,b,first:b,count:1})
+       }
+       sounds.reverse();
+       const dates=new Set([...clips.map(c=>c.start),...sounds.map(s=>s.a)].sort((a,b)=>b-a).map(day));
+       dates.forEach(s=>days.add(new Option(s,s)));
+       if(clips.length)days.value=day(clips[0].start);
+       note.textContent=clips.length?'Choose a recording to play.':'No recordings indexed yet.';
+       caption.textContent='Updated '+clock(v.at);
+       about.textContent='Times are approximate. A sound alone cannot confirm a door movement.';
+       draw()
+    }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the PC and sign in again if needed.'}
+ }
+ by('reload').onclick=load;by('close').onclick=close;
+ by('clips').onclick=()=>{tab=0;draw()};by('sounds').onclick=()=>{tab=1;draw()};
+ days.onchange=()=>{stop();selected=null;note.textContent='Choose a recording to play.';caption.textContent=about.textContent='';draw()};
+ box.addEventListener('cancel',ev=>{ev.preventDefault();close()});
+ box.addEventListener('close',()=>{if(!box.open&&url)close()});
+ opener.hidden=false;opener.onclick=()=>{if(dead||auth.currentUser?.uid!==uid)return;box.showModal();load()};
+ window.addEventListener('pagehide',close);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&box.open)close()});
+ auth.onAuthStateChanged(u=>{if(u?.uid!==uid){dead=true;close();opener.hidden=true}});
+}
+
+function initHelvarControl(){
 const DOOR_UNLOCK_API = 'http://192.168.1.107:5050/api/door/unlock';
 function setupDoorRelease(){
  const buttons=['door-unlock-btn','hx-release'].map(id=>document.getElementById(id));
@@ -2536,7 +2716,7 @@ function setupDoorRelease(){
  },()=>{online=false;refresh()});
  db.collection('entrance_live').doc('request').get({source:'server'}).then(()=>{
    if(closed)return;owner=true;document.body.classList.add('entrance-admin');refresh();q('live').hidden=false;
-   setupDoorRelease();stopPeople=visitPanel(db,uid,q,pop);
+   setupDoorRelease();stopPeople=visitPanel(db,uid,q,pop);setupClips(db,auth,uid);
  }).catch(()=>refresh());
  const invalidate=()=>{online=false;refresh()};
  window.addEventListener('offline',invalidate);
