@@ -283,7 +283,16 @@
 #tp-picked{min-width:0}
 #tp-scene{position:relative;width:100%;height:202px;padding:0;display:block;overflow:hidden;background:#0e1116;margin-bottom:9px}
 #tp-picture{width:100%;height:100%;object-fit:contain}
-#tp-age{position:absolute;top:8px;left:8px;font:11px monospace;border-radius:4px;background:#101419eb;color:#f4d09e;padding:3px 6px}
+#tp-age{margin-top:4px;color:#edcf9e;font:12px/1.45 system-ui}
+#tp-presses{margin-bottom:12px;background:#12171b;border:1px solid #ffffff19;border-radius:8px;color:#d4dce5;font:12px/1.45 system-ui}
+#tp-presses.tp-recent{border-color:#f5cb7b;color:#ffe4b8;background:#3d3222}
+#tp-press-status{padding:11px;cursor:pointer;font-weight:600}
+#tp-press-list{padding:0 11px 10px;max-height:160px;overflow:auto}
+#tp-press-list p{color:#abb8c4;margin:0 0 6px}
+#tp-press-list div{font:12px/2 monospace;border-top:1px solid #ffffff1c}
+#tp-strip button{display:flex;flex-direction:column;gap:0;min-height:72px;height:auto;align-items:center}
+#tp-strip button canvas{position:static;width:100%;height:54px;object-fit:contain}
+#tp-strip button span{position:static;background:#171b20;padding:2px 1px;display:block;width:100%;min-height:16px;color:#e0d7c7}
 .tp-tags{gap:6px;margin:9px 0}.tp-tags input{flex:1;width:50px;font-size:16px}
 .tp-directions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .tp-directions button{padding:3px;font-size:12px}
@@ -332,13 +341,14 @@
 <section class="tp-card" id="tp-entry" aria-label="Front door visits">
 <div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h12v17M9 20V6l6-1v14l-6 1zm4-7h1"/></svg>Front door</h3><div class="dc-launch"><button class="tp-watch" id="tp-recordings" type="button" hidden>Clips</button><button class="tp-watch" id="tp-live" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zm12 4 6-3v10l-6-3z"/></svg>Live view</button></div></div>
 <div class="door-action"><button id="door-unlock-btn" type="button" hidden disabled>Release door · 3 s</button><span id="tp-release-note" role="status">Building network · Confirm before release</span></div>
+<details id="tp-presses" hidden><summary id="tp-press-status" aria-live="polite">Checking button presses</summary><div id="tp-press-list"></div></details>
 <div id="tp-private" hidden>
 <div class="tp-tools"><strong>People</strong><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
 <div class="tp-visits"><div id="tp-strip" aria-label="Recent visits"></div>
 <div id="tp-picked">
-<button id="tp-scene" title="Open full picture"><img id="tp-picture" hidden alt="Selected doorbell event"><span id="tp-age"></span></button>
+<button id="tp-scene" title="Open full picture"><img id="tp-picture" hidden alt="Selected entrance image"></button>
 <div class="tp-flex"><b id="tp-date"></b><span id="tp-countframe"></span></div>
-<p id="tp-detection"></p>
+<div id="tp-age"></div><p id="tp-detection"></p>
 <div class="tp-directions" id="tp-presets" style="grid-template-columns:repeat(3,1fr)" aria-label="Manual labels"></div>
 <div class="tp-flex tp-tags"><input id="tp-who" type="text" placeholder="Add a name or group" aria-label="Visit label" maxlength="36" list="tp-names"><datalist id="tp-names"></datalist><button id="tp-save">Tag</button></div>
 <div class="tp-directions" id="tp-direction"></div>
@@ -346,7 +356,7 @@
 </div>
 </div></div>
 <div id="tp-state" role="status">Administrator sign-in required for pictures.</div>
-<div class="tp-bottom"><span id="tp-closure">Last inferred closure</span><button id="tp-history">Door log ↗</button></div>
+<div class="tp-bottom"><span id="tp-closure">Checking sounds</span><button id="tp-history">Door log ↗</button></div>
 </section>
 </div></div><div id="bm-tools"><dialog id="dc-box" aria-label="Front door recordings">
 <style>
@@ -370,6 +380,8 @@
 #dc-box [hidden]{display:none!important}
 #dc-box #dc-caption{margin:12px 0 3px;color:#edcd9d}
 #dc-about{color:#c5ccd4;font-size:13px}
+#dc-options{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer;font-size:13px;color:#e1c393;min-height:34px}
+#dc-all{width:18px;height:18px;accent-color:#e0bd80}
 #dc-list{overflow:auto;max-height:43vh;min-height:85px;scrollbar-width:thin;margin:10px 0;padding:2px}
 #dc-box #dc-list button{width:100%;background:#191f26;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px;padding:10px}
 #dc-box #dc-list button[aria-pressed=true]{color:#ffe2b1;background:#332d25}
@@ -390,8 +402,8 @@
 <div>
 <div class="dc-flex"><select aria-label="Day" id="dc-date"></select><button id="dc-reload" type="button">Refresh</button></div>
 <div class="dc-tabs"><button type="button" id="dc-clips">Clips</button><button type="button" id="dc-sounds">Sounds</button></div>
-<div id="dc-list"></div>
-<small class="dc-foot" id="dc-foot">Silent playback · Last 48 hours. Sounds are possible closures. Rapid repeats are grouped.</small>
+<label class="ds-more" id="dc-options" hidden><input type="checkbox" id="dc-all"> <span id="dc-include"></span></label><div id="dc-list"></div>
+<small class="dc-foot" id="dc-foot">Silent video · 48 hours. Sound times are estimates. Lift patterns are filtered by default.</small>
 </div></div>
 </dialog>
 
@@ -438,7 +450,7 @@ const badge=(s,w=false)=>`<span class="badge ${w?'warn':''}">${s}</span>`,cap=s=
 const seg=(k,choices,cur)=>`<div class="seg">${choices.map((v,i)=>`<button data-key="${k}" data-value="${i}" aria-pressed="${cur===i}">${v}</button>`).join('')}</div>`;
 const table=(headers,rows)=>`<div class="scroll ${headers.length>4?'longtable':'compact'}" tabindex="0"><table><thead><tr>${headers.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td data-title="${headers[i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const plot=(name,desc)=>`<div data-plot="${name}" role="img" tabindex="0" aria-label="${desc}. Use the left and right arrow keys to review samples." class="plot"></div>`;
-let view=0,ui={energy:0,range:0,air:0,history:0,park:0,devices:0,timer:7,month:0};
+let view=0,ui={audio:0,energy:0,range:0,air:0,history:0,park:0,devices:0,timer:7,month:0};
 function current(){
  $('#bm-kind').textContent=D.offline?'Cached reports':'Last report';
  $('#captured').textContent=when(Math.max(t[0],c[0],S[0]))+' GMT';
@@ -508,7 +520,7 @@ function climate(){let vals=climateRange(),idx=ui.air+1,unit=ui.air?'%':'°C',ar
 function systems(){
  let latest=Math.max(...H.map(x=>x[3]||0)),dev=H.filter(x=>!ui.devices||(hxMapped(x)&&(ui.devices===1||x[2]>0)));
  return card('status','Source timestamps',badge(D.offline?'Cached':'Latest'),`<p class="analysis">Age of the most recent reports. A timestamp shows when a reading was recorded. It cannot confirm that a device is still online.</p>${[['Lift state',S[0]],['Meter report',t[0]],['Tuya reading',c[0]],['Newest Helvar record',latest],['Entrance audio event',D.door[0]?.[0]]].map(([s,v])=>row(s,when(v)+' · '+age(v))).join('')}${note('Pi health needs a separate check. Zigbee updates depend on the local PC and its Pi connection.')}`,'half')+
- card('door','Entrance audio',badge('Inferred'),`<p class="analysis">Impacts up to 2 seconds apart are grouped for up to 6 seconds. Lift trips within 8 seconds are flagged. Sounds alone cannot confirm closure.</p>${table(['Recorded · GMT','Event'],doorGroups(D.door,L).map(x=>[when(x[0])+':'+time(x[0],true).slice(-2),clean(x[1])]))}${fine('Raw reports remain in the door log. A nearby lift trip can coincide with a genuine visit.')}`,'half')+
+ card('door','Entrance audio',badge('Estimates'),`${seg('audio',['Filtered','All sounds'],ui.audio)}<p class="analysis">The filter sets aside impacts that repeat at characteristic times around lift trips, plus sustained, tonal and low rumbling sounds where measured. A lift report may arrive a few seconds later. No sound confirms a closure.</p>${table(['Recorded · GMT','Sound'],doorGroups(D.door,L,ui.audio===1).map(x=>[when(x[0])+':'+time(x[0],true).slice(-2),clean(x[1])]))}${fine('Rapid repeats are grouped. Door log retains individual reports, including possible coincidences.')}`,'half')+
  card('light','Helvar devices',seg('devices',['All','Mapped','On'],ui.devices),`<p class="analysis">${lit} mapped rooms last reported on. ${H.length} devices in the inventory. Switch interfaces and inputs also appear in the inventory. R62 has no dedicated output in the current room mapping.</p>${dev.length?table(['Addr','Device','Level','Recorded GMT'],dev.map(x=>[clean(x[0]),clean(x[1]),x[2]===null?'Unknown':x[2]+'%',x[3]?date(x[3])+' <span class="clock">'+time(x[3])+'</span>':'Unknown'])):note('No device had a positive level in this snapshot.')}`,'full')
 }
 function climateRange(){return C.filter(x=>x[0]>=c[0]-86400000)}
@@ -588,25 +600,38 @@ root.querySelectorAll('[data-plot]').forEach(el=>{
  el.onkeydown=e=>{if(e.key==='Escape')hide();if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();display(Math.max(0,Math.min(points.length-1,idx+(e.key==='ArrowLeft'?-1:1))))}}
 })
 }
-function doorGroups(sounds,trips){
- const list=[];
- for(const [t,k,quality] of [...sounds].reverse()){
-   if(k!=='DOOR_CLOSED')continue;
-   let g=list.at(-1);
-   if(!g||t-g.last>2000||t-g.first>6000){
-      g={first:t,last:t,n:0,lift:false,quality:''};list.push(g)
-   }
-   g.n++;g.last=t;
-   if(trips.some(x=>x[4]==='TRIP'&&Math.abs(x[0]-t)<=8000))g.lift=true;
-   if(quality==='impact')g.quality='Impact';
-   else if(quality==='tone'&&!g.quality)g.quality='Tonal';
-   else if(quality==='rumble'&&!g.quality)g.quality='Rumble';
+function doorGroups(sounds,trips,all=false){
+ const list=[],rows=sounds.filter(x=>x[1]==='DOOR_CLOSED').map(([t,k,category,duration])=>({
+   t,d:duration,category,reason:({tone:'Tone',rumble:'Rumble',sustained:'Sustained'})[category]||''
+ })).sort((a,b)=>a.t-b.t);
+ for(const [time,,,,type] of trips){
+    if(type!=='TRIP')continue;
+    for(const offset of [9700,4700,1700]){
+       const target=time-offset;
+       for(const x of rows){
+          if(Math.abs(x.t-target)>380||!(x.d>=.34&&x.d<=.58))continue;
+          x.reason='Lift pattern';
+          for(const y of rows){
+             const dt=y.t-x.t;
+             if(dt>=450&&dt<=1120&&y.d>=.16&&y.d<=.58&&Math.abs(y.t-target-760)<=405)y.reason='Lift pattern'
+          }
+       }
+    }
  }
- return list.reverse().map(g=>[g.first,[g.lift?'Near lift trip':g.quality||'Unverified',g.n>1?g.n+' sounds':'1 sound'].join(' · ')])
+ for(const x of rows){
+    const t=x.t;
+    if(!all&&x.reason)continue;
+    let g=list.at(-1);
+    if(!g||t-g.last>2000||t-g.first>6000||g.reason!==x.reason){
+       g={first:t,last:t,n:0,reason:x.reason,impact:false};list.push(g)
+    }
+    g.n++;g.last=t;if(x.category==='impact')g.impact=true;
+ }
+ return list.reverse().map(g=>[g.first,[g.reason|| (g.impact?'Impact':'Unverified'),g.n>1?g.n+' sounds':'1 sound'].join(' · ')])
 }
 function render(){
  const lastClose=document.getElementById('tp-closure');
- if(lastClose)lastClose.textContent=close?'Sound · '+when(close[0])+' · '+close[1]:'Closure time unknown';
+ if(lastClose)lastClose.textContent=close?'Filtered · '+when(close[0])+' · '+close[1]:'No recent sounds after filtering';
  tabs.innerHTML=titles.map((v,i)=>`<button aria-pressed="${view===i}" data-page="${i}">${v}</button>`).join('');
  content.innerHTML=`${D.offline?'<div class="notice">Cached readings. Check the connection before relying on timestamps.</div>':''}${[0,4].includes(view)?'<slot name="tower"></slot>':''}<div class="deck">${[overview,lift,energy,climate,systems][view]()}</div><div class="hint">${D.offline?'Cached readings · ':''}Chart times in GMT. ${view===0?'Open Systems to check the age of each source.':'Open Overview for room controls.'}</div>`;
  if(view===1){impact();$('#timer').oninput=e=>{ui.timer=+e.target.value;impact()}}
@@ -696,7 +721,12 @@ function startMonitor(db,uid){
  watch('status',db.collection('lift_monitor').doc('status'),v=>{let r=v.data();return [ms(r.timestamp),floor(r.floor),String(r.state||'Unknown')]});
  watch('lift',db.collection('lift_history').orderBy('timestamp','desc').limit(200),v=>v.docs.map(doc=>{
   const x=doc.data();return [ms(x.timestamp),floor(x.from),floor(x.to),Number(x.duration)||0,String(x.type||'Unknown')]}));
- watch('door',db.collection('door_audio_events').orderBy('timestamp','desc').limit(60),v=>v.docs.map(doc=>{const x=doc.data();return [ms(x.timestamp),String(x.event),String(x.sound_kind||'')]}));
+ watch('door',db.collection('door_audio_events').orderBy('timestamp','desc').limit(60),v=>v.docs.map(doc=>{
+    const x=doc.data(),posted=ms(x.timestamp),raw=x.local_time||'';
+    const local=Date.parse(raw+(/(?:Z|[+-]\d\d:\d\d)$/.test(raw)?'':'Z'));
+    const end=posted-local> -250&&posted-local<10000?local:posted;
+    return [end,String(x.event),String(x.sound_kind||''),Number(x.duration_seconds)||0]
+ }));
  watch('lights',db.collection('helvar_devices').orderBy('addr'),v=>v.docs.map(doc=>{const x=doc.data();return [String(x.subnet)+'.'+String(x.addr),String(x.name||'Unnamed'),Number.isInteger(x.level)&&x.level>=0&&x.level<=100?x.level:null,ms(x.timestamp)]}));
  const timer=setInterval(queue,60000);
  window.addEventListener('online',queue);window.addEventListener('offline',queue);
@@ -1023,7 +1053,7 @@ window.mountSomersetMonitor=startMonitor;
                                                 class="text-[9px] text-white/40 font-mono">0/0</span>
                                             <!-- Door Close Info -->
                                             <div class="flex items-center gap-1.5 pointer-events-auto">
-                                                <span class="text-[8px] text-white/30 font-mono">CLOSE:</span>
+                                                <span class="text-[8px] text-white/30 font-mono">RAW SOUND:</span>
                                                 <span id="door-last-close-time"
                                                     class="text-[9px] text-bronze font-mono">--</span>
                                                 <button id="view-door-history-btn" title="Door History"
@@ -1679,7 +1709,7 @@ window.mountSomersetMonitor=startMonitor;
             class="bg-[#1a1a1a] border border-white/10 rounded-xl w-full max-w-2xl max-h-[80vh] flex flex-col m-4 shadow-2xl">
             <div class="p-6 border-b border-white/10 flex justify-between items-center bg-white/5">
                 <div>
-                    <h2 class="font-serif text-xl text-white">Door Audio Events</h2>
+                    <h2 class="font-serif text-xl text-white">Raw microphone reports</h2>
                     <p class="text-xs text-white/40 font-mono mt-1">RECENT DOOR CLOSE DETECTIONS</p>
                 </div>
                 <button id="close-door-audio-btn"
@@ -2451,7 +2481,7 @@ function protectPortalSession(user) {
  const gap=(c,s)=>!c.seconds?null:s.a>c.start+c.seconds?s.a-c.start-c.seconds:s.b<c.start?s.b-c.start:0;
  const dist=t=>{const d=Math.max(1,Math.round(Math.abs(t)));return (d>=60?Math.floor(d/60)+' min ':'')+(d%60)+' s'};
  const relation=t=>t===null?'Timing pending':t===0?'Sound during clip':dist(t)+(t>0?' after clip':' before clip');
- let clips=[],sounds=[],tab=0,url=null,epoch=0,waiting=null,selected=null,dead=false;
+ let source=[],clips=[],sounds=[],tab=0,url=null,epoch=0,waiting=null,selected=null,dead=false;
  const alive=n=>!dead&&n===epoch&&box.open&&auth.currentUser?.uid===uid;
  function stop(){
    ++epoch;waiting?.();waiting=null;
@@ -2460,7 +2490,7 @@ function protectPortalSession(user) {
    if(url)URL.revokeObjectURL(url);url=null;note.hidden=false;
  }
  function close(){
-   stop();clips=[];sounds=[];selected=null;list.replaceChildren();days.replaceChildren();
+   stop();clips=[];sounds=[];source=[];by('options').hidden=true;by('all').checked=false;selected=null;list.replaceChildren();days.replaceChildren();
    note.textContent=caption.textContent=about.textContent='';
    if(box.open)box.close()
  }
@@ -2501,7 +2531,7 @@ function protectPortalSession(user) {
  }
  function describe(c,s){
     caption.textContent=day(c.start)+' · '+clock(c.start)+(c.seconds?' – '+clock(c.start+c.seconds):'');
-    about.textContent=s?'Sound · '+(day(s.a)===day(c.start)?'':day(s.a)+' ')+clock(s.a)+' · '+relation(gap(c,s))+'.':'No sound time to compare yet.'
+    about.textContent=s?(s.reason||'Sound')+' · '+(day(s.a)===day(c.start)?'':day(s.a)+' ')+clock(s.a)+' · '+relation(gap(c,s))+'.':'No sound time to compare yet.'
  }
  async function play(c,s){
     stop();const n=epoch;selected=c.id;
@@ -2532,28 +2562,23 @@ function protectPortalSession(user) {
        const text=put(b,'span','');
        put(text,'b',(tab?'∿  ':'▷  ')+clock(tab?s.a:c.start));
        const diff=c&&s?gap(c,s):null;
-       put(text,'small',tab?(c?'Nearest timed clip · '+(day(c.start)===day(s.a)?'':day(c.start)+' ')+clock(c.start):'No timed clip'):(diff===null?(c.seconds?'No sound reports':'Open to check timing'):relation(diff)));
+       put(text,'small',tab?(s.reason?s.reason+' · '+(c?clock(c.start):'No timed clip'):c?'Nearest timed clip · '+(day(c.start)===day(s.a)?'':day(c.start)+' ')+clock(c.start):'No timed clip'):(diff===null?(c.seconds?'No sound reports':'Open to check timing'):relation(diff)));
        put(b,'i',tab?s.count+(s.count===1?' sound':' sounds'):(c.seconds?Math.round(c.seconds)+' s':'Eufy'));
        if(c)b.onclick=()=>play(c,s);else b.disabled=true;
        b.setAttribute('aria-pressed',String(!tab&&selected===c?.id));
     }
-    if(!list.children.length)put(list,'small',tab?'No sound reports on this day.':'No clips indexed for this day.');
+    if(!list.children.length)put(list,'small',tab?'No sounds in this view.':'No clips indexed for this day.');
  }
  async function load(){
-    stop();const n=epoch;selected=null;tab=0;note.textContent='Checking the PC recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
+    stop();const n=epoch;selected=null;source=[];by('options').hidden=true;tab=0;note.textContent='Checking the PC recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
     list.replaceChildren();days.replaceChildren();clips=[];sounds=[];caption.textContent=about.textContent='';
     try{
        const result=await request('index',n);
        if(!alive(n))return;
        const v=JSON.parse(new TextDecoder().decode(result));
        clips=v.clips;
-       for(const [a,b] of v.sounds){
-          const prev=sounds.at(-1);
-          if(prev&&b-prev.b<=2&&b-prev.first<=6){prev.b=b;prev.count++}
-          else sounds.push({a,b,first:b,count:1})
-       }
-       sounds.reverse();
-       const dates=new Set([...clips.map(c=>c.start),...sounds.map(s=>s.a)].sort((a,b)=>b-a).map(day));
+       source=v.sounds;by('all').checked=false;rebuild();
+       const dates=new Set([...clips.map(c=>c.start),...source.map(s=>s[0])].sort((a,b)=>b-a).map(day));
        dates.forEach(s=>days.add(new Option(s,s)));
        if(clips.length)days.value=day(clips[0].start);
        note.textContent=clips.length?'Choose a recording to play.':'No recordings indexed yet.';
@@ -2562,6 +2587,20 @@ function protectPortalSession(user) {
        draw()
     }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the PC and sign in again if needed.'}
  }
+ function rebuild(){
+    sounds=[];
+    const hidden=source.filter(x=>x[2]).length;
+    by('options').hidden=!hidden;
+    by('include').textContent='Include '+hidden+' filtered sound'+(hidden===1?'':'s')+' from the last 48 hours';
+    for(const [a,b,reason=''] of source){
+       if(reason&&!by('all').checked)continue;
+       const prev=sounds.at(-1);
+       if(prev&&prev.reason===reason&&b-prev.b<=2&&b-prev.first<=6){prev.b=b;prev.count++}
+       else sounds.push({a,b,first:b,count:1,reason})
+    }
+    sounds.reverse()
+ }
+ by('all').onchange=()=>{rebuild();stop();selected=null;note.textContent='Choose a recording to play.';caption.textContent=about.textContent='';draw()};
  by('reload').onclick=load;by('close').onclick=close;
  by('clips').onclick=()=>{tab=0;draw()};by('sounds').onclick=()=>{tab=1;draw()};
  days.onchange=()=>{stop();selected=null;note.textContent='Choose a recording to play.';caption.textContent=about.textContent='';draw()};
@@ -2727,6 +2766,23 @@ function setupDoorRelease(){
  refresh();
 }
 function visitPanel(db,uid,q,pop){
+function showPresses(input){
+   const times=Array.isArray(input)?input.filter(t=>Number.isFinite(t)&&t>0).slice(-24).reverse():[];
+   const display=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/London'});
+   const summary=q('press-status'),lines=q('press-list');
+   q('presses').hidden=false;lines.replaceChildren();
+   summary.textContent=times.length?'Bell pressed · '+display(times[0]):'No button presses logged';
+   const tip=document.createElement('p');
+   tip.textContent='Eufy button alerts received by the PC · London time · Up to 24 in 7 days. Alerts can be missed while offline.';
+   lines.append(tip);
+   for(const ms of times){
+      const line=document.createElement('div');line.textContent=display(ms);lines.append(line)
+   }
+   q('presses').classList.toggle('tp-recent',!!times.length&&Math.abs(Date.now()-times[0])<60000);
+   clearTimeout(pressTimer);
+   if(times.length)pressTimer=setTimeout(()=>q('presses').classList.remove('tp-recent'),Math.max(0,60000-(Date.now()-times[0])))
+ }
+ let pressTimer;
  const store='somerset.visit-tags.v1.'+uid,kind=['Entry','Exit','Passing','Uncertain'];
  const collection=db.collection('entrance_live'),ctrl=collection.doc('peopleRequest');
  let tags={},items=[],groups=[],selected=null,key=null,current='',dead=false,timer,off=()=>{},requested=false;
@@ -2753,7 +2809,7 @@ function visitPanel(db,uid,q,pop){
  q('scene').onclick=()=>{
    if(!selected)return;
    const box=pop(q('date').textContent),img=new Image();
-   img.src=q('picture').src;img.alt='Doorbell event';box.append(img)
+   img.src=q('picture').src;img.alt='Entrance camera image';box.append(img)
  };
  function thumb(e,button){
     const canvas=document.createElement('canvas');canvas.width=canvas.height=160;button.append(canvas);
@@ -2791,7 +2847,7 @@ function visitPanel(db,uid,q,pop){
    q('picture').src='data:image/jpeg;base64,'+a.image;q('picture').hidden=false;
    q('date').textContent=new Date(a.ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
    q('countframe').textContent=a.count===1?'1 image':a.count+' images';
-   q('age').textContent=a.source==='Archive'?'Phone archive':'Doorbell event';
+   q('age').textContent=a.source==='Archive'?'Person · Phone archive':'Person detected';
    q('who').value=who(a);
    q('presets').replaceChildren();
    for(const name of groups){
@@ -2799,7 +2855,7 @@ function visitPanel(db,uid,q,pop){
    }
    const chosen=fields(a).movement||a.prediction;
    controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(chosen===kind[i])));
-   q('detection').textContent=(fields(a).movement?'Marked manually':a.prediction==='Uncertain'?'Direction unknown':'Estimated movement')+(a.door?' · Door sound nearby':'');
+   q('detection').textContent=(fields(a).movement?'Marked manually':a.prediction==='Uncertain'?'Direction unknown':'Estimated movement')+(a.door?' · Possible impact nearby':'');
    state(items[0].source==='Archive'?'Showing archived alerts. Waiting for a new person event.':'');
  }
  async function load(){
@@ -2820,8 +2876,8 @@ function visitPanel(db,uid,q,pop){
           if(dead||id!==current)return;
           const data=JSON.parse(new TextDecoder().decode(plain)),list=data.visits||data;
           groups=data.groups||['A','B','C'];
-          const newer=items.length&&list[0]?.ms>items[0].ms;
-          items=list;clearTimeout(timer);off();key=null;requested=false;
+          showPresses(data.rings);const newer=items.length&&list[0]?.ms>items[0].ms;
+          items=list;clearTimeout(timer);off();key=null;requested=false;if(queued){queued=false;queueMicrotask(load)}
           if(newer){selected=null;q('filter').value='';q('saved').textContent='New person alert'}
           draw()
         }catch{state('Unable to display the latest pictures.')}
@@ -2833,10 +2889,10 @@ function visitPanel(db,uid,q,pop){
      },{maxAttempts:1});
    }catch{requested=false;state('Private pictures unavailable.')}
  }
- const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache)load()},()=>state('Unable to receive person alerts.'));
+ let queued=false;const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache){if(requested)queued=true;else load()}},()=>state('Unable to receive person alerts.'));
  const show=()=>{if(!document.hidden)load()};
  document.addEventListener('visibilitychange',show);
- return ()=>{dead=true;clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
+ return ()=>{dead=true;clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
 function installEntrance(){
  const db=firebase.firestore(),auth=firebase.auth(), uid=auth.currentUser?.uid;
@@ -3006,7 +3062,7 @@ function installEntrance(){
                             row.className = 'border-b border-white/5 hover:bg-white/5 transition-colors';
                             row.innerHTML = `
                                 <td class="py-3 pl-6 font-mono text-white/50">${timeStr}</td>
-                                <td class="py-3 font-mono text-[11px] uppercase ${eventClass}">${event.replace('_', ' ')}</td>
+                                <td class="py-3 font-mono text-[11px] uppercase ${eventClass}">${event==='DOOR_CLOSED'?'Possible impact':event.replace('_', ' ')}</td>
                                 <td class="py-3 font-mono text-bronze">${duration}</td>
                                 <td class="py-3 font-mono text-white/30">${device}</td>
                                 <td class="py-3 pr-6 text-right">${audioBtn}</td>
@@ -3158,7 +3214,7 @@ function installEntrance(){
                 if (isNewEvent || isInitialLoadAndRecent) {
                     // Only trigger glow if event is within last 30 seconds
                     if (eventAge <= 30) {
-                        const isRing = (latestEvent.title || '').toLowerCase().includes('ring');
+                        const isRing = phoneRing(latestEvent.title);
                         triggerNewEventGlow(isRing);
                         eufyState.lastEventIsRing = isRing;
                     }
@@ -3168,6 +3224,9 @@ function installEntrance(){
                 eufyState.lastEventTime = latestEventTime;
             }
 
+            function phoneRing(title){
+                return /\b(?:doorbell (?:has been |was |is )?(?:pressed|rung|ringing|rings|rang)|(?:rang|rung|ringing|pressed|presses) (?:the |your )?doorbell|doorbell button (?:was |has been )?pressed)\b/i.test(String(title||''))
+            }
             function triggerNewEventGlow(isRing) {
                 const container = eufyEls.widgetContainer;
                 const pulse = eufyEls.newEventPulse;
@@ -3270,7 +3329,7 @@ function installEntrance(){
                 if (filterRing) {
                     filtered = filtered.filter(ev => {
                         const title = (ev.title || "").toLowerCase();
-                        return title.includes("ring");
+                        return phoneRing(title);
                     });
                 }
 
