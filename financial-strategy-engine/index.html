@@ -1649,6 +1649,51 @@
         };
 
         // --- Main App ---
+        function XeroStatus({feed}) {
+            const [now, setNow] = useState(Date.now);
+            const [online, setOnline] = useState(navigator.onLine);
+            useEffect(() => {
+                const tick = () => { setNow(Date.now()); setOnline(navigator.onLine); };
+                const id = setInterval(tick, 30000);
+                const events = ['online','offline','focus','pageshow'];
+                events.forEach(e => window.addEventListener(e, tick));
+                return () => {
+                    clearInterval(id);
+                    events.forEach(e => window.removeEventListener(e, tick));
+                };
+            }, []);
+            const {stamp, lastDate} = feed;
+            const state = online ? feed.state : 'offline';
+            const valid = Number.isFinite(stamp) && stamp > 0 && stamp <= Math.max(now, Date.now()) + 300000;
+            const overdue = valid && Math.max(now, Date.now()) - stamp >= 7200000;
+            if (state === 'ok' && valid && !overdue) return null;
+            const messages = {
+                checking: 'Checking the Xero feed…',
+                offline: 'Xero feed offline',
+                failed: 'Could not read the Xero report',
+                empty: 'No Xero transactions loaded',
+                incomplete: 'Xero update incomplete'
+            };
+            const title = messages[state] || (overdue ? 'Xero feed overdue' : 'Xero sync unverified');
+            const format = (value, withTime) => new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/London', day:'numeric', month:'short', year:'numeric',
+                ...(withTime ? {hour:'2-digit', minute:'2-digit', timeZoneName:'short'} : {})
+            }).format(value);
+            const date = Date.parse(lastDate + 'T00:00:00Z');
+            return (
+                <aside role="status" aria-live="polite" aria-atomic="true" data-xero-status={state}
+                    className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 text-sm leading-6">
+                    <div className="font-semibold">{title}</div>
+                    {state !== 'checking' && <div>
+                        {overdue && 'No confirmed update for at least two hours. '}
+                        {valid && <>Last report sync {format(stamp,true)}. </>}
+                        {Number.isFinite(date) && <>Latest transaction {format(date,false)}. </>}
+                        {state === 'empty' || state === 'failed' ? 'Totals may be incomplete.' : 'Figures may be out of date.'}
+                    </div>}
+                </aside>
+            );
+        }
+
         const App = () => {
             // Data State
             const [loading, setLoading] = useState(true);
@@ -1656,6 +1701,7 @@
             const [rawTransactions, setRawTransactions] = useState([]);
             const [annualReports, setAnnualReports] = useState([]);
             const [bankTransactions, setBankTransactions] = useState([]);
+            const [feed, setFeed] = useState({state: "checking"});
 
             // Sub-States
             const [showMath, setShowMath] = useState(false);
@@ -1675,7 +1721,12 @@
 
             // 1. Auth & Data
             useEffect(() => {
+                let detach = () => {};
                 const unsubscribeAuth = firebase.auth().onAuthStateChanged(u => {
+                    detach();
+                    detach = () => {};
+                    setBankTransactions([]);
+                    setFeed({state: "checking"});
                     setUser(u);
                     if (u) {
                         // Load Settings
@@ -1708,17 +1759,34 @@
                             setAnnualReports(data);
                         });
 
-                        // Load Xero Custom Report (pre-processed transactions)
-                        const unsubscribeBank = db.collection('xero_custom_report').onSnapshot(snapshot => {
-                            console.log('xero_custom_report snapshot received:', snapshot.size, 'documents');
-                            const data = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                            console.log('First doc sample:', data[0]);
-                            setBankTransactions(data);
-                        }, error => {
-                            console.error('Error fetching xero_custom_report:', error);
-                        });
-
-                        return () => {
+                        const unsubscribeBank = db.collection('xero_custom_report').onSnapshot(
+                            {includeMetadataChanges: true}, snapshot => {
+                                let status = null, latest = 0, lastDate = '';
+                                const rows = [];
+                                for (const doc of snapshot.docs) {
+                                    const row = doc.data();
+                                    if (doc.id === '_hourly_sync') { status = row; continue; }
+                                    rows.push({id: doc.id, ...row});
+                                    const stamp = row.SyncedAt?.toMillis?.();
+                                    if (Number.isFinite(stamp)) latest = Math.max(latest, stamp);
+                                    const date = row.Date || row.date || row.DateString;
+                                    if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(date) && date.slice(0,10) > lastDate)
+                                        lastDate = date.slice(0,10);
+                                }
+                                const cached = snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites;
+                                if (cached && !rows.length) {
+                                    setFeed(old => ({...old, state:'offline'}));
+                                    return;
+                                }
+                                const stamp = status ? status.lastSuccess?.toMillis?.() : latest;
+                                const state = cached ? 'offline' : !rows.length ? 'empty'
+                                    : !status ? 'legacy' : status.state === 'ok' && status.rowCount === rows.length && stamp >= latest
+                                    ? 'ok' : 'incomplete';
+                                setBankTransactions(rows);
+                                setFeed({state, stamp, lastDate});
+                            }, () => setFeed(old => ({...old, state:'failed'}))
+                        );
+                        detach = () => {
                             unsubscribeData();
                             unsubscribeReports();
                             unsubscribeBank();
@@ -1727,7 +1795,7 @@
                         setLoading(false);
                     }
                 });
-                return () => unsubscribeAuth();
+                return () => { detach(); unsubscribeAuth(); };
             }, []);
 
 
@@ -2342,6 +2410,7 @@
                             </button>
                         </div>
                     </header>
+                    <XeroStatus feed={feed} />
 
                     {/* Tab Navigation */}
                     <div className="flex space-x-6 border-b border-gray-200 mb-8">
