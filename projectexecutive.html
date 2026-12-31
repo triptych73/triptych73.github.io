@@ -515,7 +515,7 @@ function tdModel(D){
  const nightW=night.length?Math.round(night[0][1].reduce((s,k)=>s+k,0)/4):null;
  const nightRef=night.length>=4?median(night.slice(1,8).map(v=>v[1].reduce((s,k)=>s+k,0)/4)):null;
  if(D.offline)alert('Cached readings','Refresh before using the reports.','cache',0);
- if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','No PC update within ten minutes. Check the entrance relays.','diagnostics',0);
+ if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','PC reports, backups and room history may be delayed.','diagnostics',0);
  if(a.pi&&now-a.pi.at>600000)alert('Pi diagnostics delayed','Last Pi report over ten minutes ago.','pihealth');
  if(a.pi?.mqtt===false)alert('Pi broker disconnected','Check the local Zigbee connection.','pimqtt');
  if(a.pi?.free<2)alert('Pi storage low',a.pi.free+' GiB available.','pidisk',0);
@@ -525,7 +525,10 @@ function tdModel(D){
  if(a.liftThrough&&now-a.liftThrough>900000)alert('Journey totals delayed','History is over 15 minutes behind.','liftage');
  if(health.mqtt===false)alert('Zigbee link down','Collector lost its connection to the broker.','mqtt',0);
  if(health.free!=null&&health.free<2)alert('Storage low',health.host+' has '+health.free+' GiB free.','disk',0);
- for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
+ if(a.relay?.enabled){
+    if(now-a.relay.at>360000)alert('Entrance relay delayed','No Pi camera report within six minutes.','camdelay',0);
+    if(a.relay.listener===false)alert('Entrance listeners interrupted','Check the Pi camera service.','camlisteners',0)
+ }else for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
  if(now-lt>300000)alert('Lift status delayed','Last lift reading over five minutes old.','lift');
  if(now-pt>600000)alert('Meter report delayed','No reading within ten minutes.','power');
  if(now-ct>3600000)alert('Climate report delayed','No reading within an hour.','climate');
@@ -591,13 +594,13 @@ function tdInsights(i){
    section('temp','London City Airport',m.outside?'EGLC':'Older or missing',row('Observed',dateAt(V[0]))+row('Outdoor temperature',v(V[1],' °C',1))+row('Wind speed',v(V[3],' kt'))+row('Indoor minus outdoor',m.outside&&now-m.ct<3600000?v(C-V[1],' °C',1):'—')+fine('Nearby conditions from NOAA Aviation Weather Center. Wind at the tower roof may differ.'))
  }
  if(i===4){
-   const status=Object.entries(health.relays||{}).map(([k,on])=>row(clean(k)+' task',on?'Lock held':'Check task')).join('');
+   const status=a.relay?.enabled?'':Object.entries(health.relays||{}).map(([k,on])=>row(clean(k)+' task',on?'Lock held':'Check task')).join('');
    const pi=a.pi||{},cam=a.camera||{};
    const services=Object.entries(pi.services||{}).map(([k,s])=>row(clean(k),clean(s))).join('');
    const list=(a.paired||[]).map(k=>{const x=devices[k]||{};return [clean(k),dateAt(x.seen),v(x.battery,'%'),v(x.linkquality)]});
    return section('status','Monitoring host',clean(health.host||'Waiting'),row('Last heartbeat',dateAt(health.at))+row('Uptime',v(health.up/3600,' h',1))+row('Free storage',v(health.free,' GiB',1))+row('Zigbee broker',health.mqtt==null?'Unknown':health.mqtt?'Connected':'Disconnected')+status+row('Config backup file',dateAt(health.config))+row('Data backup file',dateAt(health.data))+fine('File dates and task locks do not verify backup recovery or a camera stream.'))+
-   section('status','Doorbell connection',cam.bridge==null?'Unknown':cam.bridge?'Connected at check':'Check bridge',row('Last checked',dateAt(cam.at))+row('Notification link',cam.push==null?'Unknown':cam.push?'Connected':'Disconnected')+row('Eufy battery',v(cam.battery,'%'))+row('Signal',v(cam.wifiRssi,' dBm'))+fine('Read from the bridge every 15 minutes. This check does not start live video.'))+
-   section('status','Pi diagnostics',!pi.at?'Not installed':now-pi.at>600000?'Delayed':'Reporting',row('Last heartbeat',dateAt(pi.at))+row('Uptime',v(pi.up/3600,' h',1))+row('Processor',v(pi.cpu,' °C',1))+row('Free storage',v(pi.free,' GiB',1))+services+fine('The PC runs the entrance relays. A missing Pi report does not establish that the Pi is offline.'))+
+   section('status','Doorbell connection',cam.bridge==null?'Unknown':cam.bridge?'Connected at check':'Check bridge',row('Last checked',dateAt(cam.at))+row('Camera services',a.relay?.enabled?(now-a.relay.at>360000?'Pi · delayed':'Pi · live, visitors, clips'):'PC')+(a.relay?.enabled?row('Relay heartbeat',dateAt(a.relay.at))+row('Clips indexed',v(a.relay.clips)):'')+row('Notification link',cam.push==null?'Unknown':cam.push?'Connected':'Disconnected')+row('Eufy battery',v(cam.battery,'%'))+row('Signal',v(cam.wifiRssi,' dBm'))+fine('Last known state from the Eufy bridge. This check does not start live video.'))+
+   section('status','Pi diagnostics',!pi.at?'Not installed':now-pi.at>600000?'Delayed':'Reporting',row('Last heartbeat',dateAt(pi.at))+row('Uptime',v(pi.up/3600,' h',1))+row('Processor',v(pi.cpu,' °C',1))+row('Free storage',v(pi.free,' GiB',1))+services+fine('See Doorbell connection for camera service status. Other Pi services report separately.'))+
    section('log','Sensor inventory','Zigbee',table(['Source','Last update','Battery','Link'],list)+row('Unassigned contact',m.contact?(m.contact[1]?'Closed':'Open')+' · '+when(devices.contact?.contactAt):'No fresh report')+fine('The paired contact has no verified location. Water flow, leak detection, alarm state and door position are unverified.'))
  }
  return ''
@@ -873,6 +876,14 @@ function startMonitor(db,uid){
      D.tower.devices={...D.tower.devices,[key]:pi.devices[key]};
      if(key==='contact')D.tower.contact=pi.contact
    }
+   const relay=inputs.cam;
+   if(relay?.enabled){
+      D.tower.relay=relay;
+      if(relay.camera)D.tower.camera=relay.camera;
+      for(const [day,values] of Object.entries(relay.days||{})){
+          D.tower.days[day]={...D.tower.days[day],...values}
+      }
+   }
    if(pi.camera?.at>(pc.camera?.at||0))D.tower.camera=pi.camera;
    if(pi.weather?.[0]>(pc.weather?.[0]||0))D.tower.weather=pi.weather;
    try{D.tariff=JSON.parse(localStorage.getItem('tower.desk.'+uid)||'{}').rate}catch{}
@@ -898,6 +909,9 @@ function startMonitor(db,uid){
  const dash=db.collection('project_dashboard');
  host.addEventListener('tower-options',queue);
  unsub.push(()=>host.removeEventListener('tower-options',queue));
+ unsub.push(dash.doc('bmCameraV1').onSnapshot({includeMetadataChanges:true},s=>{
+    try{inputs.cam=s.exists?parse(s):null;queue()}catch{}
+ },()=>{inputs.cam=null;queue()}))
  unsub.push(dash.doc('bmTowerPiV1').onSnapshot({includeMetadataChanges:true},s=>{
     try{inputs.pi=s.exists?parse(s):null;queue()}catch{}
  },()=>{inputs.pi=null;queue()}))
@@ -2679,7 +2693,7 @@ function protectPortalSession(user) {
  const nightW=night.length?Math.round(night[0][1].reduce((s,k)=>s+k,0)/4):null;
  const nightRef=night.length>=4?median(night.slice(1,8).map(v=>v[1].reduce((s,k)=>s+k,0)/4)):null;
  if(D.offline)alert('Cached readings','Refresh before using the reports.','cache',0);
- if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','No PC update within ten minutes. Check the entrance relays.','diagnostics',0);
+ if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','PC reports, backups and room history may be delayed.','diagnostics',0);
  if(a.pi&&now-a.pi.at>600000)alert('Pi diagnostics delayed','Last Pi report over ten minutes ago.','pihealth');
  if(a.pi?.mqtt===false)alert('Pi broker disconnected','Check the local Zigbee connection.','pimqtt');
  if(a.pi?.free<2)alert('Pi storage low',a.pi.free+' GiB available.','pidisk',0);
@@ -2689,7 +2703,10 @@ function protectPortalSession(user) {
  if(a.liftThrough&&now-a.liftThrough>900000)alert('Journey totals delayed','History is over 15 minutes behind.','liftage');
  if(health.mqtt===false)alert('Zigbee link down','Collector lost its connection to the broker.','mqtt',0);
  if(health.free!=null&&health.free<2)alert('Storage low',health.host+' has '+health.free+' GiB free.','disk',0);
- for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
+ if(a.relay?.enabled){
+    if(now-a.relay.at>360000)alert('Entrance relay delayed','No Pi camera report within six minutes.','camdelay',0);
+    if(a.relay.listener===false)alert('Entrance listeners interrupted','Check the Pi camera service.','camlisteners',0)
+ }else for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
  if(now-lt>300000)alert('Lift status delayed','Last lift reading over five minutes old.','lift');
  if(now-pt>600000)alert('Meter report delayed','No reading within ten minutes.','power');
  if(now-ct>3600000)alert('Climate report delayed','No reading within an hour.','climate');
@@ -3019,7 +3036,7 @@ function setupClips(db,auth,uid,localRead){
        };
        player.src=url;player.hidden=false;note.hidden=true;
        player.play().catch(()=>{if(alive(n))caption.textContent+=' · Press play'})
-    }catch{if(alive(n))note.textContent='Clip unavailable. Check the PC connection and sign-in, then retry.'}
+    }catch{if(alive(n))note.textContent='Clip unavailable. Check the camera relay and sign-in, then retry.'}
  }
  function draw(){
     const cs=clips.filter(x=>day(x.start)===days.value),ss=sounds.filter(x=>day(x.a)===days.value);
@@ -3041,7 +3058,7 @@ function setupClips(db,auth,uid,localRead){
     if(!list.children.length)put(list,'small',tab?'No sounds in this view.':'No clips indexed for this day.');
  }
  async function load(){
-    stop();const n=epoch;selected=null;source=[];by('options').hidden=true;tab=0;note.textContent='Checking the PC recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
+    stop();const n=epoch;selected=null;source=[];by('options').hidden=true;tab=0;note.textContent='Checking the private recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
     list.replaceChildren();days.replaceChildren();clips=[];sounds=[];caption.textContent=about.textContent='';
     try{
        const result=await request('index',n);
@@ -3062,7 +3079,7 @@ function setupClips(db,auth,uid,localRead){
           const wanted=clips.find(c=>c.id===ctl.nextClip);ctl.nextClip=null;
           if(wanted){days.value=day(wanted.start);draw();play(wanted,nearest(wanted))}
        }
-    }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the PC and sign in again if needed.'}
+    }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the relay and sign in again if needed.'}
  }
  function rebuild(){
     sounds=[];
@@ -3294,7 +3311,7 @@ function showPresses(input){
    q('presses').hidden=false;lines.replaceChildren();
    summary.textContent=times.length?'Bell pressed · '+display(times[0]):'No button presses logged';
    const tip=document.createElement('p');
-   tip.textContent='Eufy button alerts received by the PC · London time · Up to 24 in 7 days. Alerts can be missed while offline.';
+   tip.textContent='Eufy button alerts received by the relay · London time · Up to 24 in 7 days. Alerts can be missed while offline.';
    lines.append(tip);
    for(const ms of times){
       const line=document.createElement('div');line.textContent=display(ms);lines.append(line)
@@ -3457,7 +3474,7 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
           draw()
         }catch{state('Unable to display the latest pictures.')}
      },()=>state('Private pictures unavailable.'));
-     timer=setTimeout(()=>{off();requested=false;if(!dead)state('No update from the PC. Refresh to retry.')},18000);
+     timer=setTimeout(()=>{off();requested=false;if(!dead)state('No update from the camera relay. Refresh to retry.')},18000);
      await db.runTransaction(async tx=>{
        await tx.get(ctrl);if(dead||id!==current)throw Error();
        tx.set(ctrl,{session:id,key:pub,started:firebase.firestore.FieldValue.serverTimestamp(),watch:true})
@@ -3469,6 +3486,53 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  document.addEventListener('visibilitychange',show);
  return ()=>{dead=true;tower.removeEventListener('tower-recap',recapImages);stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
+// Fragmented AVC for a single authorised live session. Recreate on every view.
+function cameraPlayer(onPicture,onFail){
+ const video=document.createElement('video');
+ const M=window.ManagedMediaSource||window.MediaSource;
+ if(!M)throw Error('This browser has no segmented video support');
+ const media=new M(),url=URL.createObjectURL(media);
+ let queue=[],currentCodec,track,dead=false,opened=false,token;
+ video.playsInline=true;video.muted=true;video.disableRemotePlayback=true;video.preload='auto';
+ const fail=()=>{if(!dead){dispose();onFail()}};
+ const paint=()=>{
+    if(dead)return;
+    if(video.readyState>=2&&!video.paused)onPicture(video);
+    token=video.requestVideoFrameCallback(paint)
+ };
+ function append(){
+    if(dead||!opened||!queue.length||track?.updating)return;
+    try{
+       const segment=queue.shift();
+       if(!track){
+          const type='video/mp4; codecs="'+segment.codec+'"';
+          if(!M.isTypeSupported(type))throw Error('unsupported');
+          currentCodec=segment.codec;track=media.addSourceBuffer(type);
+          track.addEventListener('updateend',append);track.addEventListener('error',fail)
+       }
+       if(currentCodec!==segment.codec){
+          track.changeType('video/mp4; codecs="'+segment.codec+'"');currentCodec=segment.codec;
+       }
+       track.appendBuffer(segment.data);
+       if(video.paused)video.play().catch(fail)
+    }catch{fail()}
+ }
+ function add(data,codec){
+    if(dead)return;
+    if(!/^(avc1\.[0-9a-f]{6})$/i.test(codec)||data.byteLength>480000||queue.length>=6)return fail();
+    queue.push({data,codec});append()
+ }
+ function dispose(){
+    if(dead)return;
+    dead=true;queue=[];if(token!==undefined)video.cancelVideoFrameCallback(token);
+    video.pause();video.removeAttribute('src');video.load();URL.revokeObjectURL(url)
+ }
+ media.addEventListener('sourceopen',()=>{opened=true;append()});
+ video.addEventListener('error',fail);
+ token=video.requestVideoFrameCallback(paint);video.src=url;
+ return {add,dispose}
+}
+
 function installEntrance(){
  const db=firebase.firestore(),auth=firebase.auth(), uid=auth.currentUser?.uid;
  if(!uid||window.entranceViewer)return;
@@ -3481,7 +3545,7 @@ function installEntrance(){
  let session=null,photo=null,mode=0;
  function paint(){
    if(!photo)return;
-   const w=photo.naturalWidth,h=photo.naturalHeight,n=mode?Math.floor(h/2):h;
+   const w=photo.videoWidth||photo.naturalWidth,h=photo.videoHeight||photo.naturalHeight,n=mode?Math.floor(h/2):h;
    screen.width=w;screen.height=n;
    ctx.drawImage(photo,0,mode===2?n:0,w,n,0,0,w,n);
    screen.hidden=false;
@@ -3493,7 +3557,7 @@ function installEntrance(){
    const s=session;session=null;
    clear();notice(status);again.hidden=false;
    if(!s)return;
-   s.cancel?.();clearInterval(s.timer);s.timers.forEach(clearTimeout);
+   s.player?.dispose();s.cancel?.();clearInterval(s.timer);s.timers.forEach(clearTimeout);
    if(auth.currentUser?.uid===uid&&navigator.onLine&&s.sent)
      db.runTransaction(async tx=>{
        if((await tx.get(request)).data()?.session===s.id)tx.set(request,{session:s.id,started:stamp(),watch:false,key:''});
@@ -3510,8 +3574,8 @@ function installEntrance(){
      if(session!==s)return;
      const elapsed=Date.now()-s.start;
      if(elapsed>=45000)return finish('Viewing ended after 45 seconds.');
-     if(!s.last&&elapsed>20000)return finish('No video. Check that the PC and Pi are online.');
-     if(s.last&&Date.now()-s.last>2600){clear();notice('Picture paused · waiting for fresh video');}
+     if(!s.last&&elapsed>20000)return finish('No video. Check the camera relay in Systems.');
+     if(s.last&&Date.now()-s.last>3700){clear();notice('Picture paused · waiting for fresh video');}
      else if(s.last)notice('Live · '+Math.ceil((45000-elapsed)/1000)+' s remaining');
    },300);
    try{
@@ -3526,7 +3590,9 @@ function installEntrance(){
      },{maxAttempts:1});
      if(session!==s)return;
      notice('Waking the doorbell…');
-     s.cancel=video.onSnapshot(async snap=>{
+     let decode=Promise.resolve();
+     s.cancel=video.onSnapshot(snap=>{
+       decode=decode.then(async()=>{
        const v=snap.data();
        if(session!==s||v?.session!==s.id||snap.metadata.fromCache)return;
        if(v.state==='starting')return;
@@ -3536,6 +3602,26 @@ function installEntrance(){
        try{
          const aes=await crypto.subtle.unwrapKey('raw',bytes(v.wrapped),pair.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
          const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v.iv),additionalData:new TextEncoder().encode(s.id)},aes,bytes(v.body));
+         if(session!==s)return;
+         const data=new Uint8Array(buf);
+         if(data[0]===83&&data[1]===49){
+            const keyframe=data[2]===1,idx=new DataView(buf).getUint32(3);
+            const codec=new TextDecoder().decode(data.subarray(7,18));
+            if(s.lastIdx!==undefined&&idx<=s.lastIdx)return;
+            if(s.lastIdx!==undefined&&idx!==s.lastIdx+1){
+               s.player?.dispose();s.player=null;clear();
+            }
+            s.lastIdx=idx;
+            if(!s.player){
+               if(!keyframe)return;
+               s.player=cameraPlayer(v=>{
+                 if(session!==s||document.hidden)return;
+                 photo=v;paint();s.last=Date.now();
+               },()=>{if(session===s)finish('Video playback failed. Retry or update your browser.')});
+            }
+            s.player.add(data.subarray(18),codec);
+            return
+         }
          const frames=JSON.parse(new TextDecoder().decode(buf));
          if(session!==s||seq!==s.seq)return;
          frames.forEach((src,i)=>{
@@ -3551,6 +3637,7 @@ function installEntrance(){
            },i*220);s.timers.add(t);
          });
        }catch{if(session===s)finish('Unable to open the private video. Please retry.')}
+       }).catch(()=>{if(session===s)finish('Unable to play camera data. Please retry.')});
      },()=>{if(session===s)finish('Camera access unavailable.')});
    }catch{if(session===s)finish('Could not start the camera. Check your connection and sign-in.')}
  }
