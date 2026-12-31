@@ -5,6 +5,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>St Mary Somerset | Construction Portal</title>
+<script>
+(()=>{
+ let requested=new URLSearchParams(location.search).get('building')==='1';
+ const key='somerset.building.return';
+ try{
+   const t=Number(sessionStorage.getItem(key));sessionStorage.removeItem(key);
+   if(!location.search&&Date.now()>=t&&Date.now()-t<600000){requested=true;history.replaceState(null,'','?building=1')}
+ }catch{}
+ window.rememberBuilding=()=>{if(requested)try{sessionStorage.setItem(key,String(Date.now()))}catch{}};
+ if(!requested)return;
+ document.documentElement.classList.add('building-app');
+ document.querySelector('meta[name=viewport]').content+=', viewport-fit=cover';
+ document.title='Somerset · Building';
+ for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png'],['icon','icon-192.png']]){
+    const l=document.createElement('link');l.rel=rel;l.href='somerset-app/'+href;document.head.append(l)
+ }
+ for(const [name,content] of [['theme-color','#0c151e'],['apple-mobile-web-app-title','Somerset'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes']]){
+    const m=document.createElement('meta');m.name=name;m.content=content;document.head.append(m)
+ }
+})();
+</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -120,7 +141,11 @@
     </div>
 
     <div id="protected-content" style="display: none;">
-        <!-- Navbar -->
+        <div id="td5-bar"><div>St Mary Somerset<small id="td-signal">Building monitoring · Connecting</small></div>
+<button id="td-alarm" type="button">Alerts</button><div><a href="projectexecutive.html">Portal ↗</a><button type="button" id="td5-exit" onclick="firebase.auth().signOut()">Sign out</button></div></div>
+<div id="td5-tabs" role="navigation" aria-label="Building">
+<button type="button" data-target="tower" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M6 21V7h12v14M4 7h16M6 7V2l2 5m10 0V2l-2 5M10 12h4m-4 4h4"/></svg>Tower</button><button type="button" data-target="door" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M6 21V3h12v18M14 13h1"/></svg>Door</button><button type="button" data-target="events" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button><button type="button" data-target="brief" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>Briefing</button><button type="button" data-target="4" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9M7 4h4v4H7zM14 10h4v4h-4zM8 16h4v4H8z"/></svg>Systems</button></div>
+<!-- Navbar -->
         <nav
             class="sticky top-0 w-full border-b border-white/5 bg-midnight/95 backdrop-blur-md z-50 px-6 py-3 flex justify-between items-center text-[11px] tracking-widest uppercase font-mono">
             <div class="flex items-center gap-4 text-bronze">
@@ -499,20 +524,119 @@
 @media(max-width:360px){#td-home .ts-control button{padding:3px 4px}#td-home .ts-rail button{display:flex;align-items:flex-start}#td-home .ts-rail strong{font-size:13px}}
 .ts-replay .ts-rail{position:static;height:auto;width:100%;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:auto auto;padding-top:10px}.ts-replay .ts-rail div{border-left:1px solid #74bcac;padding-left:8px}.ts-replay .ts-rail strong{color:#b1e2d8}
 #tower-panels #td-home #tp-decks .td-r[aria-pressed=true]::before{content:attr(data-zone);position:static;border:none;width:100%}
+#td-home .ts-control{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#td-home .ts-control button{padding:3px;min-height:40px;margin:0}
+#td-home .ts-control [data-shell],#td-home .ts-control [data-expand]{color:#a6dbd3}
+#td-home .ts-control button[data-turn="0"]{display:none}
+#td-home .ts-control button[data-view=whole]{margin:0}
+#td-home .ts-control [data-view=split]{margin:0}
+#td-home .ts-control [data-expand]{color:#ffe2ab}
+#td-home .ts-control [data-shell][aria-pressed=true]{background:#27605a;color:white}
+#td-home #td-stars{display:flex;gap:6px;overflow:auto;flex:none;scrollbar-width:thin;padding:2px 0 8px}
+#td-home #td-stars[hidden]{display:none}
+#td-home #td-stars button{border:0;background:none;color:#bbe2dd;padding:5px 4px;font-size:12px;flex-shrink:0;min-height:36px}
+#td-home #td-stars button:last-child{margin-left:auto;color:#ebce99}
+#td-home .ts-caption{margin:6px 0}
+#td-home .td-layer{border-top:1px solid #b9d2dd2b;padding:10px 0;font:12px/1.5 system-ui;color:#b9d1de}
+.td-layer summary,.td5-about summary{cursor:pointer;color:#a1d8d0;padding:6px 0}
+.td-layer .td5-layerbar{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.td-layer input{max-width:100%;margin:7px 0}
+.td-layer .td5-bars button{display:flex;align-items:center;justify-content:space-between;width:100%;margin:3px 0;border:0;font-size:12px}
+#tp-inside .td-sheet .td-buttons button[aria-pressed=true]{color:white;background:#284e49}
+.td5-group{background:#15222d;border:1px solid #304351;border-radius:10px;margin:9px 0;padding:10px 13px}
+.td5-group summary{cursor:pointer;list-style:none;position:relative;padding-right:21px;line-height:1.55}
+.td5-group summary:after{content:'+';position:absolute;top:4px;right:0;font-size:20px;color:#b4ded9}
+.td5-group[open] summary:after{content:'−'}
+.td5-group summary small,.td5-group summary span{display:block;font:12px/1.6 system-ui;color:#afc8da}
+.td5-group summary small{color:#efcb94}
+.td5-group summary strong{font:normal 19px/1.5 Georgia;color:#eef4f3}
+#tp-inside .td5-group .td-line{font-size:13px;flex-wrap:wrap}
+#tp-inside .td-line input[type=date]{min-width:125px;max-width:57%}
+.td5-group .td-line b:empty{display:none}
+#td5-bar,#td5-tabs{display:none}
+.building-app,.building-app body{background:#0c151e!important;color-scheme:dark}
+.building-app #protected-content>nav,.building-app #protected-content>main,.building-app #protected-content>footer,.building-app #protected-content>header,.building-app #td-hub{display:none!important}
+.building-app #somerset-monitor{display:block;max-width:1150px;margin:auto;padding:0 max(8px,env(safe-area-inset-right)) calc(95px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.building-app #tower-panels{display:block;margin:0 auto;max-width:890px}
+.building-app #somerset-monitor:not([data-panel=door]) #tp-entry,.building-app #somerset-monitor:not([data-panel=tower]) #td-home{display:none}
+.building-app #tp-entry{max-width:660px;margin:auto}
+.building-app #td5-bar{display:flex;align-items:center;justify-content:space-between;max-width:890px;margin:auto;gap:6px;padding:calc(12px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 11px max(14px,env(safe-area-inset-left));color:#ebd9b8;font:normal clamp(18px,4vw,24px)/1.4 Georgia,serif}
+#td5-bar small{display:block;font:11px/1.5 system-ui;color:#aec3ce;margin-top:1px}
+#td5-bar button,#td5-bar a,#td5-exit{color:#abd7cf;font:12px system-ui;text-decoration:none;white-space:nowrap}
+#td5-bar button{min-height:42px;padding:4px 9px;border-radius:6px;border:1px solid #3a535d}
+#td5-bar button[data-warn=yes]{color:#ffd19d;background:#372c20;border-color:#675238}
+#td5-bar>div:last-child{display:flex;flex-direction:column;align-items:end;gap:1px}
+#td5-bar #td5-exit{min-height:34px}
+.building-app .tp-plan{gap:6px!important}
+.building-app #td-home #td-stars{padding:0}
+@media(min-width:610px){.building-app #td-home #tp-decks.td-cut{height:clamp(550px,62dvh,850px)}}
+#td5-bar a{padding:4px}
+
+.building-app .entrance-admin #td5-tabs{display:grid;position:fixed;bottom:0;left:0;right:0;z-index:55;margin:auto;max-width:900px;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));background:#101b26fa;border:1px solid #324855;border-bottom:none;border-radius:16px 16px 0 0;box-shadow:0 -10px 32px #02090e55;grid-template-columns:repeat(5,minmax(0,1fr))}
+#td5-tabs button{font:500 11px/1.4 system-ui;color:#a8bfcd;padding:7px 0;border-radius:10px;display:grid;justify-items:center;gap:4px}
+#td5-tabs button[aria-pressed=true]{color:#98efda;background:#1c393b}
+#td5-tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.55}
+#td5-bar #td-alarm{display:none}
+.entrance-admin #td5-bar #td-alarm{display:block}
+#td5-exit{margin-left:7px}
+.building-app #td-home #tp-decks.td-cut{height:clamp(380px,calc(100dvh - 436px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),760px)}
+.building-app #td-home .tp-top{display:none}
+.building-app #td-home{padding:10px}
+.building-app #td-home .ts-rail{margin-bottom:0}
+.building-app #td-home .ts-rail button{padding-inline:6px}
+@media(min-width:670px){#td-home .ts-control{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@container(max-width:540px){#td-home .ts-control{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.studying,.studying body{overflow:hidden!important}
+.studying #td5-tabs{visibility:hidden}
+#tower-panels #td-home.wide-study{position:fixed;inset:0;z-index:2000;overflow:auto;border:0;border-radius:0;background:#101e29;overscroll-behavior:contain;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:block}
+#td-home.wide-study>.tp-top,#td-home.wide-study>.ts-rail,#td-home.wide-study #td-stars,#td-home.wide-study>.ts-activity,#td-home.wide-study>.tp-bottom,#td-home.wide-study>.td-layer{display:none!important}
+#tower-panels #td-home.wide-study #tp-decks.td-cut{height:max(330px,calc(100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+#td-home.wide-study .ts-control{position:sticky;top:0;z-index:8;background:#101e29}
+@media(orientation:landscape) and (min-width:700px){
+ #tower-panels #td-home.wide-study{display:grid;grid-template-columns:minmax(0,1fr) 245px;grid-template-rows:auto minmax(0,1fr);gap:6px 12px}
+ #td-home.wide-study .tp-plan{display:contents}
+ #td-home.wide-study .ts-control{grid-column:1/-1}
+ #td-home.wide-study .tp-desk{grid-row:2;grid-column:2;justify-content:safe center}
+ #td-home.wide-study #tp-decks{grid-row:2;grid-column:1}
+ #tower-panels #td-home.wide-study #tp-decks.td-cut{height:100%;min-height:280px}
+ #td-home.wide-study .tp-desk{display:flex;flex-direction:column;justify-content:safe center;align-items:stretch;overflow:auto;max-height:100%;align-self:center}
+ #td-home.wide-study .tp-desk #tp-dimmer:not([hidden]){display:flex;flex-direction:column;align-items:stretch}
+ #td-home.wide-study .ts-caption{display:none}
+}
+@media(orientation:landscape) and (max-height:580px){#td-home.wide-study .tp-desk{justify-content:start}}
+@media(max-width:560px){#td-hub .td-buttons{grid-template-columns:repeat(2,1fr)}#td-hub .td-buttons a{align-self:center;text-align:center;color:#aadbd2}#tp-inside .td-sheet select{max-width:100%}}
+#td-hub a{color:#abdace;align-self:center;text-decoration:underline;text-underline-offset:4px;font-size:12px}
+
+
+#td-home .ts-control{grid-template-columns:repeat(20,minmax(0,1fr))}
+#td-home .ts-control button[data-turn="0"]{display:block}
+#td-home .ts-control button{grid-column:span 4}
+#td-home .ts-control button[data-view]{grid-column:span 5}
+@container(min-width:650px){#td-home .ts-control{grid-template-columns:repeat(9,minmax(0,1fr))}#td-home .ts-control button,#td-home .ts-control button[data-view]{grid-column:auto}}
+.td-layer .td5-bars div{display:flex;justify-content:space-between;margin:4px 0;padding:4px 8px}
+.td-layer .td5-layerbar [aria-pressed=true]{border-color:#83cabe;color:#a8efd8}
+#td-home.wide-study .tp-desk{flex-shrink:0}
+#tp-inside .td-layer{margin-top:18px}
+#tp-inside .td-layer input{width:100%}
+@media(max-width:540px){#td-home .ts-rail button,#td-home #td-stars button{min-height:39px}}
+
 </style><div id="somerset-monitor"><div id="tower-panels" slot="tower">
 <div id="td-hub" hidden><div><b id="td-summary">Daily briefing</b><small id="td-summary-sub"><span id="td-metrics">Checking reports</span><button id="td-doorlink" type="button" class="td-doorlink">Front door ↓</button></small></div>
-    <div class="td-buttons"><button id="td-brief">Briefing</button><button id="td-activity">Activity</button><button id="td-issues">Alerts</button></div></div>
+    <div class="td-buttons"><button id="td-brief">Briefing</button><button id="td-activity">Activity</button><button id="td-issues">Alerts</button><button id="td-groups">Groups</button><button id="td-trends">Trends</button><a href="?building=1">Building app ↗</a></div></div>
     <section class="tp-card" id="td-home" aria-label="Interactive 3D tower and extension">
 <div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8zM9 20h6m-5 3h4"/></svg>Tower in 3D</h3><span id="tp-count">Last reports</span></div>
 <div class="ts-rail" role="group" aria-label="Building readings"><button type="button" data-ts="power"><em>Demand</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="air"><em>Indoor</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="lift"><em>Lift stop</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="door"><em>Entrance</em><strong>—</strong><small>Waiting</small></button></div><div class="tp-plan">
+<div id="td-stars" hidden></div>
 <div class="ts-control" role="group" aria-label="3D view">
 <button type="button" data-view="whole" aria-pressed="true">Whole</button>
 <button type="button" data-view="rooms" aria-pressed="false">Floors 1–6</button>
 <button type="button" data-view="split" aria-pressed="false">Split</button>
+<button type="button" data-view="explode" aria-pressed="false">Explode</button>
+<button type="button" data-shell aria-pressed="false">X-ray</button>
 <button type="button" data-turn="-30" aria-label="Rotate left">↶</button><button type="button" data-turn="30" aria-label="Rotate right">↷</button>
-<button type="button" data-turn="0" aria-label="Reset view">Reset</button></div>
+<button type="button" data-turn="0" aria-label="Reset view">Reset</button><button type="button" data-expand aria-pressed="false">Expand</button></div>
 <div class="td-cut" id="tp-decks"><canvas tabindex="0" role="img" aria-label="Ghosted 3D tower and extension. Drag or use arrow keys to rotate. Choose a room by its label."></canvas><button type="button" class="td-r" id="tp-R61" data-room="R61" disabled>R61</button><button type="button" class="td-r" id="tp-R62" data-room="R62" disabled>R62</button><button type="button" class="td-r" id="tp-R51" data-room="R51" disabled>R51</button><button type="button" class="td-r" id="tp-R52" data-room="R52" disabled>R52</button><button type="button" class="td-r" id="tp-R41" data-room="R41" disabled>R41</button><button type="button" class="td-r" id="tp-R42" data-room="R42" disabled>R42</button><button type="button" class="td-r" id="tp-R11" data-room="R11" disabled>R11</button><button type="button" class="td-r" id="tp-R21" data-room="R21" disabled>R21</button><button type="button" class="td-r" id="tp-R13" data-room="R13" disabled>R13</button><button type="button" class="td-r" id="tp-R12" data-room="R12" disabled>R12</button><span class="td-car" id="tp-car" hidden></span></div>
-<p class="ts-caption">Drag to rotate or tilt · Tap a room to select · Split separates the north extension</p>
+<p class="ts-caption">Drag to rotate · Tap a room to select · X-ray shows a symbolic spiral · Explode separates floors</p>
 <div class="tp-desk">
 <div class="tp-key"><span><i></i>On</span><span><i></i>Off</span><span><i></i>Unmapped</span></div>
 <div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p><button id="td-roomlog" type="button">Room history</button></div>
@@ -522,6 +646,7 @@
 <div id="td-liftbox"><b id="td-liftfloor">Lift</b><span id="td-liftage">Checking status</span></div><button id="td-scenes" type="button" disabled>Lighting scenes</button>
 <p id="tp-msg" role="status">Select a room to see its controls.</p>
 </div></div>
+<details class="td-layer"><summary>Building services · model layers</summary><p>Choose the private R17 level index to compare electrical, heating and plumbing records. It stays in this view.</p><input type="file" accept=".json" aria-label="Load Somerset level index"><div class="td5-results"></div></details>
 <div class="ts-activity"><button id="td-latest" type="button">Explore activity ↗</button><button id="td-replay" type="button">24 h history</button></div>
 <div class="tp-bottom"><span>Last reports · upper rooms proposed · R62 unmapped</span><button id="tp-inventory">Inventory ↗</button></div>
 </section>
@@ -969,7 +1094,11 @@ function startMonitor(db,uid){
  const scope=host.attachShadow({mode:'open'});
  scope.innerHTML=frame+'<style>:host(:not([data-owner])) .hx-watch{display:none!important}</style>';
  const q=s=>scope.querySelector(s);
- initCollapse(scope,'sms.monitor.v2.'+uid);
+ if(document.documentElement.classList.contains('building-app')){
+    const style=document.createElement('style');
+    style.textContent=':host{margin:0!important;padding-top:0!important}#bm{padding:0;margin:0}#bm-toggle,#bm-strip,.heading{display:none!important}:host([data-wait]) #bm .heading{display:block!important;color:#fac992}:host([data-wait]) #bm .heading h2{display:none}:host([data-panel=tower]) #bm-tabs,:host([data-panel=door]) #bm-tabs,:host([data-panel=tower]) .deck,:host([data-panel=door]) .deck{display:none!important}#bm-tabs{display:flex;overflow-x:auto}#bm-tabs button{flex-shrink:0}';
+    scope.append(style);
+ }else initCollapse(scope,'sms.monitor.v2.'+uid);
  q('#bm-kind').textContent='Connecting';
  q('#bm-content').textContent='Checking the latest reports…';
  const inputs={},faults=new Set(),offline=new Set(),unsub=[];
@@ -997,7 +1126,7 @@ function startMonitor(db,uid){
   let pending=['archive','sensors','status','lift','door','lights'].filter(k=>!inputs[k]);
   if(faults.size||pending.length){
    const msg=faults.size?'Unavailable · '+Array.from(faults).join(', '):'Waiting for '+pending.join(', ');
-   q('#bm-kind').textContent='Last reports';q('#captured').textContent=msg;
+   q('#bm-kind').textContent='Last reports';q('#captured').textContent=msg;host.dataset.wait='1';
    if(!update){q('#bm-content').textContent=msg;q('#bm-strip').textContent=msg}
    return
   }
@@ -1033,9 +1162,9 @@ function startMonitor(db,uid){
      const rows=src[key];
      if(Array.isArray(rows)&&rows.length>=2&&rows.at(-1)[0]>(D[key].at(-1)?.[0]||0)&&rows.every(r=>Array.isArray(r)&&r.length>=(key==='power'?3:4)&&r.every(Number.isFinite)))D[key]=rows;
    }
-   if(!update) update=monitor(scope,D);else update(D)
+   delete host.dataset.wait;if(!update) update=monitor(scope,D);else update(D)
   }catch{
-    q('#bm-kind').textContent='Reports unavailable';q('#captured').textContent='Check data';
+    host.dataset.wait='1';q('#bm-kind').textContent='Reports unavailable';q('#captured').textContent='Check data';
     q('#bm-strip').textContent='Reports unavailable';
     if(!update)q('#bm-content').textContent='Waiting for complete readings.'
   }
@@ -2292,7 +2421,7 @@ function protectPortalSession(user) {
         document.getElementById('protected-content').hidden = true;
         document.querySelectorAll('dialog[open]').forEach(d => d.close());
         try { await auth.signOut(); }
-        finally { location.replace('login.html'); }
+        finally { window.rememberBuilding();location.replace('login.html'); }
     };
     const active = () => {
         if (stopped || auth.currentUser?.uid !== user.uid) return false;
@@ -2307,7 +2436,7 @@ function protectPortalSession(user) {
     user.getIdTokenResult().then(token => {
         freshUntil = Date.parse(token.authTime) + idle;
     }).catch(() => {});
-    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button,#td-apply,#td-sync,#td-activity,#td-brief,.td-strip button,.td-stream button';
+    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button,#td-apply,#td-sync,#td-activity,#td-brief,#td-groups,#td-trends,#td-alarm,#td-stars button,#td5-tabs [data-target=events],#td5-tabs [data-target=brief],.td5-group button,.td-strip button,.td-stream button';
     window.addEventListener('click', e => {
         if (!active()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (!e.target.closest?.(controls) || Date.now() < freshUntil) return;
@@ -2339,26 +2468,26 @@ function protectPortalSession(user) {
                         content.style.display = 'block';
 
                         // Initialize Analytics
-                        initVisitorStats();
+                        if(!document.documentElement.classList.contains('building-app'))initVisitorStats();
                         // Initialize Site Log
-                        initSiteLog();
+                        if(!document.documentElement.classList.contains('building-app'))initSiteLog();
                         // Initialize History
-                        initHistory();
+                        if(!document.documentElement.classList.contains('building-app'))initHistory();
                         // Initialize Lift Monitor
-                        initLiftMonitor();
+                        if(!document.documentElement.classList.contains('building-app'))initLiftMonitor();
                         try { window.mountSomersetMonitor(firebase.firestore(), user.uid); }
                         catch (error) { console.warn("Monitoring view unavailable", error.name); }
                         // Initialize Lift History
                         // Initialize Lift History
-                        initLiftHistory();
+                        if(!document.documentElement.classList.contains('building-app'))initLiftHistory();
                         // Initialize Helvar Control
                         initHelvarControl();
                         // Initialize Door Audio Monitor
-                        initDoorAudio();
+                        if(!document.documentElement.classList.contains('building-app'))initDoorAudio();
                     }, 500);
                 } else {
                     // Not Authenticated: Redirect
-                    window.location.href = 'login.html';
+                    window.rememberBuilding();window.location.href = 'login.html';
                 }
             });
 
@@ -2881,11 +3010,16 @@ function protectPortalSession(user) {
 }
 // Local orthographic renderer, tower-grid metres and heights above datum.
 // Build the scene again only when the view, size or incoming reports change.
+// Local orthographic renderer, tower-grid metres and heights above datum.
+// Build the scene again only when the view, size or incoming reports change.
 function orbitTower(root,past=false){
  const survey={"orn":[[[34.86,-0.3,-0.3,0.54,0.53],[36.39,-0.49,-0.49,0.35,0.34],[36.8,-0.49,-0.49,0.46,0.46],[36.84,-0.49,-0.49,0.33,0.33],[37.38,-0.5,-0.49,0.15,0.15],[37.74,-0.5,-0.49,0.2,0.2],[37.79,-0.5,-0.49,0.21,0.22],[37.88,-0.5,-0.49,0.33,0.33],[38.06,-0.5,-0.49,0.23,0.23],[38.55,-0.5,-0.49,0.35,0.35],[38.96,-0.5,-0.49,0.05,0.05],[39.14,-0.5,-0.49,0.05,0.05]],[[34.86,-0.46,2.11,0.42,0.71],[35.0,-0.47,2.11,0.35,0.7],[35.49,-0.48,2.11,0.35,0.68],[35.81,-0.48,2.11,0.35,0.46],[35.9,-0.5,2.11,0.37,0.5],[36.08,-0.48,2.11,0.35,0.4],[36.17,-0.48,2.11,0.35,0.5],[36.39,-0.48,2.11,0.35,0.45],[36.44,-0.48,2.11,0.35,0.36],[36.62,-0.48,2.11,0.35,0.36],[36.89,-0.48,2.11,0.5,0.52],[36.93,-0.48,2.11,0.34,0.36],[37.25,-0.45,2.11,0.3,0.34],[38.78,-0.46,2.08,0.25,0.26],[38.96,-0.46,2.08,0.26,0.27],[39.09,-0.45,2.08,0.35,0.35],[39.14,-0.48,2.07,0.22,0.24],[40.94,-0.52,2.04,0.15,0.16],[40.98,-0.52,2.04,0.15,0.15],[41.07,-0.5,2.03,0.04,0.04],[41.34,-0.5,2.03,0.16,0.16],[41.48,-0.5,2.03,0.07,0.07]],[[34.86,-0.31,4.48,0.53,0.54],[36.39,-0.5,4.67,0.34,0.35],[36.8,-0.5,4.67,0.46,0.46],[36.84,-0.5,4.66,0.33,0.33],[37.38,-0.5,4.67,0.15,0.15],[37.74,-0.51,4.67,0.19,0.19],[37.92,-0.51,4.67,0.32,0.33],[38.06,-0.51,4.67,0.23,0.23],[38.55,-0.51,4.67,0.35,0.35],[38.96,-0.51,4.66,0.05,0.05],[39.14,-0.51,4.66,0.05,0.05]],[[34.86,2.06,-0.46,0.71,0.41],[35.0,2.06,-0.46,0.7,0.35],[35.49,2.06,-0.47,0.68,0.35],[35.81,2.06,-0.47,0.46,0.35],[35.9,2.06,-0.49,0.5,0.37],[35.94,2.06,-0.47,0.42,0.35],[36.08,2.06,-0.47,0.4,0.35],[36.17,2.06,-0.47,0.5,0.35],[36.39,2.06,-0.47,0.45,0.35],[36.44,2.06,-0.47,0.36,0.35],[36.62,2.06,-0.47,0.36,0.35],[36.89,2.06,-0.47,0.52,0.5],[36.93,2.06,-0.47,0.36,0.34],[37.25,2.06,-0.44,0.34,0.3],[38.78,2.06,-0.45,0.27,0.24],[39.09,2.06,-0.44,0.35,0.33],[39.14,2.06,-0.45,0.25,0.23],[40.94,2.06,-0.47,0.15,0.16],[41.07,2.07,-0.48,0.04,0.04],[41.34,2.07,-0.48,0.16,0.16],[41.48,2.07,-0.48,0.07,0.07]],[[34.86,2.09,4.67,0.71,0.4],[35.49,2.09,4.67,0.68,0.35],[35.81,2.09,4.67,0.46,0.35],[35.9,2.09,4.69,0.5,0.37],[36.08,2.09,4.67,0.4,0.35],[36.17,2.09,4.67,0.5,0.35],[36.39,2.09,4.67,0.45,0.35],[36.44,2.09,4.67,0.36,0.35],[36.62,2.09,4.67,0.36,0.35],[36.89,2.09,4.66,0.52,0.5],[36.93,2.09,4.66,0.36,0.34],[37.25,2.09,4.63,0.34,0.3],[38.78,2.05,4.61,0.27,0.24],[39.09,2.05,4.61,0.35,0.34],[39.14,2.04,4.61,0.25,0.23],[40.98,2.01,4.59,0.15,0.15],[41.07,2.0,4.58,0.04,0.04],[41.34,2.0,4.58,0.16,0.16],[41.48,2.0,4.58,0.09,0.09]],[[34.86,4.49,-0.3,0.53,0.54],[36.39,4.68,-0.49,0.34,0.35],[36.8,4.67,-0.49,0.46,0.46],[36.84,4.67,-0.49,0.33,0.33],[37.38,4.68,-0.49,0.15,0.15],[37.74,4.68,-0.49,0.19,0.19],[37.92,4.68,-0.49,0.32,0.32],[38.06,4.68,-0.49,0.23,0.23],[38.55,4.67,-0.49,0.35,0.35],[38.96,4.67,-0.49,0.05,0.05],[39.14,4.67,-0.5,0.05,0.05]],[[34.86,4.65,2.12,0.4,0.71],[35.49,4.66,2.12,0.35,0.68],[35.81,4.66,2.12,0.35,0.46],[35.9,4.67,2.12,0.37,0.5],[36.08,4.66,2.11,0.35,0.4],[36.17,4.66,2.11,0.35,0.5],[36.39,4.66,2.11,0.35,0.45],[36.44,4.66,2.11,0.35,0.36],[36.62,4.66,2.11,0.35,0.36],[36.89,4.65,2.11,0.5,0.52],[36.93,4.65,2.11,0.34,0.36],[37.25,4.62,2.11,0.3,0.34],[38.78,4.61,2.09,0.24,0.27],[38.96,4.6,2.09,0.26,0.27],[39.09,4.6,2.08,0.34,0.37],[39.14,4.61,2.08,0.23,0.25],[40.85,4.59,2.05,0.17,0.16],[40.98,4.59,2.05,0.15,0.15],[41.03,4.59,2.05,0.13,0.13],[41.07,4.57,2.05,0.04,0.04],[41.34,4.57,2.05,0.16,0.16],[41.48,4.57,2.05,0.09,0.09]],[[34.86,4.48,4.49,0.54,0.53],[35.45,4.5,4.51,0.52,0.51],[35.49,4.5,4.52,0.51,0.51],[35.81,4.61,4.62,0.41,0.41],[35.85,4.61,4.63,0.4,0.4],[36.21,4.59,4.61,0.42,0.42],[36.48,4.67,4.68,0.35,0.34],[36.84,4.66,4.68,0.46,0.46],[36.89,4.66,4.68,0.33,0.33],[37.43,4.67,4.68,0.15,0.15],[37.79,4.66,4.68,0.19,0.19],[37.97,4.66,4.68,0.33,0.32],[38.1,4.66,4.68,0.23,0.23],[38.6,4.66,4.68,0.35,0.35],[39.0,4.66,4.68,0.05,0.05],[39.18,4.66,4.68,0.05,0.05]]],"faces":{"W":[-0.8,-0.005,-1,[[[[-0.0,32.6],[-0.95,32.6]],[[-0.9,27.62],[-0.95,32.6]],[[0.05,27.62],[-0.9,27.62]],[[-0.88,22.65],[-0.9,27.62]],[[-0.88,22.65],[1.58,22.65]],[[-0.85,20.05],[-0.88,22.65]],[[-0.85,20.05],[1.27,20.05]],[[-0.82,17.62],[-0.85,20.05]],[[-0.82,14.32],[5.32,14.32],[5.35,7.5],[3.55,7.5]],[[-0.82,14.32],[-0.82,17.62]],[[-0.5,7.48],[-0.78,7.48],[-0.82,14.32]],[[5.3,17.62],[-0.82,17.62]],[[-0.5,7.48],[-0.52,12.1]],[[1.05,7.48],[-0.5,7.48]],[[-0.0,34.7],[-0.0,32.6]],[[0.02,32.6],[1.2,32.6]],[[0.05,27.62],[0.02,32.6]],[[1.2,27.62],[0.05,27.62]],[[2.62,11.98],[1.02,11.98]],[[1.02,11.98],[1.05,7.48]],[[1.05,7.48],[3.55,7.5]],[[1.08,18.73],[1.08,18.98],[0.98,18.98],[0.95,18.92],[1.08,18.73]],[[1.2,27.62],[3.08,27.62]],[[1.2,32.6],[1.2,27.62]],[[1.58,22.65],[1.42,22.5],[1.27,22.1],[1.27,20.05]],[[1.27,20.05],[1.27,18.98],[3.12,18.98],[3.12,20.05]],[[3.05,32.62],[1.27,32.6]],[[1.27,32.6],[3.05,32.62]],[[2.82,22.65],[2.38,22.9],[1.92,22.88],[1.58,22.65]],[[2.02,15.78],[1.62,16.02]],[[1.68,34.75],[1.68,34.58],[2.55,34.58],[2.55,34.75]],[[2.12,15.45],[1.88,15.02]],[[1.88,15.02],[2.02,14.92],[2.35,14.9],[2.7,15.05]],[[2.02,16.02],[1.85,16.27],[1.88,16.27],[2.02,16.02]],[[2.08,15.52],[1.62,15.28],[2.05,15.55]],[[2.35,15.45],[2.6,15.05]],[[2.38,15.88],[2.62,16.27]],[[2.45,15.52],[2.82,15.3]],[[2.82,15.3],[2.45,15.52]],[[2.45,15.78],[2.88,16.02]],[[2.82,22.65],[5.28,22.65]],[[3.12,20.05],[3.12,22.12],[3.0,22.48],[2.82,22.65]],[[4.22,32.62],[3.05,32.62]],[[3.08,27.62],[3.05,32.62]],[[4.28,27.62],[3.08,27.62]],[[3.12,20.05],[5.3,20.05]],[[3.55,7.5],[3.55,11.98]],[[4.22,34.7],[4.22,32.62]],[[5.25,27.62],[4.28,27.62]],[[4.28,32.62],[4.28,27.62]],[[5.15,32.62],[4.28,32.62]],[[5.15,32.62],[5.22,32.62],[5.25,27.62]],[[5.25,34.22],[5.22,32.9],[5.15,32.9],[5.15,32.62]],[[5.25,27.62],[5.28,23.82]],[[5.25,34.22],[5.35,34.22],[5.42,34.58]],[[5.25,34.72],[5.25,34.22]],[[5.28,22.65],[5.28,23.82]],[[5.3,22.65],[5.3,20.12]],[[1.38,30.28],[1.4,27.68],[2.88,27.68],[2.88,30.82],[2.78,31.1],[2.52,31.35],[2.28,31.45],[1.98,31.45],[1.72,31.35],[1.5,31.12],[1.4,30.9],[1.38,30.28]],[[1.4,26.05],[1.45,25.8],[1.7,25.48],[1.95,25.35],[2.28,25.32],[2.62,25.48],[2.82,25.7],[2.9,25.9],[2.9,26.28],[2.6,26.7],[2.3,26.82],[2.0,26.82],[1.75,26.72],[1.52,26.5],[1.4,26.05]],[[3.32,18.7],[3.42,18.8],[3.45,18.98],[3.32,18.98],[3.32,18.7]]],[[[-0.0,32.6],[-0.95,32.6]],[[-0.9,27.62],[-0.95,32.6]],[[0.05,27.62],[-0.9,27.62]],[[-0.88,22.65],[-0.9,27.62]],[[-0.88,22.65],[1.58,22.65]],[[-0.85,20.05],[-0.88,22.65]],[[-0.85,20.05],[1.27,20.05]],[[-0.82,17.62],[-0.85,20.05]],[[1.35,14.32],[-0.82,14.32]],[[-0.82,14.32],[-0.82,17.62]],[[-0.5,7.48],[-0.78,7.48],[-0.82,14.32]],[[5.3,17.62],[-0.82,17.62]],[[-0.0,34.72],[-0.0,32.6]],[[0.02,32.6],[1.2,32.6]],[[0.05,27.62],[0.02,32.6]],[[1.2,27.62],[0.05,27.62]],[[1.2,27.62],[3.08,27.62]],[[1.2,32.6],[1.2,27.62]],[[2.35,32.62],[1.23,32.6]],[[1.23,32.6],[2.35,32.62]],[[1.58,22.65],[1.42,22.5],[1.27,22.08],[1.27,20.05]],[[1.27,20.05],[1.27,18.98],[3.12,18.98],[3.12,20.05]],[[2.85,22.65],[2.38,22.9],[1.95,22.88],[1.58,22.65]],[[1.68,34.7],[1.68,34.58],[2.55,34.58],[2.55,34.7]],[[3.05,32.62],[2.35,32.62]],[[2.85,22.65],[3.88,22.65]],[[3.12,20.05],[3.12,22.12],[3.0,22.48],[2.85,22.65]],[[3.05,31.22],[3.05,32.62]],[[3.08,29.18],[3.05,31.22]],[[3.05,31.22],[3.08,29.18]],[[4.22,32.62],[3.05,32.62]],[[4.28,27.62],[3.08,27.62]],[[3.08,27.62],[3.08,29.18]],[[3.12,20.05],[5.3,20.08]],[[5.32,14.32],[3.15,14.32]],[[3.25,7.55],[3.32,9.05]],[[3.88,22.65],[5.25,22.68]],[[5.25,22.68],[3.88,22.65]],[[4.22,34.67],[4.22,32.62]],[[4.28,27.62],[5.25,27.62]],[[4.28,32.62],[4.28,27.62]],[[5.15,32.62],[4.28,32.62]],[[5.15,32.62],[5.22,32.62],[5.25,27.62]],[[5.25,34.22],[5.22,32.9],[5.15,32.9],[5.15,32.62]],[[5.25,27.62],[5.28,23.82]],[[5.25,34.22],[5.35,34.22],[5.42,34.58]],[[5.25,34.72],[5.25,34.22]],[[5.28,22.68],[5.28,23.82]],[[5.3,22.68],[5.3,22.1]],[[1.38,30.35],[1.4,27.68],[2.88,27.68],[2.88,30.82],[2.78,31.1],[2.6,31.3],[2.28,31.45],[1.98,31.45],[1.72,31.35],[1.42,30.98],[1.38,30.35]],[[1.4,26.05],[1.5,25.7],[1.7,25.48],[1.95,25.35],[2.28,25.32],[2.62,25.48],[2.82,25.7],[2.9,25.9],[2.9,26.28],[2.8,26.5],[2.58,26.72],[2.3,26.82],[2.0,26.82],[1.6,26.6],[1.45,26.35],[1.4,26.05]],[[5.25,7.5],[5.25,11.5],[5.35,11.5],[5.35,7.5],[5.25,7.5]]],[[[1.26,19.25],[1.26,19.88],[3.18,19.88],[3.18,19.25],[1.26,19.25]],[[1.3,20.09],[1.3,22.02],[1.58,22.61],[1.96,22.85],[2.52,22.85],[2.73,22.75],[2.87,22.61],[3.11,22.02],[3.11,20.09],[1.3,20.09]],[[2.28,15.02],[2.1,15.05],[1.72,15.26],[1.61,15.61],[1.61,15.85],[1.82,16.1],[2.2,16.31],[2.55,16.24],[2.8,16.03],[2.9,15.75],[2.9,15.58],[2.69,15.19],[2.28,15.02]],[[1.44,27.68],[1.44,30.76],[1.65,31.25],[2.17,31.46],[2.66,31.25],[2.87,30.76],[2.87,27.69],[1.44,27.68]],[[1.51,26.15],[1.68,26.56],[2.17,26.74],[2.62,26.56],[2.83,26.15],[1.51,26.15]],[[2.14,25.41],[1.68,25.59],[1.51,26.04],[2.83,26.04],[2.66,25.59],[2.52,25.48],[2.14,25.41]]],[[[1.36,27.96],[2.9,27.96]],[[1.36,28.24],[2.9,28.24]],[[1.36,28.52],[2.9,28.52]],[[1.36,28.8],[2.9,28.8]],[[1.36,29.08],[2.9,29.08]],[[1.36,29.36],[2.9,29.36]],[[1.36,29.64],[2.9,29.64]],[[1.36,29.92],[2.9,29.92]],[[1.36,30.2],[2.9,30.2]],[[1.36,30.48],[2.9,30.48]],[[1.36,30.76],[2.9,30.76]],[[1.42,31.04],[2.85,31.04]],[[1.6,31.32],[2.66,31.32]]]]],"E":[5.31,-0.005,1,[[[[-1.0,32.9],[-0.02,32.9]],[[0.02,27.62],[-0.9,27.62]],[[-0.9,27.62],[-0.95,32.62],[0.02,32.62]],[[-0.88,22.65],[-0.9,27.62]],[[1.55,22.68],[-0.88,22.65]],[[-0.85,20.05],[-0.88,22.65]],[[1.27,20.08],[-0.85,20.05]],[[5.28,18.52],[5.28,17.95],[-0.85,17.92],[-0.85,20.05]],[[-0.52,7.5],[-0.78,7.5],[-0.82,12.1]],[[-0.82,14.32],[-0.08,14.32]],[[-0.82,14.32],[-0.85,17.62],[5.3,17.62]],[[1.02,11.95],[1.02,7.5],[-0.52,7.5]],[[-0.52,7.5],[-0.52,11.95]],[[-0.52,11.95],[1.02,11.95]],[[4.2,32.9],[-0.02,32.9]],[[-0.02,34.72],[-0.02,32.9]],[[0.02,27.62],[1.18,27.62]],[[0.02,32.62],[0.02,27.62]],[[1.18,32.62],[0.02,32.62]],[[0.12,14.32],[5.32,14.32],[5.32,15.48]],[[3.1,27.62],[1.18,27.62]],[[1.18,27.62],[1.18,32.62]],[[3.08,32.62],[1.18,32.62]],[[1.55,22.68],[1.27,22.18],[1.27,20.08]],[[1.27,20.08],[1.27,18.98],[3.12,18.98],[3.12,20.08]],[[2.82,22.68],[2.55,22.85],[2.25,22.92],[1.82,22.85],[1.55,22.68]],[[2.82,22.68],[5.25,22.68]],[[3.12,20.08],[3.1,22.18],[2.82,22.68]],[[4.25,32.62],[3.08,32.62]],[[3.08,32.62],[3.1,27.95]],[[3.08,32.62],[3.1,27.95]],[[4.25,27.62],[3.1,27.62]],[[3.1,27.95],[3.1,27.62]],[[3.12,20.08],[5.28,20.08]],[[3.52,11.95],[5.32,11.95]],[[5.32,7.5],[3.52,7.5],[3.52,11.95]],[[5.25,34.22],[5.2,32.9],[4.2,32.9]],[[4.2,32.9],[4.2,34.7]],[[4.25,27.62],[5.22,27.62]],[[4.25,27.62],[4.25,32.62]],[[4.25,32.62],[5.2,32.62],[5.22,27.62]],[[5.22,27.62],[5.25,23.82]],[[5.25,23.82],[5.3,23.82],[5.3,22.68],[5.25,22.68]],[[5.25,22.68],[5.25,23.82]],[[5.25,34.22],[5.32,34.22],[5.42,34.62],[5.25,34.75],[5.25,34.22]],[[5.28,20.95],[5.28,22.65]],[[5.32,15.48],[5.3,17.52]],[[5.3,17.52],[5.32,15.48]],[[5.35,17.6],[5.35,17.95],[5.3,17.95],[5.3,17.62]],[[5.32,7.5],[5.35,17.6]],[[5.32,11.95],[5.32,7.5]],[[1.4,25.92],[1.52,25.65],[1.78,25.42],[1.98,25.35],[2.33,25.35],[2.62,25.5],[2.8,25.7],[2.9,26.0],[2.88,26.3],[2.72,26.58],[2.52,26.75],[2.2,26.85],[1.95,26.82],[1.72,26.72],[1.48,26.45],[1.4,25.92]],[[1.4,27.68],[1.42,30.98],[1.55,31.2],[1.78,31.38],[1.98,31.45],[2.4,31.42],[2.68,31.25],[2.88,30.85],[2.88,27.68],[1.4,27.68]]],[[[-0.95,32.62],[-0.02,32.62]],[[-0.9,27.62],[-0.95,32.62]],[[0.02,27.62],[-0.9,27.62]],[[-0.88,22.65],[-0.9,27.62]],[[1.55,22.68],[-0.88,22.65]],[[-0.85,20.05],[-0.88,22.65]],[[1.27,20.08],[-0.85,20.05]],[[-0.78,17.62],[-0.78,17.95],[-0.85,17.92],[-0.85,20.05]],[[-0.52,7.5],[-0.78,7.5],[-0.82,12.1]],[[-0.82,13.88],[-0.82,14.32]],[[-0.82,14.32],[1.8,14.32]],[[-0.82,14.32],[-0.85,17.62],[-0.78,17.62]],[[-0.78,17.62],[5.28,17.62]],[[1.02,11.95],[1.02,7.5],[-0.52,7.5]],[[-0.52,7.5],[-0.52,11.95]],[[-0.52,11.95],[1.02,11.95]],[[-0.02,32.62],[-0.02,34.7]],[[0.02,27.62],[1.18,27.62]],[[0.02,32.62],[0.02,27.62]],[[1.18,32.62],[0.02,32.62]],[[3.1,27.62],[1.18,27.62]],[[1.18,27.62],[1.18,32.62]],[[1.18,32.62],[3.08,32.62]],[[1.55,22.68],[1.4,22.5],[1.27,22.18],[1.27,20.08]],[[1.27,20.08],[1.27,18.98],[3.12,18.98],[3.12,20.08]],[[2.82,22.68],[2.55,22.85],[2.25,22.92],[1.82,22.85],[1.55,22.68]],[[1.68,34.67],[1.68,34.58],[2.55,34.58],[2.55,34.67]],[[2.65,15.08],[2.42,15.28]],[[2.52,14.32],[4.18,14.32]],[[2.82,22.68],[5.25,22.68]],[[3.12,20.08],[3.1,22.2],[2.82,22.68]],[[3.08,32.62],[4.12,32.62]],[[3.08,32.62],[3.1,27.62]],[[4.2,27.62],[3.1,27.62]],[[3.12,20.08],[5.28,20.08]],[[3.52,11.95],[4.1,11.95]],[[4.15,7.5],[3.52,7.5],[3.52,11.95]],[[4.1,11.95],[4.12,10.2]],[[4.12,32.62],[4.1,34.05]],[[4.2,34.6],[4.1,34.6],[4.1,34.2]],[[4.12,10.2],[4.15,7.92]],[[4.15,7.92],[4.12,10.2]],[[4.12,32.62],[4.12,31.7]],[[4.12,31.7],[4.15,30.42]],[[4.15,30.42],[4.12,31.7]],[[4.6,7.5],[4.15,7.5]],[[4.15,7.92],[4.15,7.5]],[[4.15,30.42],[4.18,29.12]],[[5.32,14.32],[4.18,14.32]],[[4.18,15.48],[4.18,14.32]],[[4.2,27.95],[4.18,29.12]],[[4.18,29.12],[4.2,27.95]],[[4.2,27.95],[4.2,27.62]],[[4.2,27.62],[4.22,26.0]],[[4.2,34.05],[4.58,34.05]],[[4.58,34.2],[4.2,34.2]],[[4.2,34.6],[4.2,34.2]],[[4.58,34.2],[4.58,34.6],[4.2,34.6]],[[4.22,26.0],[4.25,25.12]],[[4.25,25.12],[4.22,26.0]],[[4.32,23.5],[4.28,24.85]],[[4.28,24.85],[4.32,23.5]],[[4.32,23.42],[4.32,22.98],[4.38,22.95],[4.38,23.42]],[[4.42,24.72],[4.38,23.48]],[[4.38,23.48],[4.42,24.72]],[[4.45,24.98],[4.47,26.2]],[[4.47,26.2],[4.45,24.98]],[[4.5,27.62],[4.47,26.2]],[[4.5,27.62],[5.25,27.62]],[[4.55,32.62],[4.5,27.62]],[[4.58,34.05],[4.55,32.62]],[[5.15,32.62],[4.58,32.62]],[[4.58,32.62],[4.58,34.05]],[[5.32,8.1],[5.32,7.5],[4.6,7.5]],[[4.6,7.52],[4.62,9.43]],[[4.62,9.43],[4.6,7.52]],[[4.62,9.43],[4.65,10.68]],[[4.62,9.43],[4.65,10.68]],[[4.65,10.68],[4.65,11.95]],[[4.65,11.95],[5.25,11.95]],[[5.15,32.62],[5.2,32.62],[5.25,27.62]],[[5.25,34.22],[5.15,32.62]],[[5.25,11.95],[5.32,11.95],[5.35,9.35]],[[5.25,23.82],[5.25,22.68]],[[5.25,27.62],[5.25,23.82]],[[5.25,34.22],[5.32,34.22],[5.42,34.62],[5.25,34.75],[5.25,34.22]],[[1.4,25.92],[1.7,25.48],[1.98,25.35],[2.33,25.35],[2.6,25.48],[2.8,25.7],[2.9,26.2],[2.78,26.52],[2.52,26.75],[2.2,26.85],[1.95,26.82],[1.5,26.5],[1.4,26.25],[1.4,25.92]],[[1.4,27.68],[1.42,30.98],[1.62,31.28],[1.88,31.42],[2.4,31.42],[2.7,31.22],[2.88,30.88],[2.88,27.68],[1.4,27.68]]],[[[1.26,19.25],[1.26,19.88],[3.15,19.88],[3.15,19.25],[1.26,19.25]],[[1.3,20.09],[1.3,22.02],[1.54,22.64],[1.86,22.85],[2.52,22.85],[2.83,22.64],[3.08,22.02],[3.08,20.09],[1.3,20.09]],[[1.4,27.68],[1.4,30.76],[1.61,31.29],[2.14,31.5],[2.66,31.29],[2.87,30.76],[2.87,27.69],[1.4,27.68]],[[2.17,25.45],[1.68,25.62],[1.47,26.07],[1.68,26.6],[2.13,26.77],[2.62,26.6],[2.83,26.15],[2.83,26.04],[2.62,25.62],[2.17,25.45]]],[[[1.38,27.69],[2.9,27.69]],[[1.38,27.97],[2.9,27.97]],[[1.38,28.25],[2.9,28.25]],[[1.38,28.53],[2.9,28.53]],[[1.38,28.81],[2.9,28.81]],[[1.38,29.09],[2.9,29.09]],[[1.38,29.37],[2.9,29.37]],[[1.38,29.65],[2.9,29.65]],[[1.38,29.93],[2.9,29.93]],[[1.38,30.21],[2.9,30.21]],[[1.38,30.49],[2.9,30.49]],[[1.38,30.77],[2.9,30.77]],[[1.43,31.05],[2.85,31.05]],[[1.61,31.33],[2.67,31.33]]]]],"S":[-0.78,-0.005,-1,[[[[-1.02,32.88],[-0.92,32.88],[-0.92,32.6]],[[-0.92,27.62],[0.05,27.62]],[[-0.92,32.6],[-0.92,27.62]],[[-0.92,27.62],[-0.9,22.65]],[[-0.92,32.6],[1.2,32.6]],[[0.3,20.05],[-0.9,20.05]],[[-0.9,22.65],[-0.9,20.05]],[[-0.9,20.05],[-0.88,17.62]],[[0.05,22.65],[-0.9,22.65]],[[-0.88,17.62],[0.28,17.62]],[[-0.88,17.62],[-0.85,14.32]],[[-0.85,14.32],[5.28,14.32]],[[0.98,7.48],[-0.82,7.48],[-0.85,14.32]],[[0.05,27.62],[0.05,22.65]],[[0.05,27.62],[1.2,27.62]],[[0.28,17.62],[0.3,17.95]],[[1.02,17.62],[1.15,17.95],[0.3,17.95]],[[0.3,17.95],[0.3,20.05]],[[0.3,20.05],[1.25,20.05]],[[0.3,22.65],[0.3,20.05]],[[1.55,22.65],[0.3,22.65]],[[1.02,17.62],[0.38,17.62]],[[0.98,7.48],[3.55,7.5]],[[0.98,7.48],[0.98,7.98]],[[1.4,7.98],[0.98,7.98]],[[0.98,7.98],[0.98,11.98]],[[0.98,11.98],[3.52,11.98]],[[4.08,17.62],[1.02,17.62]],[[3.05,27.62],[1.2,27.62]],[[1.2,27.62],[1.2,32.6]],[[1.2,32.6],[1.6,32.6]],[[1.25,20.05],[1.25,22.12],[1.38,22.48],[1.55,22.65]],[[3.1,20.05],[3.1,18.98],[1.25,18.98],[1.25,20.05]],[[1.4,7.98],[1.4,11.32],[2.0,11.55],[2.65,11.52],[3.1,11.35],[3.12,7.98]],[[3.12,7.98],[3.12,7.65],[1.4,7.62],[1.4,7.98]],[[1.68,15.15],[1.52,15.4]],[[1.55,22.65],[1.72,22.8],[2.02,22.9],[2.45,22.88],[2.8,22.65]],[[1.6,32.6],[2.82,32.62]],[[2.82,32.62],[1.6,32.6]],[[1.62,34.72],[1.62,34.58],[2.5,34.58],[2.5,34.75]],[[2.7,15.12],[2.3,14.92],[2.02,14.95],[1.78,15.08]],[[4.08,22.65],[2.8,22.65]],[[2.8,22.65],[2.98,22.48],[3.1,22.1],[3.1,20.05]],[[3.05,27.62],[4.22,27.62]],[[3.05,32.62],[3.05,27.62]],[[5.1,32.62],[3.05,32.62]],[[4.08,20.05],[3.1,20.05]],[[3.55,7.98],[3.12,7.98]],[[3.52,11.98],[3.52,11.38]],[[3.52,11.38],[3.55,8.88]],[[3.52,11.38],[3.55,8.88]],[[3.55,7.5],[5.32,7.5],[5.28,14.32]],[[3.55,7.5],[3.55,7.98]],[[3.55,8.88],[3.55,7.98]],[[4.08,17.62],[4.08,20.05]],[[5.25,20.05],[4.08,20.05]],[[4.08,20.05],[4.08,22.65]],[[4.1,17.62],[5.18,17.62]],[[4.22,27.62],[5.2,27.62]],[[4.25,22.65],[4.22,27.62]],[[4.25,22.65],[5.25,22.65]],[[5.2,27.62],[5.18,32.62],[5.1,32.62]],[[5.18,34.22],[5.1,32.62]],[[5.28,14.32],[5.28,17.62],[5.18,17.62]],[[5.18,17.62],[5.18,17.95],[5.25,17.92],[5.25,20.05]],[[5.18,34.22],[5.18,34.72],[5.18,34.75],[5.35,34.62],[5.25,34.22],[5.18,34.22]],[[5.25,22.65],[5.2,27.62]],[[5.25,20.05],[5.25,22.65]],[[1.38,27.68],[1.38,30.88],[1.5,31.15],[1.75,31.38],[2.25,31.45],[2.55,31.32],[2.78,31.08],[2.85,30.88],[2.85,27.68],[1.38,27.68]],[[1.4,25.92],[1.4,26.22],[1.52,26.52],[1.9,26.8],[2.3,26.82],[2.55,26.72],[2.75,26.55],[2.88,26.3],[2.9,25.98],[2.78,25.65],[2.35,25.35],[2.05,25.32],[1.72,25.45],[1.55,25.6],[1.4,25.92]]],[[[-0.95,32.88],[-0.92,32.6]],[[-0.92,27.62],[0.05,27.62]],[[-0.92,32.6],[-0.92,27.62]],[[-0.92,27.62],[-0.9,22.65]],[[-0.92,32.6],[1.2,32.6]],[[0.3,20.05],[-0.9,20.05]],[[-0.9,22.65],[-0.9,20.05]],[[-0.9,20.05],[-0.88,17.62]],[[0.05,22.65],[-0.9,22.65]],[[-0.88,17.62],[0.28,17.62]],[[-0.88,17.62],[-0.85,14.32]],[[-0.85,14.32],[5.28,14.32]],[[0.98,7.48],[-0.82,7.48],[-0.85,14.32]],[[0.05,27.62],[0.05,22.65]],[[0.05,27.62],[1.2,27.62]],[[0.3,17.62],[4.08,17.62]],[[0.3,17.62],[0.3,20.05]],[[0.3,20.05],[1.25,20.05]],[[0.3,22.65],[0.3,20.05]],[[1.52,22.65],[0.3,22.65]],[[0.98,7.48],[3.55,7.5]],[[0.98,7.48],[0.98,7.98]],[[1.4,7.98],[0.98,7.98]],[[0.98,7.98],[0.98,11.98]],[[0.98,11.98],[3.52,11.98]],[[3.05,27.62],[1.2,27.62]],[[1.2,27.62],[1.2,32.6]],[[1.2,32.6],[3.05,32.62]],[[1.25,20.05],[1.25,22.12],[1.35,22.42],[1.52,22.65]],[[3.1,20.05],[3.1,18.98],[1.25,18.98],[1.25,20.05]],[[1.4,7.98],[1.4,11.35],[2.0,11.55],[2.65,11.52],[3.12,11.35],[3.12,7.98]],[[3.12,7.98],[3.12,7.65],[1.4,7.62],[1.4,7.98]],[[3.05,14.72],[1.4,14.72]],[[1.52,22.65],[2.02,22.9],[2.45,22.88],[2.82,22.65]],[[1.62,34.7],[1.62,34.58],[2.5,34.58],[2.5,34.7]],[[4.08,22.65],[2.82,22.65]],[[2.82,22.65],[2.98,22.48],[3.1,22.1],[3.1,20.05]],[[4.22,27.62],[3.05,27.62]],[[3.05,32.62],[3.05,27.62]],[[5.1,32.62],[3.05,32.62]],[[4.08,20.05],[3.1,20.05]],[[3.55,7.98],[3.12,7.98]],[[3.52,11.98],[3.55,7.98]],[[3.55,7.5],[5.32,7.5],[5.28,14.32]],[[3.55,7.5],[3.55,7.98]],[[4.08,17.62],[4.08,20.05]],[[5.25,20.05],[4.08,20.05]],[[4.08,20.05],[4.08,22.65]],[[4.1,17.62],[5.18,17.62]],[[4.22,27.62],[5.2,27.62]],[[4.25,22.65],[4.22,27.62]],[[4.25,22.65],[5.25,22.65]],[[5.2,27.62],[5.18,32.62],[5.1,32.62]],[[5.18,34.22],[5.1,32.62]],[[5.28,14.32],[5.28,17.62],[5.18,17.62]],[[5.18,17.62],[5.18,17.95],[5.25,17.92],[5.25,20.05]],[[5.18,34.22],[5.18,34.7],[5.18,34.75],[5.35,34.62],[5.25,34.22],[5.18,34.22]],[[5.25,22.65],[5.2,27.62]],[[5.25,20.05],[5.25,22.65]],[[1.35,25.98],[1.38,26.28],[1.52,26.58],[1.75,26.78],[2.05,26.88],[2.4,26.85],[2.65,26.72],[2.95,26.28],[2.95,25.88],[2.82,25.6],[2.55,25.35],[2.33,25.28],[1.98,25.28],[1.62,25.45],[1.48,25.62],[1.35,25.98]],[[1.38,27.68],[2.85,27.68],[2.85,30.88],[2.65,31.22],[2.28,31.45],[1.75,31.38],[1.5,31.15],[1.38,30.85],[1.38,27.68]]],[[[1.23,19.25],[1.23,19.88],[3.11,19.88],[3.11,19.25],[1.23,19.25]],[[1.26,20.09],[1.26,22.01],[1.44,22.54],[1.92,22.85],[2.48,22.85],[2.69,22.75],[2.83,22.61],[3.08,22.02],[3.08,20.09],[1.26,20.09]],[[2.24,15.05],[1.89,15.12],[1.75,15.23],[1.58,15.64],[1.58,15.85],[1.65,16.03],[1.79,16.17],[2.24,16.34],[2.66,16.13],[2.87,15.64],[2.66,15.23],[2.52,15.09],[2.24,15.05]],[[1.4,27.68],[1.4,30.94],[1.61,31.25],[2.13,31.46],[2.66,31.25],[2.87,30.76],[2.87,27.69],[1.4,27.68]],[[2.14,25.41],[1.79,25.48],[1.68,25.59],[1.47,26.11],[1.54,26.39],[1.68,26.56],[2.14,26.74],[2.34,26.74],[2.62,26.56],[2.83,26.11],[2.83,26.01],[2.66,25.59],[2.14,25.41]]],[[[1.36,27.96],[2.87,27.96]],[[1.36,28.24],[2.87,28.24]],[[1.36,28.52],[2.87,28.52]],[[1.36,28.8],[2.87,28.8]],[[1.36,29.08],[2.87,29.08]],[[1.36,29.36],[2.87,29.36]],[[1.36,29.64],[2.87,29.64]],[[1.36,29.92],[2.87,29.92]],[[1.36,30.2],[2.87,30.2]],[[1.36,30.48],[2.87,30.48]],[[1.36,30.76],[2.87,30.76]],[[1.42,31.04],[2.82,31.04]],[[1.61,31.32],[2.62,31.32]]]]],"N":[5.33,-0.005,1,[[[[1.18,32.62],[-0.95,32.62]],[[-0.95,32.62],[-0.92,27.62]],[[0.02,27.62],[-0.92,27.62]],[[-0.92,27.62],[-0.88,23.78]],[[0.02,27.62],[0.02,23.7]],[[1.18,27.62],[0.02,27.62]],[[1.18,27.62],[3.08,27.62]],[[1.18,32.62],[1.18,27.62]],[[2.45,32.62],[1.18,32.62]],[[2.45,32.62],[3.08,32.62]],[[2.45,32.62],[2.8,32.9],[5.15,32.9],[5.18,34.22]],[[3.08,27.62],[4.25,27.62]],[[3.08,27.62],[3.08,32.62]],[[3.08,32.62],[5.2,32.62],[5.22,27.62]],[[4.25,23.55],[4.25,27.62]],[[5.22,27.62],[4.25,27.62]],[[5.2,34.75],[5.38,34.62],[5.28,34.22],[5.18,34.22]],[[5.18,34.22],[5.18,34.75]],[[5.25,23.8],[5.22,27.62]],[[1.38,27.68],[2.88,27.68],[2.88,30.75],[2.78,31.1],[2.38,31.42],[1.85,31.42],[1.52,31.18],[1.4,30.92],[1.38,27.68]],[[1.4,26.0],[1.42,26.35],[1.58,26.62],[1.8,26.8],[2.05,26.88],[2.28,26.88],[2.58,26.75],[2.8,26.52],[2.9,26.25],[2.88,25.9],[2.75,25.65],[2.3,25.38],[2.0,25.38],[1.75,25.48],[1.55,25.65],[1.4,26.0]]],[[[-0.95,32.62],[1.18,32.62]],[[-0.95,32.62],[-0.92,27.62]],[[0.02,27.62],[-0.92,27.62]],[[-0.92,27.62],[-0.88,23.7]],[[0.02,23.52],[0.02,27.62]],[[1.18,27.62],[0.02,27.62]],[[1.18,27.62],[3.08,27.62]],[[1.18,32.62],[1.18,27.62]],[[3.08,32.62],[1.18,32.62]],[[2.52,34.67],[2.52,34.58],[1.65,34.58],[1.65,34.67]],[[3.08,27.62],[4.18,27.62]],[[3.08,27.62],[3.08,32.62]],[[4.1,32.62],[3.08,32.62]],[[4.1,32.62],[4.1,34.05]],[[4.15,29.45],[4.1,32.62]],[[4.55,34.05],[4.1,34.05]],[[4.1,34.2],[4.55,34.2]],[[4.1,34.2],[4.08,34.6],[4.55,34.6],[4.55,34.2]],[[4.18,28.0],[4.15,29.45]],[[4.15,29.45],[4.18,28.0]],[[4.18,27.48],[4.2,26.72]],[[4.18,27.48],[4.2,26.72]],[[4.18,27.62],[4.18,28.0]],[[4.2,26.72],[4.22,25.98]],[[4.2,26.72],[4.22,25.98]],[[4.22,25.98],[4.25,24.68]],[[4.25,23.72],[4.25,24.68]],[[4.25,24.68],[4.3,23.6]],[[4.38,23.65],[4.45,26.7]],[[4.38,23.65],[4.45,26.7]],[[4.45,26.7],[4.47,27.62]],[[5.22,27.62],[4.47,27.62]],[[4.5,30.58],[4.47,27.62]],[[4.5,30.58],[4.53,32.42]],[[4.53,32.42],[4.5,30.58]],[[4.53,32.45],[4.55,34.05]],[[4.55,32.62],[5.12,32.62]],[[4.55,34.05],[4.55,32.62]],[[5.22,27.62],[5.2,32.62],[5.12,32.62]],[[5.12,32.62],[5.18,34.22]],[[5.2,34.75],[5.38,34.62],[5.28,34.22],[5.18,34.22]],[[5.18,34.22],[5.18,34.75]],[[5.25,23.72],[5.22,27.62]],[[1.38,27.68],[2.88,27.68],[2.85,30.9],[2.6,31.3],[2.3,31.45],[1.95,31.45],[1.68,31.32],[1.5,31.15],[1.38,30.82],[1.38,27.68]],[[1.4,26.0],[1.5,26.52],[1.8,26.8],[2.02,26.88],[2.28,26.88],[2.58,26.75],[2.8,26.52],[2.9,26.25],[2.9,25.98],[2.75,25.65],[2.3,25.38],[2.0,25.38],[1.68,25.52],[1.5,25.72],[1.4,26.0]]],[[[1.4,27.68],[1.44,31.01],[1.61,31.29],[2.17,31.5],[2.66,31.29],[2.87,30.76],[2.87,27.69],[1.4,27.68]],[[1.47,26.18],[1.75,26.7],[2.13,26.81],[2.62,26.63],[2.83,26.18],[1.47,26.18]],[[2.14,25.44],[1.68,25.66],[1.47,26.07],[2.83,26.07],[2.62,25.66],[2.14,25.44]]],[[[1.36,27.96],[2.87,27.96]],[[1.36,28.24],[2.87,28.24]],[[1.36,28.52],[2.87,28.52]],[[1.36,28.8],[2.87,28.8]],[[1.36,29.08],[2.87,29.08]],[[1.36,29.36],[2.87,29.36]],[[1.36,29.64],[2.87,29.64]],[[1.36,29.92],[2.87,29.92]],[[1.36,30.2],[2.87,30.2]],[[1.36,30.48],[2.87,30.48]],[[1.36,30.76],[2.87,30.76]],[[1.4,31.04],[2.83,31.04]],[[1.58,31.32],[2.65,31.32]]]]],"X":[7.33,0,1,[[[[-0.88,22.68],[4.53,22.68]],[[-0.88,23.88],[-0.88,22.68]],[[-0.88,22.68],[-0.85,20.08]],[[-0.88,24.4],[-0.88,23.88]],[[-0.88,23.88],[-0.95,23.95],[-0.95,24.4],[-0.88,24.4]],[[-0.88,24.4],[3.88,24.4]],[[-0.85,14.32],[-0.85,7.5]],[[-0.85,17.45],[-0.85,14.32]],[[-0.85,17.45],[-0.92,17.52],[-0.92,17.88],[-0.85,17.95]],[[-0.85,17.62],[5.35,17.62]],[[-0.85,17.95],[-0.85,17.62]],[[-0.85,20.08],[-0.85,17.95]],[[-0.85,20.08],[1.48,20.08]],[[-0.62,7.5],[5.03,7.5]],[[-0.62,7.5],[-0.62,14.32]],[[-0.62,14.32],[5.35,14.32]],[[1.48,20.08],[1.52,21.82],[1.75,22.15],[2.12,22.32],[2.62,22.22],[2.82,22.08],[2.98,21.82],[3.02,20.08]],[[3.02,20.08],[3.02,18.77],[1.48,18.77],[1.48,20.08]],[[5.32,20.08],[3.02,20.08]],[[3.25,18.58],[3.25,18.77],[3.35,18.77],[3.3,18.73],[3.25,18.58]],[[3.88,24.4],[5.42,24.4],[5.42,23.95],[5.35,23.88],[4.08,23.88]],[[3.88,24.4],[4.08,23.88]],[[4.08,23.88],[4.53,22.68]],[[4.53,22.68],[5.32,20.52],[5.32,20.08]],[[5.03,7.5],[5.35,7.5]],[[5.35,17.95],[5.32,20.08]],[[5.35,7.5],[5.35,14.32]],[[5.35,14.32],[5.35,17.48]],[[5.35,17.48],[5.4,17.52],[5.35,17.95]],[[5.35,17.62],[5.35,17.95]],[[1.15,18.75],[1.27,18.77],[1.27,18.55],[1.2,18.6],[1.15,18.75]],[[1.5,9.18],[1.5,11.95],[3.02,11.95],[3.02,9.18],[1.5,9.18]],[[1.5,15.62],[1.52,15.9],[1.65,16.15],[1.98,16.4],[2.2,16.45],[2.68,16.32],[2.9,16.1],[3.0,15.85],[3.0,15.58],[2.85,15.22],[2.4,14.95],[2.12,14.95],[1.82,15.08],[1.55,15.4],[1.5,15.62]]],[[[-0.88,23.88],[-0.88,22.68]],[[-0.88,22.68],[-0.85,20.08]],[[-0.88,24.4],[-0.88,23.88]],[[-0.88,23.88],[-0.95,23.95],[-0.95,24.4],[-0.88,24.4]],[[-0.88,24.4],[5.32,24.4]],[[-0.85,14.32],[-0.68,14.32],[-0.68,17.62]],[[-0.85,17.45],[-0.85,14.32]],[[-0.85,14.32],[-0.85,7.5],[-0.62,7.5]],[[-0.85,17.45],[-0.92,17.52],[-0.92,17.88],[-0.85,17.95]],[[-0.85,17.95],[-0.85,17.62]],[[-0.85,20.08],[-0.85,17.95]],[[-0.68,17.62],[-0.68,20.08]],[[-0.68,22.68],[-0.68,20.08]],[[-0.68,22.68],[-0.68,23.2],[1.12,23.2],[1.12,22.68]],[[-0.62,7.5],[5.03,7.5]],[[-0.62,8.25],[-0.62,7.5]],[[1.15,14.32],[1.12,9.0],[1.0,9.0],[1.0,8.25],[-0.62,8.25]],[[5.35,17.62],[1.12,17.62]],[[1.12,20.08],[1.12,17.62]],[[1.12,17.62],[1.15,14.32]],[[1.12,20.08],[1.48,20.08]],[[1.12,20.08],[1.12,22.68]],[[5.32,22.68],[1.12,22.68]],[[1.15,14.32],[5.35,14.32]],[[1.48,20.08],[1.5,21.75],[1.75,22.15],[2.15,22.32],[2.38,22.32],[2.68,22.2],[2.98,21.82],[3.02,20.08]],[[3.02,20.08],[3.02,18.77],[1.48,18.77],[1.48,20.08]],[[5.32,20.08],[3.02,20.08]],[[5.03,7.5],[5.35,7.5]],[[5.32,20.08],[5.32,22.68]],[[5.35,17.95],[5.32,20.08]],[[5.32,22.68],[5.32,23.88]],[[5.32,24.4],[5.42,24.4],[5.42,23.95],[5.32,23.88]],[[5.32,23.88],[5.32,24.4]],[[5.35,7.5],[5.35,14.32]],[[5.35,14.32],[5.35,17.48]],[[5.35,17.48],[5.4,17.52],[5.35,17.95]],[[5.35,17.62],[5.35,17.95]],[[1.5,9.35],[1.5,11.95],[3.02,11.95],[3.02,9.35],[1.5,9.35]],[[1.5,15.58],[1.52,15.9],[1.68,16.18],[1.92,16.38],[2.17,16.45],[2.68,16.32],[2.9,16.1],[3.0,15.85],[3.0,15.58],[2.88,15.25],[2.65,15.05],[2.4,14.95],[2.1,14.95],[1.78,15.1],[1.58,15.35],[1.5,15.58]]],[[[1.51,9.28],[1.51,11.93],[3.04,11.93],[3.04,9.28],[1.51,9.28]],[[2.35,15.02],[1.82,15.16],[1.64,15.37],[1.58,15.64],[2.94,15.64],[2.83,15.29],[2.66,15.12],[2.35,15.02]],[[1.58,15.75],[1.58,15.89],[1.68,16.06],[1.89,16.27],[2.14,16.38],[2.41,16.38],[2.66,16.27],[2.94,15.75],[1.58,15.75]]]]],"A":[-0.83,0,-1,[[[[7.3,14.32],[7.3,7.5],[5.75,7.5]],[[5.75,7.5],[5.75,14.32]],[[7.05,14.32],[5.75,14.32]],[[5.75,14.32],[5.75,17.62]],[[5.75,17.62],[7.0,17.62]],[[5.75,17.62],[5.75,20.08]],[[5.75,20.08],[7.0,20.08]],[[5.75,20.08],[5.75,22.68]],[[5.75,22.68],[7.0,22.68]],[[5.75,22.68],[5.72,24.4],[7.02,24.4]],[[7.0,20.08],[7.0,17.62]],[[7.0,20.08],[7.3,20.08]],[[7.0,22.68],[7.0,20.08]],[[7.02,17.62],[7.05,14.32]],[[7.02,22.68],[7.02,24.4]],[[7.28,23.85],[7.38,23.95],[7.38,24.4],[7.28,24.4]],[[7.28,24.4],[7.28,23.85]],[[7.28,23.85],[7.3,22.68]],[[7.3,17.45],[7.3,14.32]],[[7.3,17.45],[7.35,17.5],[7.3,17.95]],[[7.3,17.95],[7.3,17.62]],[[7.3,17.95],[7.3,20.08]],[[7.3,22.68],[7.3,20.08]]],[[[5.82,7.5],[7.05,7.5]],[[7.3,14.32],[7.3,7.5],[7.05,7.5]],[[7.12,23.2],[7.02,23.2],[7.02,24.4],[7.28,24.4]],[[7.28,23.85],[7.38,23.95],[7.38,24.4],[7.28,24.4]],[[7.28,24.4],[7.28,23.85]],[[7.28,23.85],[7.3,22.68]],[[7.3,17.48],[7.3,14.32]],[[7.3,17.48],[7.35,17.5],[7.3,17.95]],[[7.3,17.95],[7.3,17.62]],[[7.3,17.95],[7.3,20.08]],[[7.3,22.68],[7.3,20.08]],[[5.72,23.2],[5.72,23.75],[5.9,23.2],[5.72,23.2]]]]],"B":[5.33,0,1,[[[[5.75,7.5],[7.02,7.5]],[[5.75,7.5],[5.75,12.15]],[[7.02,12.15],[5.75,12.15]],[[5.75,12.15],[5.75,14.32]],[[7.02,14.32],[5.75,14.32]],[[5.75,14.32],[5.75,17.62]],[[6.98,17.62],[5.75,17.62]],[[5.75,17.62],[5.75,20.08]],[[6.98,20.08],[5.75,20.08]],[[5.75,20.08],[5.75,22.68]],[[6.98,22.68],[5.75,22.68]],[[7.0,24.4],[5.75,24.4],[5.75,22.68]],[[6.98,17.62],[6.98,20.08]],[[6.98,20.08],[7.28,20.08]],[[6.98,22.68],[6.98,20.08]],[[7.0,24.4],[7.0,22.68]],[[7.02,12.15],[7.02,7.5]],[[7.02,14.32],[7.02,12.15]],[[7.02,14.32],[7.02,17.62]],[[7.28,14.32],[7.28,7.5]],[[7.28,17.45],[7.28,14.32]],[[7.28,17.45],[7.35,17.55],[7.35,17.88],[7.28,17.95]],[[7.28,17.95],[7.28,17.62]],[[7.28,20.08],[7.28,17.95]],[[7.28,22.68],[7.28,20.08]],[[7.28,23.9],[7.28,22.68]],[[7.28,23.9],[7.35,23.95],[7.35,24.4],[7.28,24.4]],[[7.28,24.4],[7.28,23.9]]],[[[7.02,12.15],[5.75,12.15]],[[5.75,12.15],[5.75,14.32]],[[5.75,12.15],[5.78,7.5]],[[7.02,14.32],[5.75,14.32]],[[5.75,14.32],[5.75,17.62]],[[6.98,17.62],[5.75,17.62]],[[5.75,17.62],[5.75,20.08]],[[6.98,20.08],[5.75,20.08]],[[5.75,20.08],[5.75,22.68]],[[6.98,22.68],[5.75,22.68]],[[7.0,24.4],[5.75,24.4],[5.75,22.68]],[[7.02,7.5],[5.78,7.5]],[[6.98,20.08],[6.98,17.62]],[[6.98,20.08],[7.28,20.08]],[[6.98,20.08],[6.98,22.68]],[[7.0,22.68],[7.0,24.4]],[[7.02,12.15],[7.02,7.5]],[[7.02,14.32],[7.02,12.15]],[[7.02,17.62],[7.02,14.32]],[[7.28,17.45],[7.28,14.32]],[[7.28,14.32],[7.3,7.5]],[[7.28,17.45],[7.35,17.52],[7.35,17.88],[7.28,17.95]],[[7.28,17.95],[7.28,17.62]],[[7.28,20.08],[7.28,17.95]],[[7.28,22.68],[7.28,20.08]],[[7.28,23.9],[7.28,22.68]],[[7.28,23.9],[7.35,23.95],[7.35,24.4],[7.28,24.4]],[[7.28,24.4],[7.28,23.9]]]]]}};
  const controls=past?root:root.parentElement; const canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');
  const rooms=[...root.querySelectorAll('.td-r')],pi=Math.PI,rad=pi/180;
  let yaw=147,tilt=16,view='whole',frame=0,drag,hit=[],disposed=false;
+ let xray=false,motion=null;
+ const land=[9.342,14.346,17.604,20.10];
+ const rise=z=>z<9?0:z<12?1:z<14?2:z<17.5?3:z<19.9?4:5;
  const levels=[7.64,14.223,17.62,19.974,22.68,25.087,27.616,30.163,32.653];
  const floors=[6.88,9.342,12.146,14.346,17.604,20.10,23.45];
  const boxes={
@@ -2906,9 +3040,10 @@ function orbitTower(root,past=false){
    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
    ctx.setTransform(cw/w,0,0,ch/h,0,0);ctx.clearRect(0,0,w,h);
-   const cut=view==='rooms',split=view==='split',tight=w<400;
+   const exploded=view==='explode',cut=view==='rooms'||exploded,split=view==='split'||exploded,tight=w<400;
    const cs=Math.cos(yaw*rad),sn=Math.sin(yaw*rad),ct=Math.cos(tilt*rad),st=Math.sin(tilt*rad);
-   const base=6.88,top=cut?24.45:41.39,spread=split?5.25:0;
+   const gap=exploded?2.1:0,up=z=>z+rise(z)*gap;
+   const base=6.88,top=cut?up(24.45):41.39,spread=exploded?3.25:split?5.25:0;
    const labelW=Math.min(past?66:96,Math.max(51,w*.184));
    const scale=Math.min((h-57)/((top-base)*ct+8*st),(w-2*labelW-21)/(Math.abs(sn)*6.5+Math.abs(cs)*(8.55+spread)));
    const cx=w/2,cy=h/2+2;
@@ -2949,7 +3084,7 @@ function orbitTower(root,past=false){
    words('N',compass[0]+cs*24,compass[1]+sn*24+3,'#9acac6',10,'center');
    const anchors={},extY=5.3+spread;
    function room(k){
-      const [x,X,y0,Y0,z,Z]=boxes[k],y=y0+(y0>5?spread:0),Y=Y0+(y0>5?spread:0);
+      const [x,X,y0,Y0,lo,hi]=boxes[k],z=up(lo),Z=hi+rise(lo)*gap,y=y0+(y0>5?spread:0),Y=Y0+(y0>5?spread:0);
       const el=byId[k],selected=el.getAttribute('aria-pressed')==='true',lit=el.classList.contains('lit');
       const intensity=clamp(parseFloat(el.dataset.state)||0,0,100)/100;
       const b=selected?'#ffe2a1':lit?'#f9bc66d9':k==='R62'?'#80919b68':'#89c6e982';
@@ -3013,31 +3148,48 @@ function orbitTower(root,past=false){
    }
 
    function tower(){
-      shell(-.96,5.28,-.94,5.3,7.64,cut?22.68:32.66);
+      if(!exploded&&!xray)shell(-.96,5.28,-.94,5.3,7.64,cut?22.68:32.66);
       for(const k of ['R11','R41','R51','R61'])room(k);
-      for(const z of levels){
-         if(cut&&z>22.7)break;
+      for(const floor of levels){const z=up(floor);
+         if(cut&&floor>22.7)break;
          box(-.94,5.27,-.93,5.25,z-.12,z,'#b0d9f135','#96c6e574','#4c8aab83',z>23?faint:edge)
       }
       for(const [z,d,H] of [[7.52,.17,.42],[17.3,.09,.17],[23.74,.14,.18],[27.26,.18,.25]]){
-         if(!cut||z<22.7)trim(z,d,H)
+         if(!exploded&&(!cut||z<22.7))trim(z,d,H)
       }
-      for(const k of 'WESN')fabric(k);
+      if(!exploded&&!xray)for(const k of 'WESN')fabric(k);
+      if(exploded||xray){
+         // Diagram symbol for the historic spiral. No steps or positions taken from site.
+         const stair=(i,d)=>[3.64+d*Math.cos(i*.38),3.51+d*Math.sin(i*.38),up(9.342)+i*(up(14.223)-up(9.342))/34];
+         for(let i=0;i<34;i++){
+            line(stair(i,.18),stair(i,.94),'#f6ddacbf',1.15);
+            line(stair(i,.94),stair(i+1,.94),'#f6ddacad',1)
+         }
+         line(stair(0,0),stair(34,0),'#ffeac1',1.45)
+      }
       if(!cut)crown()
    }
    function extension(){
       const Y=7.345+spread;
-      shell(-.83,5.335,extY,Y,6.88,24.35);
+      if(!exploded&&!xray)shell(-.83,5.335,extY,Y,6.88,24.35);
       for(const k of ['R12','R13','R21','R42','R52','R62'])room(k);
-      for(const z of [...floors,24.35])box(-.84,5.34,extY,Y,z-.105,z,'#a7daf237','#73acab73','#57989e76',edge);
-      for(const k of 'ABX')fabric(k);
+      for(const z of [...floors,24.35].map(up))box(-.84,5.34,extY,Y,z-.105,z,'#a7daf237','#73acab73','#57989e76',edge);
+      if(!exploded&&!xray)for(const k of 'ABX')fabric(k);
    }
    if(sn<0){extension();tower()}else{tower();extension()}
-   if(split)for(const z of [9.34,14.34,17.6,20.1])line([1.6,5.29,z],[1.6,extY,z],edge,.75,[2,3]);
+   if(split)for(const z of land.map(up))line([1.6,5.29,z],[1.6,extY,z],edge,.75,[2,3]);
    // Draw the shaft through masonry. The car indicates the last reported landing only.
-   for(const x of [-.575,1.008])for(const y of [5.36,7])line([x,y+spread,8.24],[x,y+spread,23.2],'#7bebc183',.85,[2,2]);
-   for(const z of [9.342,14.346,17.604,20.1])poly(plane(-.575,1.008,extY+.06,7+spread,z),null,'#7bebc190',.7);
-   const stop=[9.342,14.346,17.604,20.10][car.dataset.floor];
+   for(const x of [-.575,1.008])for(const y of [5.36,7])line([x,y+spread,8.24],[x,y+spread,up(23.2)],'#7bebc183',.85,[2,2]);
+   for(const z of land.map(up))poly(plane(-.575,1.008,extY+.06,7+spread,z),null,'#7bebc190',.7);
+   let stop=land.map(up)[car.dataset.floor];
+   if(motion){
+      const r=Math.min(1,(performance.now()-motion.at)/1800);
+      if(r>=1||motion.to!==String(car.dataset.floor)||document.hidden){motion=null}
+      else{
+         const from=up(land[motion.from]);stop=from+(stop-from)*r*r*(3-2*r);
+         words('TRIP REPLAY',11,36,'#9fe5d0',10);refresh()
+      }
+   }
    if(!car.hidden&&stop){
       ctx.globalAlpha=car.classList.contains('td-old')?.56:1;
       box(-.48,.94,extY+.13,6.94+spread,stop,stop+2.04,'#c1ffdfce','#2b967cdf','#47b79fdf','#caffec',1.15);
@@ -3067,18 +3219,46 @@ function orbitTower(root,past=false){
          if(p[1]<Math.min(...rooms.map(el=>parseFloat(el.style.top)))-4)words(t,x,p[1],'#91aebe',tight?10:11,extLeft?'right':'left')
       }
    }
-   if(!cut||!tight)words(cut?'01 – 06':split?'SPLIT VIEW':'3D  /  R17',11,21,'#9fbcca',tight?9:10);
+   if(exploded)words('EXPLODED',11,20,'#a6cec9',10);else if(!cut||!tight)words(cut?'01 – 06':split?'SPLIT VIEW':'3D  /  R17',11,21,'#9fbcca',tight?9:10);
    words(extLeft?'EXTENSION':'TOWER',9,h-6,'#89aea9',10);
    words(extLeft?'TOWER':'EXTENSION',w-9,h-6,'#89aea9',10,'right');
  }
  function refresh(){if(!frame&&!disposed)frame=requestAnimationFrame(()=>{frame=0;paint()})}
+ const animate=e=>{
+   if(!past&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&land[e.detail.from]&&land[e.detail.to]&&canvas.clientHeight){
+     motion={...e.detail,at:performance.now()};refresh()
+   }
+ };
+ root.addEventListener('tower-journey',animate);
  const resize=new ResizeObserver(refresh);resize.observe(canvas);
  const changes=new MutationObserver(refresh);
  for(const el of [...rooms,car])changes.observe(el,{attributes:true,attributeFilter:['aria-pressed','data-state','hidden','class','data-floor']});
  function move(dx,dy){yaw=(yaw+dx+360)%360;tilt=clamp(tilt+dy,6,44);refresh()}
  function set(v){view=v;for(const b of controls.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(v===b.dataset.view));refresh()}
- for(const b of controls.querySelectorAll('[data-view]'))b.onclick=()=>{if(b.dataset.view==="split"){yaw=158;tilt=18}set(b.dataset.view)};
- for(const b of controls.querySelectorAll('[data-turn]'))b.onclick=()=>{if(+b.dataset.turn)move(+b.dataset.turn,0);else{yaw=147;tilt=16;set('whole')}};
+ for(const b of controls.querySelectorAll('[data-view]'))b.onclick=()=>{if(b.dataset.view==="explode"){yaw=160;tilt=24}else if(b.dataset.view==="split"){yaw=158;tilt=18}set(b.dataset.view)};
+ const reveal=controls.querySelector('[data-shell]');
+ function glass(value){xray=value;reveal?.setAttribute('aria-pressed',String(value));refresh()}
+ if(reveal)reveal.onclick=()=>glass(!xray);
+ const larger=controls.querySelector('[data-expand]'),home=controls.closest('#td-home');
+ const enlarge=value=>{
+    home.classList.toggle('wide-study',value);document.documentElement.classList.toggle('studying',value);
+    larger.textContent=value?'Done':'Expand';larger.setAttribute('aria-pressed',String(value));
+    if(value){home.dataset.back=String(scrollY);home.scrollTop=0}
+    else window.scrollTo(0,Number(home.dataset.back)||0);
+    refresh()
+ };
+ if(larger)larger.onclick=()=>enlarge(!home.classList.contains('wide-study'));
+ const keys=e=>{
+    if(!larger||!home.classList.contains('wide-study')||document.querySelector('dialog[open]'))return;
+    if(e.key==='Escape')enlarge(false);
+    if(e.key==='Tab'){
+       const nodes=[...home.querySelectorAll('button:enabled,input,[tabindex="0"]')].filter(x=>x.getClientRects().length);
+       const at=nodes.indexOf(document.activeElement);
+       if(at<0||e.shiftKey&&at===0||!e.shiftKey&&at===nodes.length-1){e.preventDefault();nodes[e.shiftKey?nodes.length-1:0]?.focus()}
+    }
+ };
+ document.addEventListener('keydown',keys);
+ for(const b of controls.querySelectorAll('[data-turn]'))b.onclick=()=>{if(+b.dataset.turn)move(+b.dataset.turn,0);else{yaw=147;tilt=16;glass(false);set('whole')}};
  canvas.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;drag=[e.clientX,e.clientY,e.clientX,e.clientY,false];canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{
    if(!drag||!e.isPrimary)return;
@@ -3102,7 +3282,45 @@ function orbitTower(root,past=false){
  };
  canvas.onkeydown=e=>{const d={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,4],ArrowDown:[0,-4]}[e.key];if(d){e.preventDefault();move(...d)}};
  set(view);
- return ()=>{disposed=true;resize.disconnect();changes.disconnect();cancelAnimationFrame(frame)}
+ return ()=>{disposed=true;document.removeEventListener('keydown',keys);root.removeEventListener('tower-journey',animate);if(larger&&home.classList.contains('wide-study'))enlarge(false);resize.disconnect();changes.disconnect();cancelAnimationFrame(frame)}
+}
+
+
+function layerIndex(root,model){
+ const holder=root.closest('#td-home')?.querySelector('.td-layer');
+ if(!holder)return;
+ const target=holder.querySelector('.td5-results'),input=holder.querySelector('input'),note=holder.querySelector('p');
+ const keys=['Electrical','Heating','Plumbing'];
+ let selected=keys[0];
+ function show(index){
+    if(!index||index.version!=='R17' || !keys.every(k=>Array.isArray(index[k])&&index[k].length===12&&index[k].every(n=>Number.isInteger(n)&&n>=0&&n<3000)))throw Error();
+    input.hidden=true;
+    note.textContent='R17 · Model register entries per level. Entries can cover several levels and include design options and route studies. No live readings or verified connections.';
+    const draw=()=>{
+       target.replaceChildren();
+       const add=(p,tag,text)=>{const e=document.createElement(tag);p.append(e);e.textContent=text;return e};
+       const bar=add(target,'div','');bar.className='td5-layerbar';
+       for(const k of keys){
+          const b=add(bar,'button',k);b.type='button';b.setAttribute('aria-pressed',String(k===selected));b.onclick=()=>{selected=k;draw()}
+       }
+       const rows=add(target,'div','');rows.className='td5-bars';
+       const color=['#d4a25455','#e684655e','#55accf55'][keys.indexOf(selected)];
+       const data=index[selected],max=Math.max(1,...data);
+       for(let i=11;i>=0;i--){
+          const row=add(rows,'div','');row.style.background='linear-gradient(to right,'+color+' '+(100*data[i]/max)+'%,#91bed10b 0)';
+          add(row,'span',i===11?'Roof':i===0?'Below':'Level '+String(i).padStart(2,'0'));
+          add(row,'b',String(data[i]))
+       }
+    };
+    draw()
+ }
+ if(model)show(model);
+ else input.onchange=async()=>{
+    const f=input.files[0];if(!f)return;
+    try{if(f.size>2048)throw Error();show(JSON.parse(await f.text()))}
+    catch{note.textContent='Choose the compact Somerset R17 level index. Keep the full design model private.'}
+    input.value=''
+ }
 }
 
 
@@ -3122,7 +3340,7 @@ function towerDesk(host,db,auth,uid,q,pop){
  const open=t=>{const p=pop(t);return add(p,'div','','td-sheet')};
  const displayDay=d=>new Date(d+'T12:00Z').toLocaleString('en-GB',{day:'numeric',month:'short',weekday:'short',timeZone:'UTC'});
  const safe=()=>!gone&&auth.currentUser?.uid===uid;
- function jump(i){q('pop').close();host.shadowRoot?.querySelector('#bm-tabs [data-page="'+i+'"]')?.click()}
+ function jump(i){q('pop').close();if(app){appTab(String(i));return}host.shadowRoot?.querySelector('#bm-tabs [data-page="'+i+'"]')?.click()}
  function notify(key,title,priority,group='events'){
     if(seen.has(key))return;
     seen.add(key);
@@ -3206,6 +3424,7 @@ function towerDesk(host,db,auth,uid,q,pop){
     mode='instrument';
     const m=tdModel(feed),p=open(({power:'Electricity',air:'Indoor climate',lift:'Lift journeys'})[k]);
     if(feed.offline)label(p,'Cached readings');
+    if(k!=='air')btn(p,'Energy & maintenance',trends);
     if(k==='lift'){
        detail(p,'Reported stop',stopName(m.floor)+' · '+time(m.lt));
        detail(p,'Above route threshold',m.slow.length+' of '+m.trips.length+' recent journeys');
@@ -3287,6 +3506,292 @@ function towerDesk(host,db,auth,uid,q,pop){
  get('latest').onclick=()=>timeline();
  for(const b of document.querySelectorAll('#td-home [data-ts]'))b.onclick=()=>inspect(b.dataset.ts);
 
+// Associate only the reports already in memory. Each cue belongs to at most one group.
+ function groupReports(D,persons,presses,releases,marks,lights,until){
+    const valid=t=>Number.isFinite(t)&&t<=until&&until-t<172800000;
+    const cues=[],seenCues=new Set();
+    function push(t,k,v=''){
+       const id=k+'-'+t+'-'+v;
+       if(valid(t)&&!seenCues.has(id)){seenCues.add(id);cues.push({t,k,v})}
+    }
+    for(const x of persons)push(x.ms,'Person',x.movement||'');
+    for(const t of presses)push(t,'Button press');
+    for(const t of releases)push(t,'Release acknowledged');
+    for(const [t] of D.sounds||[])if(marks[t]!=='Other')push(t,'Sound',marks[t]==='Door'?'Marked door':'Possible impact');
+    for(const [t] of D.allSounds||[])if(marks[t]==='Door')push(t,'Sound','Marked door');
+    const groups=[];
+    for(const c of cues.sort((a,b)=>a.t-b.t)){
+       let g=groups.at(-1);
+       if(!g||c.t-g.t>40000){g={t:c.t,list:[]};groups.push(g)}
+       g.list.push(c)
+    }
+    const extras=new Map();
+    for(const [t,a,b,,k] of D.lift)if(valid(t)&&k==='TRIP'&&/^[0-3]$/.test(a)&&/^[0-3]$/.test(b)&&+a!==+b)
+       extras.set('Lift'+t,{t,k:'Lift',v:stopName(a)+' → '+stopName(b),a:+a,b:+b});
+    for(const [room,rows] of lights)for(let i=1;i<rows.length;i++){
+       const [t,v]=rows[i],prev=rows[i-1][1];
+       if(valid(t)&&Number.isFinite(v)&&Number.isFinite(prev)&&v!==prev)extras.set(room+t,{t,k:room,v:v?v+'%':'Off'})
+    }
+    // Allow time downstairs. A qualifying entrance trip cannot support two visits.
+    const grace=600000;
+    for(const g of groups){
+       const sounds=g.list.filter(x=>x.k==='Sound');
+       g.pairs=sounds.filter(s=>g.list.some(x=>x.k==='Person'&&near(x.t,s.t,25)))
+    }
+    for(const cue of extras.values()){
+       if(cue.k==='Lift'&&(cue.a===0||cue.b===0)){
+          const candidates=groups.filter(g=>g.pairs.some(s=>{
+             const delta=cue.a===0?cue.t-s.t:s.t-cue.t;
+             return delta>3000&&delta<=grace
+          }));
+          if(candidates.length===1){
+             candidates[0].list.push(cue);continue
+          }
+          if(candidates.length>1){
+             for(const g of candidates)g.ambiguous=true;
+             continue
+          }
+       }
+       let dest,dist=Infinity;
+       for(const g of groups){
+          const delta=Math.min(...g.list.filter(x=>!/^Lift|^R\d/.test(x.k)).map(x=>Math.abs(x.t-cue.t)));
+          if(delta<dist&&delta<=(cue.k==='Lift'?90000:60000)){dist=delta;dest=g}
+       }
+       if(dest)dest.list.push(cue)
+    }
+    for(const g of groups){
+       const of=k=>g.list.filter(x=>x.k===k),faces=of('Person'),tags=[...new Set(faces.map(x=>x.v).filter(Boolean))];
+       const sounds=of('Sound'),trips=of('Lift'),pair=sounds.find(s=>faces.some(f=>near(s.t,f.t,25)));
+       const directions=new Set();
+       for(const x of trips){
+          if(!pair||!near(x.t,pair.t,grace/1000))continue;
+          if(x.a===0&&x.t>pair.t+3000)directions.add('arrival');
+          if(x.b===0&&x.t<pair.t-3000)directions.add('departure')
+       }
+       g.night=g.list.some(c=>!/^Lift|^R\d/.test(c.k)&&nightAt(c.t));
+       g.hasPerson=!!faces.length;g.bell=of('Button press').length>0;
+       g.title=g.hasPerson?'Person at entrance':g.bell?'Doorbell pressed':of('Release acknowledged').length?'Release acknowledged':sounds[0]?.v||'Sound';
+       g.conf='Direction unknown';
+       if(tags.length){g.title=tags.length===1?'Marked '+tags[0].toLowerCase():'Mixed manual tags';g.conf='Manual review'}
+       else if(g.ambiguous)g.conf='Direction unclear · shared lift timing';
+       else if(directions.size===1&&faces.length===1&&sounds.length===1&&trips.length===1){
+          const gap=Math.abs(trips[0].t-pair.t);
+          g.title='Possible '+[...directions][0];g.inferred=true;
+          g.conf=gap<=90000?'Moderate confidence':'Low confidence · '+Math.floor(gap/60000)+'m '+Math.floor(gap/1000%60)+'s gap'
+       }else if(pair||trips.length&&faces.length)g.conf='Low confidence · direction unclear';
+       g.attention=g.night&&(g.bell||of('Release acknowledged').length>0||!!pair||g.hasPerson&&trips.length>0);
+       g.list.sort((a,b)=>a.t-b.t)
+    }
+    return groups.reverse()
+ }
+ // Retain timestamps only through short list rollovers while this session is open.
+ const recentSignals=new Map(),recentImpacts=new Map();
+ function keepWindow(){
+    const cutoff=Date.now()-12*60000;
+    for(const map of [recentSignals,recentImpacts])for(const t of map.keys())if(t<cutoff)map.delete(t);
+    for(const {ms} of people)if(ms>=cutoff)recentSignals.set(ms,true);
+    for(const [t] of feed.sounds||[])if(t>=cutoff)recentImpacts.set(t,true);
+    for(const [t,,hidden] of feed.allSounds||[])if(hidden)recentImpacts.delete(t);
+ }
+ function groupsNow(){
+    keepWindow();
+    const persons=[...people,...[...recentSignals.keys()].filter(t=>!people.some(p=>p.ms===t)).map(ms=>({ms,movement:visits.find(v=>v.ms===ms)?.movement}))];
+    const sounds=[...(feed.sounds||[]),...[...recentImpacts.keys()].map(t=>[t])];
+    return groupReports({...feed,sounds},persons,bells,ack,prefs.review||{},lighting(feed),Date.now())
+ }
+ function digest(p,groups){
+   const nights=groups.filter(g=>g.night),flagged=nights.filter(g=>g.attention);
+   detail(p,'Overnight groups to review',flagged.length+' of '+nights.length);
+   for(const g of flagged.slice(0,4))detail(p,time(g.t),g.title);
+   label(p,'Review flags mark a night press, release or person near a sound or lift report. Coverage can be incomplete.')
+ }
+ function incidents(initial='all'){
+   if(!safe()||!feed)return;
+   mode='groups';
+   const p=open('Entrance activity'),bar=add(p,'div','','td-buttons');
+   const filter=add(bar,'select','');filter.setAttribute('aria-label','Groups to show');
+   for(const [id,name] of [['all','All groups'],['night','Overnight'],['attention','Night review'],['hasPerson','People'],['bell','Button presses'],['inferred','Possible movements']])filter.add(new Option(name,id));
+   filter.value=initial;
+   btn(bar,'All events',()=>timeline());btn(bar,'Review sounds',review);
+   const text=label(p,''),note=add(p,'details','','td5-about');
+   add(note,'summary','How the estimates work');
+   label(note,'A person, press, release or sound starts a 40 s group. A person and impact within 25 s followed by a lift report from L02 within 10 minutes suggests arrival. A lift report to L02 up to 10 minutes before the impact suggests departure. This allows time downstairs. Gaps over 90 s have lower confidence. If the same journey fits multiple groups, direction stays open. Other lift reports (90 s) and lighting changes (60 s) give nearby context. Coincidences and passers-by are possible. Confidence is a rule of thumb. Manual tags take priority. Sounds marked Other are excluded.');
+   label(note,'Night review highlights presses, release acknowledgements and people near lift journeys or impacts between 23:00 and 06:00 London time. Only recent camera groups and sound reports are available. The open page keeps recent person and impact times for 12 minutes if the lists roll over. Releases are from this browser.');
+   const list=add(p,'div','','td5-list');
+   function draw(){
+      const rows=groupsNow().filter(g=>filter.value==='all'||g[filter.value]);list.replaceChildren();
+      text.textContent=(feed.offline?'Cached · ':'')+rows.length+(rows.length===1?' group':' groups')+' in available reports · last 48 h · London time. Timing cannot confirm passage.';
+      if(!rows.length)label(list,'No matching groups in the reports available.');
+      for(const [i,g] of rows.entries()){
+         const d=add(list,'details','','td5-group');d.open=i===0;
+         const top=add(d,'summary','');
+         add(top,'small',time(g.t)+(g.attention?'  ·  Night review':g.night?'  ·  Overnight':''));
+         add(top,'strong',g.title);add(top,'span',g.conf+' · '+g.list.length+(g.list.length===1?' report':' reports'));
+         for(const x of g.list){
+            const line=detail(d,time(x.t).slice(-8)+'  '+x.k,x.v);
+            if(x.k==='Person'&&people.some(p=>p.ms===x.t))btn(line,'View',()=>{if(!safe())return;if(!people.some(p=>p.ms===x.t)){draw();return}q('pop').close();host.dispatchEvent(new CustomEvent('tower-select',{detail:x.t}))})
+         }
+      }
+   }
+   filter.onchange=draw;btn(bar,'Refresh',draw);draw()
+ }
+ function insight(p,m){
+   const median=a=>{if(!a.length)return null;const v=a.slice().sort((a,b)=>a-b);return (v[Math.floor(a.length/2)]+v[Math.floor((a.length-1)/2)])/2};
+   const days=m.days,complete=d=>days[d]?.coverage>=79200&&!days[d].reset&&!days[d].gaps&&finite(days[d].wh);
+   const prior=m.sorted.filter(d=>d<m.today&&complete(d));
+   const prev=(d,n)=>stamp(Date.parse(d)-86400000*n);
+   head(p,'Electricity patterns · GMT');
+   const nights=prior.filter(d=>[1,2,3,4].every(h=>days[d].hour?.[h]?.[3]>=2));
+   const w=d=>[1,2,3,4].reduce((a,h)=>a+days[d].hour[h][4],0)/4;
+   const bg=median(nights.slice(1,8).map(w));
+   if(nights.length>=4){
+      const last=w(nights[0]),diff=last-bg;
+      detail(p,displayDay(nights[0])+' · 01–05',watts(last));
+      detail(p,'Earlier night median · '+Math.min(7,nights.length-1)+' nights',watts(bg));
+      if(diff>Math.max(100,bg*.25))label(p,'Check for equipment left running. Overnight demand rose by '+watts(diff)+' on average ('+(diff*4/1000).toFixed(2)+' extra kWh). The meter cannot identify which device.');
+   }else label(p,'Overnight comparison needs four complete metered days. '+nights.length+' available.');
+   const matched=prior.filter(d=>complete(prev(d,7))).slice(0,7);
+   if(!matched.length)label(p,'Waiting for matching weekdays with at least 22 hours of readings and no recorded gaps or resets.');
+   for(const d of matched){
+      const k=days[d].wh,delta=k-days[prev(d,7)].wh;
+      detail(p,displayDay(d)+' vs week before',(k/1000).toFixed(1)+' kWh · '+(delta>0?'+':'')+(delta/1000).toFixed(1)+' kWh')
+   }
+   head(p,'Lift performance');
+   const pool={};
+   for(const [t,a,b,sec] of [...m.trips].sort((x,y)=>y[0]-x[0])){
+      if(!finite(sec)||sec<1||sec>120||!m.routeRef[String(a)+b])continue;
+      const temp=feed.climate.findLast(x=>x[0]<=t&&t-x[0]<=1800000)?.[1];
+      (pool[String(a)+b]??=[]).push([sec,temp])
+   }
+   let count=0,paired=0;
+   for(const [k,data] of Object.entries(pool)){
+      if(data.length<10)continue;
+      const n=Math.min(10,Math.floor(data.length/2)),old=median(data.slice(n,n*2).map(x=>x[0])),recent=median(data.slice(0,n).map(x=>x[0]));
+      const title=stopName(k[0])+' → '+stopName(k[1]);
+      detail(p,title+' · '+n+' vs '+n+' trips',old.toFixed(1)+' → '+recent.toFixed(1)+' s'+(recent-old>Math.max(1,.10*old)?' · Slower':''));
+      count++;
+      const pairs=data.filter(x=>finite(x[1])).sort((a,b)=>a[1]-b[1]),size=Math.floor(pairs.length/2);
+      if(size<5)continue;
+      const half=x=>[median(x.map(y=>y[1])),median(x.map(y=>y[0]))],a=half(pairs.slice(0,size)),b=half(pairs.slice(-size));
+      if(b[0]-a[0]<2)continue;
+      detail(p,title+' · cooler vs warmer',[a,b].map(r=>r[0].toFixed(1)+'° / '+r[1].toFixed(1)+' s').join(' → '));paired++
+   }
+   if(!count)label(p,'Waiting for ten journeys on the same route to compare median timings.');
+   if(!paired)label(p,'Temperature comparison needs five trips per half, indoor readings within 30 minutes and a median difference of 2°C.');
+   const block=end=>{
+      const values=[1,2,3].map(i=>days[prev(m.today,i+end)]);
+      if(!values.every(x=>x?.trips>=10))return null;
+      return 100*values.reduce((n,x)=>n+(x.levels||0),0)/values.reduce((n,x)=>n+x.trips,0)
+   };
+   const a=block(3),b=block(0);
+   if(a!==null&&b!==null)detail(p,'Re-levels per 100 trips · previous → last 3 days',a.toFixed(1)+' → '+b.toFixed(1));
+   else label(p,'Re-levelling trend needs six past days with at least ten reported trips each.');
+   label(p,'Recent reports only. Slower flags a median increase above both 10% and 1 s. The indoor sensor does not measure hydraulic oil. Comparisons cannot diagnose faults.');
+   head(p,'Estimated energy per ascent');
+   for(const [k,v] of Object.entries(m.routeRef))if(+k[0]<+k[1]&&v[3]>0)detail(p,stopName(k[0])+' → '+stopName(k[1]),v[3].toFixed(3)+' kWh'+(prefs.rate>0?' · '+(v[3]*prefs.rate).toFixed(2)+'p':''));
+   label(p,'Historical single-leg estimates. Actual journey energy can vary.'+(prefs.rate>0?'':' Enter pence per kWh in Briefing to see prices.'))
+ }
+ function trends(){
+    if(!safe()||!feed)return;
+    const p=open('Energy & maintenance');mode='trends';const m=tdModel(feed);
+    if(feed.offline)label(p,'Cached readings');
+    head(p,'Service reminders · this device');
+    label(p,'Set your own next review dates. Due dates appear in Alerts and Briefing when this dashboard is open.');
+    for(const k of equipment){
+       const line=add(p,'div','','td-line'),l=add(line,'label',k),input=add(line,'input','');
+       input.type='date';l.htmlFor=input.id='td5-due-'+equipment.indexOf(k);input.value=prefs.due?.[k]||'';
+       input.onchange=()=>{if(!input.checkValidity())return;(prefs.due??={})[k]=input.value;save();update()};
+    }
+    insight(p,m);p.append(reference)
+ }
+ const equipment=['Lift','Door & camera','Lighting','Heating','Plumbing','Fire systems','Pi & backups'];
+ const serviceDue=()=>equipment.filter(k=>prefs.due?.[k]&&prefs.due[k]<=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'}));
+ function reminders(p){
+   for(const k of serviceDue())detail(p,k+' review due',prefs.due[k]);
+ }
+
+
+ const app=document.documentElement.classList.contains('building-app');
+ const appTab=(page)=>{
+    if(!safe()||!app)return;
+    const n=Number(page);
+    host.dataset.panel=page;
+    for(const b of document.querySelectorAll('#td5-tabs button'))b.setAttribute('aria-pressed',String(b.dataset.target===page||Number.isInteger(n)&&b.dataset.target==='4'));
+    const target=host.shadowRoot?.querySelector('#bm-tabs [data-page="'+(Number.isInteger(n)?n:0)+'"]');
+    if(target&&target.getAttribute('aria-pressed')!=='true')target.click();
+    window.scrollTo(0,0)
+ };
+ const favourites=get('stars');
+ const options=[['Recent groups',()=>incidents()],['Night review',()=>incidents('attention')],['24 h history',replay],['Demand',()=>inspect('power')],['Climate',()=>inspect('air')],['Lift',()=>inspect('lift')],['Trends',trends],['Scenes',()=>get('scenes').click()],['Sound review',review],...Object.keys(ids).map(k=>[k,()=>{
+    if(q('multi').getAttribute('aria-pressed')==='true'||q('decks').querySelectorAll('[aria-pressed=true]').length>1){labelRoom();return}
+    const b=q(k);if(b.getAttribute('aria-pressed')!=='true')b.click();labelRoom()
+ }])];
+ function labelRoom(){q('room').scrollIntoView({block:'center'})}
+ const pins=()=>Array.isArray(prefs.pins)?prefs.pins:['Recent groups','24 h history','Trends'];
+ function shortcuts(){
+   favourites.replaceChildren();
+   for(const name of pins()){
+      const item=options.find(x=>x[0]===name);if(item)btn(favourites,name,item[1])
+   }
+   btn(favourites,'☆ Edit',()=>{
+      if(!safe())return;mode='edit';
+      const p=open('Favourite controls');
+      label(p,'Choose up to five shortcuts on this device. Room shortcuts only select a room. Finish any multi-selection first.');
+      const choices=add(p,'div','','td-buttons'),selected=new Set(pins());
+      function draw(){
+        choices.replaceChildren();
+        for(const [name] of options){
+           const b=btn(choices,name,()=>{selected.has(name)?selected.delete(name):selected.add(name);draw()});
+           b.setAttribute('aria-pressed',String(selected.has(name)));b.disabled=!selected.has(name)&&selected.size>=5
+        }
+      }
+      draw();btn(p,'Save favourites',()=>{prefs.pins=[...selected];save();shortcuts();q('pop').close()})
+   });
+   favourites.hidden=false
+ }
+ shortcuts();
+ get('groups').onclick=()=>incidents();
+ get('trends').onclick=trends;
+ if(app){
+    host.dataset.panel='tower';
+    document.querySelectorAll('#td5-tabs button').forEach(b=>b.onclick=()=>{
+       if(!safe())return;
+       if(!feed){get('signal').textContent='Waiting for reports';return}
+       const key=b.dataset.target;
+       if(key==='events')incidents();
+       else if(key==='brief')brief();
+       else appTab(key)
+    });
+    get('alarm').onclick=alerts;
+    host.addEventListener('tower-select',()=>appTab('door'));
+    host.shadowRoot?.addEventListener('click',e=>{
+       const tab=e.target.closest('[data-page]');
+       if(tab&&tab.closest('#bm-tabs')&&tab.getAttribute('data-page')!=='0'){
+           host.dataset.panel=tab.dataset.page;
+           for(const b of document.querySelectorAll('#td5-tabs button'))b.setAttribute('aria-pressed',String(b.dataset.target==='4'));
+        }
+        if(tab&&!['tower','door'].includes(host.dataset.panel))window.scrollTo(0,0)
+    });
+ }
+ let lastTrip=0,primed=false;
+ function activityUpdate(m){
+    keepWindow();
+    const trip=m.trips[0],now=Date.now();
+    if(primed&&trip&&trip[0]>lastTrip&&now>=trip[0]&&now-trip[0]<60000&&String(trip[2])===String(m.floor)&&now-m.lt<120000&&trip[1]!==trip[2])
+       q('decks').dispatchEvent(new CustomEvent('tower-journey',{detail:{from:String(trip[1]),to:String(trip[2])}}));
+    if(trip){
+       if(!primed||String(trip[2])===String(m.floor)||now-trip[0]>60000)lastTrip=Math.max(lastTrip,trip[0]);
+       primed=true
+    }
+    const due=serviceDue().length,n=m.alarms.length+due;
+    get('issues').textContent=get('alarm').textContent='Alerts · '+n;
+    get('alarm').dataset.warn=n?'yes':'no';
+    if(due)get('issues').classList.add('td-attention');
+    get('signal').textContent=(feed.offline?'Cached · ':'')+get('metrics').textContent;
+ }
+
+
+ const reference=get('home').querySelector('.td-layer');layerIndex(q('decks'));reference.remove();
  function update(){
     if(!safe()||!host.towerFeed)return;
     feed=host.towerFeed;
@@ -3298,6 +3803,7 @@ function towerDesk(host,db,auth,uid,q,pop){
     get('issues').textContent='Alerts · '+m.alarms.length;
     get('issues').classList.toggle('td-attention',m.alarms.length>0);
     get('issues').classList.toggle('td-critical',m.alarms.some(x=>x.n===0));
+    activityUpdate(m);
     const car=q('car'),valid=/^[0-3]$/.test(m.floor);
     car.hidden=!valid;car.dataset.floor=valid?m.floor:'';
     if(valid){
@@ -3461,11 +3967,17 @@ function recap(p,d){
       if(!m.alarms.length)label(report,'No current monitoring alerts.');
       for(const x of m.alarms)detail(report,x.title,x.detail)
     }
-    if(d===m.today)nightSummary(report,d);
+    if(d===m.today){
+       nightSummary(report,d);reminders(report);
+       const london=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'});
+       const until=Date.parse(london+'T06:00Z');
+       digest(report,groupsNow().filter(g=>g.list.some(x=>!/^Lift|^R[0-9]/.test(x.k)&&nightAt(x.t)&&x.t>=until-28800000&&x.t<until)))
+    }
     recap(p,d);
     const actions=add(p,'div','','td-buttons');
     btn(actions,'Save report',()=>{const txt='St Mary Somerset · '+d+'\n'+Array.from(report.children,e=>e.innerText).join('\n');const href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=href;a.download='Somerset-'+d+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000)});
     btn(actions,'Lift',()=>jump(1));btn(actions,'Energy',()=>jump(2));btn(actions,'Climate',()=>jump(3));
+    btn(actions,'Night review',()=>incidents('attention'));btn(actions,'Energy & maintenance',trends);
     service(p,m);
     head(p,'Electricity tariff');
     const bar=add(p,'div','','td-buttons'),input=add(bar,'input','');input.type='number';input.max='999';input.min='0';input.step='0.01';input.placeholder='p/kWh';input.setAttribute('aria-label','Pence per kWh');input.value=prefs.rate||'';
@@ -3474,7 +3986,7 @@ function recap(p,d){
  }
  function alerts(){
     if(!feed)return;
-    const m=tdModel(feed),p=open('Alerts & notifications');mode='alerts';
+    const m=tdModel(feed),p=open('Alerts & notifications');mode='alerts';reminders(p);btn(p,'Energy & maintenance',trends);
     for(const [n,t] of ['Critical','Attention','Information'].entries()){
        head(p,t);
        const rows=m.alarms.filter(x=>x.n===n);
@@ -3536,7 +4048,7 @@ function recap(p,d){
     const night=btn(bar,'Night · 23–06',()=>{night.setAttribute('aria-pressed',String(night.getAttribute('aria-pressed')!=='true'));renderTimeline()});
     night.id='td-night';night.setAttribute('aria-pressed','false');
     sel.onchange=renderTimeline;
-    btn(bar,'Review sounds',review);
+    btn(bar,'Review sounds',review);btn(bar,'Group events',()=>incidents());
     btn(bar,'Clips',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
     label(p,'Night covers 23:00–06:00 London time. Recent reports only. Timing does not prove who entered. Open Clips to load the private recording index.');
     label(p,'').id='td-total';
@@ -3554,7 +4066,7 @@ function recap(p,d){
  const events={'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
  for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
  update();
- return ()=>{gone=true;stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
+ return ()=>{gone=true;recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
 }
 function setupClips(db,auth,uid,localRead){
  const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
@@ -3894,7 +4406,7 @@ const scenes={
  db.collection('entrance_live').doc('request').get({source:'server'}).then(()=>{
    if(closed)return;owner=true;document.body.classList.add('entrance-admin');refresh();q('live').hidden=false;
    setupDoorRelease();stopDesk=towerDesk(host,db,auth,uid,q,pop);stopPeople=visitPanel(db,uid,q,pop);setupClips(db,auth,uid);
- }).catch(()=>refresh());
+ }).catch(()=>{refresh();document.getElementById('td-signal').textContent='Administrator view unavailable · Check your sign-in or connection'});
  const invalidate=()=>{online=false;refresh()};
  window.addEventListener('offline',invalidate);
  auth.onAuthStateChanged(u=>{
@@ -4359,6 +4871,7 @@ function installEntrance(){
         // --- EUFY DOORBELL VIEWER INTEGRATION ---
         // ==============================================
         (async function initEufyViewer() {
+            if(document.documentElement.classList.contains('building-app'))return;
             // Firebase Realtime Database SDK import
             const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
             const { getDatabase, ref, query, limitToLast, onValue, get } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js");
