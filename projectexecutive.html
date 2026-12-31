@@ -307,43 +307,96 @@
 @media(max-width:1000px){#tower-panels{grid-template-columns:1fr}}
 @container(max-width:420px){.tp-plan{grid-template-columns:56% 1fr;gap:1%}.tp-floor{margin:0 9% 0 16%}.tp-floor>button{font-size:11px}.tp-floor>small{font-size:9px;right:104%}.tp-sky{width:124%;left:-10%;clip-path:inset(0 9% 0 8%)}.tp-room{font-size:21px}.tp-desk{gap:9px}.tp-visits{display:block}#tp-strip{flex-direction:row;gap:4px;margin:0 0 10px}#tp-strip button{flex:1;height:58px;max-width:64px}.tp-directions button{font-size:11px}#tp-scene{height:182px}}
 @media(max-width:600px){.tp-card{padding:12px}#tower-panels{gap:12px}}
-@container(max-width:300px){.tp-floor{margin:0 6% 0 13%}.tp-floor>small{font-size:8px}.tp-floor>button{font-size:10px}.tp-top h3{font-size:11px}.tp-desk button{font-size:11px}.tp-top>span,.tp-bottom{font-size:10px}.tp-key{gap:4px}.tp-plan{gap:3%}.tp-desk p{font-size:11px}}</style><div id="somerset-monitor"><div id="tower-panels" slot="tower">
-<section class="tp-card" aria-label="Tower lighting">
-<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8zM9 20h6m-5 3h4"/></svg>Lighting</h3><span id="tp-count">Last reports</span></div>
+@container(max-width:300px){.tp-floor{margin:0 6% 0 13%}.tp-floor>small{font-size:8px}.tp-floor>button{font-size:10px}.tp-top h3{font-size:11px}.tp-desk button{font-size:11px}.tp-top>span,.tp-bottom{font-size:10px}.tp-key{gap:4px}.tp-plan{gap:3%}.tp-desk p{font-size:11px}}#td-hub{grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:14px 18px;background:linear-gradient(110deg,#17252a,#191f25 52%,#191d24);border:1px solid #94cac234;border-radius:10px}
+#td-hub[hidden],#tp-car[hidden]{display:none}
+#td-hub>div:first-child{flex:1}
+#td-hub b{color:#e2dbc9;font:normal 19px/1.35 Georgia,serif}
+#td-hub small{display:block;font:12px/1.6 system-ui;color:#b6c5c9;margin-top:2px}
+.td-buttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#td-hub .td-buttons{margin:0}
+#td-hub button,#tp-inside .td-sheet button,#tp-inside .td-sheet input,#tp-inside .td-sheet select,#td-scenes,#td-sync{min-width:0;padding:9px 12px;background:#ffffff06;border:1px solid #a9b5be36;border-radius:7px;color:#ecdec4;min-height:40px;font:13px/1.3 system-ui;cursor:pointer;touch-action:manipulation}
+#td-scenes,#td-hub #td-brief,#tp-inside #td-apply{color:#f5d69d;border-color:#d1ac665e;background:#c6954621}
+#td-hub .td-attention{color:#ffc283;background:#cf8c281a}
+#td-hub .td-critical{color:#ffa899;border-color:#c56555}
+#td-hub button:hover,#tp-inside .td-sheet button:hover,#td-scenes:hover,#td-sync:hover{border-color:#efc58e}
+#tp-inside .td-sheet{font:14px/1.45 system-ui;color:#ddd;overflow-wrap:anywhere}
+#tp-inside .td-sheet select,#tp-inside .td-sheet input{background:#202327;color-scheme:dark;max-width:100%}
+#tp-inside .td-sheet input[type=number]{width:108px;font-size:16px}
+#tp-inside .td-sheet input[type=checkbox]{min-height:0;accent-color:#cda25c;width:17px;height:17px}
+.td-option,.td-line{display:flex;gap:10px;align-items:center;padding:9px 0}
+.td-line{border-bottom:1px solid #ffffff10;justify-content:space-between;color:#bfc9d1}
+.td-line b{font-weight:500;color:#e7ddcb;text-align:right}
+.td-head{font:21px/1.4 Georgia,serif;color:#e1c595;margin:15px 0 5px}
+.td-help{color:#b1bdc7;font:12px/1.55 system-ui;margin:8px 0}
+.td-stream{max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+#tp-inside .td-stream .td-item{margin:4px 0;width:100%;min-height:44px;border:1px solid transparent;padding:7px 10px;display:grid;grid-template-columns:1fr 1.1fr .9fr;gap:6px;align-items:center;text-align:left;border-bottom-color:#ffffff19;font-size:13px}
+#tp-inside .td-stream button.td-item{border-color:#cfaf6b66}
+.td-item b{font-weight:500}.td-item small,.td-item span{color:#b1bdc7;font:11px/1.55 monospace}
+#tp-entry #td-sync{font-size:12px;padding:6px 9px;min-height:34px}
+#tp-entry #td-sync[aria-pressed=true]{background:#65cbb21c;color:#94ead4}
+#tp-entry .tp-tools select{width:34%}
+#tp-entry .tp-tools strong{font-size:19px}
+.td-cut{position:relative;isolation:isolate;max-width:360px;width:100%;height:610px;margin:auto;background:linear-gradient(90deg,#92b2cc09 1px,transparent 1px),linear-gradient(#92b2cc09 1px,transparent 1px),radial-gradient(ellipse at 62% 58%,#29425a50,transparent 82%);background-size:22px 22px,22px 22px,auto;border-radius:6px}
+.td-cut svg{position:absolute;width:100%;height:100%;inset:0}
+#tp-decks.td-cut{display:block;position:relative;inset:auto}
+#tower-panels .td-cut .td-r,.td-note{display:grid;place-items:center;position:absolute;min-height:0;padding:0;border:1px solid #899fba54;background:#1a2633b8;border-radius:2px;color:#e1e8ec;font:13px/1 monospace}
+#tower-panels .td-cut .td-r.lit{background:linear-gradient(180deg,rgb(242 188 94 / var(--td-warm)),#88592e50);border-color:#e8b46387;box-shadow:0 0 14px #e0b26923,inset 0 0 12px #f7c88032;color:#ffedc4}
+#tower-panels .td-cut .td-r[aria-pressed=true]{outline:2px solid #f2d4a7;outline-offset:-2px;color:white}
+#tower-panels .td-cut .td-r:disabled{background:repeating-linear-gradient(130deg,#a6b6cc42 0 1px,transparent 1px 6px);opacity:.62}
+.td-note{background:none;border:0;font:11px/1.1 system-ui;color:#acbed0}
+.td-car{position:absolute;left:40.7%;width:5%;height:5%;background:linear-gradient(90deg,#6bc4ac55 45%,#bdf5df 48%,#6bc4ac55 52%);border:1px solid #8deac8;box-shadow:0 0 12px #8deac840;transition:top 1.25s ease-in-out}
+.td-car.td-old{border-style:dashed;opacity:.48;box-shadow:none}
+#td-liftfloor{display:block;color:#8edbc6;font:13px/1.5 monospace}
+#td-liftage{display:block;color:#b4bfce;font:11px/1.45 monospace}
+#td-liftbox{border-top:1px solid #ffffff19;padding-top:10px}
+#td-home .tp-plan{grid-template-columns:58% minmax(0,1fr);gap:3%}
+#td-home .tp-desk{gap:10px}
+#td-home .tp-card button{white-space:normal}
+@media(max-width:900px){#td-hub{flex-wrap:wrap;gap:10px}#td-hub>div:first-child{min-width:250px}}
+@media(max-width:540px){#td-hub{padding:13px 11px}#td-hub b{font-size:17px}#td-hub .td-buttons{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}#td-hub button{padding:8px 4px}.td-line{font-size:13px}#tp-inside .td-stream .td-item{grid-template-columns:1fr 1fr}#tp-inside .td-stream .td-item small{grid-column:1/-1}}
+@container(max-width:450px){#td-home .tp-plan{grid-template-columns:100%;gap:12px}#tp-decks.td-cut{max-width:340px;height:560px}#td-home .tp-desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;column-gap:14px}#tp-dimmer,#tp-msg,#td-home .tp-key{grid-column:1/-1}#td-home #tp-time{font-size:11px}#td-home .tp-split button{padding:7px 4px}#td-home .tp-desk .tp-groups{gap:5px}}
+#td-hub button.td-doorlink{display:none}
+@media(max-width:980px){#td-hub button.td-doorlink{display:inline-block;background:none;border:none;color:#f6ce92;text-decoration:underline;text-underline-offset:4px;padding:4px;margin-left:6px;font-size:12px;min-height:32px}#tower-panels section{scroll-margin-top:76px}}
+@media(prefers-reduced-motion:reduce){.td-car{transition:none}}</style><div id="somerset-monitor"><div id="tower-panels" slot="tower">
+<div id="td-hub" hidden><div><b id="td-summary">Daily briefing</b><small id="td-summary-sub"><span id="td-metrics">Checking reports</span><button id="td-doorlink" type="button" class="td-doorlink">Front door ↓</button></small></div>
+    <div class="td-buttons"><button id="td-brief">Briefing</button><button id="td-activity">Activity</button><button id="td-issues">Alerts</button></div></div>
+    <section class="tp-card" id="td-home" aria-label="Tower lighting">
+<div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8zM9 20h6m-5 3h4"/></svg>Tower section</h3><span id="tp-count">Last reports</span></div>
 <div class="tp-plan">
-<div class="tp-blueprint">
-<svg class="tp-sky" viewBox="0 0 254 423" preserveAspectRatio="none" aria-hidden="true">
-<defs>
- <pattern id="tp-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#d4bf9b" opacity=".26"/></pattern>
- <pattern id="tp-stone" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H28M0 7H28M14 0V7M0 7v7" fill="none" stroke="#b5c4d2" opacity=".21" stroke-width=".7"/></pattern>
- <g id="tp-finial"><path d="M-8 87V72h2v-7l-2-2v-3h3V49l-3-4v-3h4L-2 26l-3-4 3-2L0 4l2 16 3 2-3 4 2 16h4v3l-3 4v11h3v3l-2 2v7h2v15Z" fill="#24282d"/><circle cy="3" r="1.5"/><path d="M0 8v79M-5 42H5M-6 63H6M-8 72H8"/></g>
-</defs>
-<g stroke="#a9bacb" stroke-width=".8" stroke-linejoin="round" fill="none" opacity=".6">
-<path fill="url(#tp-stone)" d="M44 415V98l-9-10h22v-9h147v9h16l-9 10v317z"/>
-<use href="#tp-finial" x="67"/><use href="#tp-finial" x="128"/><use href="#tp-finial" x="189"/>
-<path d="M32 88h191l-3 5H35ZM38 96h179M45 99h166M43 106h170M39 147h177v4H39zM52 106v41m5-41v41m141-41v41m6-41v41M108 146v-20a20 20 0 0 1 40 0v20M112 146v-20a16 16 0 0 1 32 0v20M128 110v36m-14-26h28m-30 6h32m-32 5h32m-32 5h32m-32 5h32"/>
-<path d="M43 153h10v258H43zm160 0h9v258h-9zM36 413h185v4H36zM27 421h202" fill="url(#tp-hatch)"/>
-<path d="M40 195h176m-176 44h176m-176 44h176m-176 30h176m-176 44h176" stroke-width="1.6"/>
-<path d="M5 152h245M5 196h245M5 240h245M5 284h245M5 314h245M5 358h245M5 410h245" stroke-dasharray="2 4" opacity=".5"/>
-<path d="M48 155v254m159-254v254m-79-254v129M97 362v43m51-43v43"/>
-</g></svg>
-<div id="tp-decks"></div></div>
+<div class="td-cut" id="tp-decks">
+    <svg viewBox="0 0 340 600" width="340" height="600" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+    <pattern id="td-joints" width="16" height="10" patternUnits="userSpaceOnUse"><path d="M0 0H16M0 5H16M4 0V5M12 5V10" stroke="#91b4c9" opacity=".22" fill="none"/></pattern>
+    <pattern id="td-section" width="5" height="5" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="#bad4de" opacity=".56"/></pattern>
+    <g id="td-spire" fill="#23303b"><path d="M-10 0v-9h3v-11h-2v-4h4l-2-9h4l3-70 3 70h4l-2 9h4v4H7v11h3V0Z"/><path d="M0-99V0m-7-18H7m-9 9H9"/><circle cy="-105" r="2"/></g>
+    <g id="td-urn" fill="#243441"><path d="M-9 0v-8h3v-10h-3v-3h6v-6q-10-7-6-19H9Q13-34 3-27v6h6v3H6v10h3V0Z"/><path d="M-12-46H12M-9-49H9L2-55 0-62-2-55-9-49"/><circle cy="-65" r="3"/></g>
+    </defs>
+    <g stroke="#8cabbf" stroke-width=".86" stroke-linejoin="round" fill="none">
+    <path stroke="#4e6779" d="M169 583V116H312V583ZM44 583V299H164V583Z" fill="url(#td-joints)"/>
+    <path fill="url(#td-section)" d="M162 576V121h8v455ZM313 576V121h9v455ZM40 580V299h6V580Z"/>
+    <path d="M154 116H330l-3 6H157ZM159 127H325M165 131H320M167 148H320M154 202H329l-3 5H158ZM157 210H327" fill="#263748"/>
+    <use href="#td-spire" x="241" y="116"/><use href="#td-urn" x="173" y="116"/><use href="#td-urn" x="311" y="116"/>
+    <path d="M193 199v-32a20 20 0 0 1 40 0v32M251 199v-32a20 20 0 0 1 40 0v32M196 199v-32a17 17 0 0 1 34 0v32M254 199v-32a17 17 0 0 1 34 0v32M213 148v51m58-51v51M191 167h43m15 0h43M189 171h45m15 0h45M176 132v67m6-67v67m119-67v67m6-67v67" opacity=".72"/>
+    <path d="M34 296H161V301H34ZM40 310h119m-119 6h119M134 326h25v237h-25zM138 330v229m17-229v229M29 583h301m-274 5h261" fill="#19242d"/>
+    <path stroke-dasharray="2 4" stroke="#697e8e" d="M12 117H333M12 298H334M242 2V580"/>
+    <g fill="#8eabbc" stroke="none" font-size="11" font-family="monospace"><text x="14" y="21">SECTION / 01</text><text x="14" y="40">+41.39</text><text x="14" y="109">COPING</text><text x="14" y="290">EXTENSION</text></g><path d="M42 581.59 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 581.59H42"/><path d="M165 568.94 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 568.94H165"/><text x="12" y="564.94" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">01</text><path d="M42 540.63 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 540.63H42"/><text x="12" y="536.63" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">02</text><path d="M42 491.35 H161v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 491.35H42"/><text x="12" y="487.35" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">03</text><path d="M42 459.33 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 459.33H42"/><text x="12" y="455.33" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">04</text><path d="M42 402.77 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 402.77H42"/><text x="12" y="398.77" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">05</text><path d="M42 363.58 H320v3H42Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 363.58H42"/><text x="12" y="359.58" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">06</text><path d="M165 318.52 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 318.52H165"/><text x="12" y="314.52" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">07</text><path d="M220 278.44 H320v3H220Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 278.44H220"/><text x="12" y="274.44" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">08</text><path d="M165 236.34 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 236.34H165"/><text x="12" y="232.34" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">09</text><path d="M165 193.93 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 193.93H165"/><text x="12" y="189.93" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">10</text><path d="M165 152.47 H320v3H165Z" fill="url(#td-section)"/><path stroke-dasharray="1 4" opacity=".46" d="M14 152.47H165"/><text x="12" y="148.47" fill="#aac4d3" stroke="none" font-size="12" font-family="monospace">RF</text></g></svg><button type="button" id="tp-R61" class="td-r" style="left:50.588%;width:40.882%;top:53.920%;height:6.343%" disabled>R61</button><button type="button" id="tp-R62" class="td-r" style="left:14.412%;width:24.118%;top:53.920%;height:6.343%" disabled>R62</button><button type="button" id="tp-R51" class="td-r" style="left:50.588%;width:40.882%;top:61.430%;height:5.365%" disabled>R51</button><button type="button" id="tp-R52" class="td-r" style="left:14.412%;width:24.118%;top:61.430%;height:5.365%" disabled>R52</button><button type="button" id="tp-R41" class="td-r" style="left:50.588%;width:40.882%;top:67.962%;height:8.260%" disabled>R41</button><button type="button" id="tp-R42" class="td-r" style="left:14.412%;width:24.118%;top:67.962%;height:8.260%" disabled>R42</button><button type="button" id="tp-R11" class="td-r" style="left:50.588%;width:40.882%;top:77.388%;height:17.102%" disabled>R11</button><button type="button" id="tp-R21" class="td-r" style="left:14.412%;width:24.118%;top:82.725%;height:7.047%" disabled>R21</button><button type="button" id="tp-R13" class="td-r" style="left:13.824%;width:15.882%;top:90.938%;height:5.660%" disabled>R13</button><button type="button" id="tp-R12" class="td-r" style="left:30.294%;width:16.176%;top:90.938%;height:5.660%" disabled>R12</button><span class="td-note" style="left:14.412%;width:24.118%;top:77.388%;height:4.170%">Plant</span><span class="td-note" style="left:50.588%;width:40.882%;top:47.240%;height:5.513%">Kitchen</span><span class="td-note" style="left:50.588%;width:40.882%;top:40.223%;height:5.850%">Dining</span><span class="td-note" style="left:50.588%;width:40.882%;top:33.155%;height:5.902%">Bedroom</span><span class="td-note" style="left:50.588%;width:40.882%;top:26.245%;height:5.743%">Mezzanine</span><span class="td-car" id="tp-car" hidden></span></div>
 <div class="tp-desk">
 <div class="tp-key"><span><i></i>On</span><span><i></i>Off</span><span><i></i>Unmapped</span></div>
 <div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p></div>
 <div id="tp-dimmer" hidden><div class="tp-flex"><label for="tp-level">Brightness</label><output id="tp-value"></output></div><input id="tp-level" type="range" min="1" max="100"><button id="tp-set" class="tp-gold">Set level</button></div>
 <div class="tp-split"><button id="tp-off">Off</button><button id="tp-on">On</button></div>
 <div class="tp-groups"><button id="tp-multi">Select several</button><button id="tp-all">All mapped</button></div>
+<div id="td-liftbox"><b id="td-liftfloor">Lift</b><span id="td-liftage">Checking status</span></div><button id="td-scenes" type="button" disabled>Lighting scenes</button>
 <p id="tp-msg" role="status">Select a room to see its controls.</p>
 </div></div>
-<div class="tp-bottom"><span>Room schematic · levels 1–6</span><button id="tp-inventory">Inventory ↗</button></div>
+<div class="tp-bottom"><span>Schematic · select a mapped room</span><button id="tp-inventory">Inventory ↗</button></div>
 </section>
 <section class="tp-card" id="tp-entry" aria-label="Front door visits">
 <div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V4h12v17M9 20V6l6-1v14l-6 1zm4-7h1"/></svg>Front door</h3><div class="dc-launch"><button class="tp-watch" id="tp-recordings" type="button" hidden>Clips</button><button class="tp-watch" id="tp-live" hidden><svg viewBox="0 0 24 24"><path d="M3 6h12v12H3zm12 4 6-3v10l-6-3z"/></svg>Live view</button></div></div>
 <div class="door-action"><button id="door-unlock-btn" type="button" hidden disabled>Release door · 3 s</button><span id="tp-release-note" role="status">Building network · Confirm before release</span></div>
 <details id="tp-presses" hidden><summary id="tp-press-status" aria-live="polite">Checking button presses</summary><div id="tp-press-list"></div></details>
 <div id="tp-private" hidden>
-<div class="tp-tools"><strong>People</strong><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
+<div class="tp-tools"><strong>People</strong><button id="td-sync" type="button">Sync tags</button><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
 <div class="tp-visits"><div id="tp-strip" aria-label="Recent visits"></div>
 <div id="tp-picked">
 <button id="tp-scene" title="Open full picture"><img id="tp-picture" hidden alt="Selected entrance image"></button>
@@ -352,7 +405,7 @@
 <div class="tp-directions" id="tp-presets" style="grid-template-columns:repeat(3,1fr)" aria-label="Manual labels"></div>
 <div class="tp-flex tp-tags"><input id="tp-who" type="text" placeholder="Add a name or group" aria-label="Visit label" maxlength="36" list="tp-names"><datalist id="tp-names"></datalist><button id="tp-save">Tag</button></div>
 <div class="tp-directions" id="tp-direction"></div>
-<p id="tp-saved">Manual tags stay in this browser.</p>
+<p id="tp-saved">Manual tags stay here unless you enable sync.</p>
 </div>
 </div></div>
 <div id="tp-state" role="status">Administrator sign-in required for pictures.</div>
@@ -434,7 +487,55 @@ function initCollapse(scope,storageKey){
  set(collapsed,false);
 }
 
+function tdModel(D){
+ const a=D.tower||{},now=D.at,day=t=>new Date(t).toISOString().slice(0,10),today=day(now),days=a.days||{},r=days[today]||{},health=a.health||{},devices=a.devices||{};
+ const [pt=0,W]=D.power.at(-1)||[],[ct=0,C,H,B]=D.climate.at(-1)||[],[lt=0,floor]=D.status||[];
+ const V=a.weather||[],outside=V[0]&&now-V[0]<5400000,routeRef=a.ref?.routes||{};
+ const g=H>0?Math.log(H/100)+17.62*C/(243.12+C):null,dew=g===null?null:243.12*g/(17.62-g);
+ const delay=([t,x,y,d,k])=>{const v=routeRef[x+y];return k==='TRIP'&&v&&d>Math.max(v[2]*1.15,v[1]+2)};
+ const trips=D.lift.filter(x=>x[4]==='TRIP'),slow=trips.filter(delay),recent=trips.slice(0,20);
+ const alarms=[];
+ const alert=(title,detail,key,n=1)=>alarms.push({title,detail,key,n});
+ const ratio=r.trips>=20?Math.round(100*(r.levels||0)/r.trips):null;
+ const sorted=Object.keys(days).sort().reverse(), prior=sorted.filter(d=>d<today&&days[d].coverage>=22*3600&&days[d].wh!=null&&!days[d].reset).slice(0,7);
+ const avg=prior.length>=3?prior.reduce((s,d)=>s+days[d].wh/1000,0)/prior.length:null;
+ const hourly=Object.entries(r.hour||{}).sort((a,b)=>+a[0]-b[0]);
+ const p30=D.power.filter(v=>v[0]<=now&&now-v[0]<=1800000);
+ const median=arr=>arr.length?[...arr].sort((a,b)=>a-b)[Math.floor(arr.length/2)]:null;
+ const base=median(D.power.filter(v=>now-v[0]>1800000&&now-v[0]<21600000).map(v=>v[1]));
+ const run=p30.length>=3&&now-p30[0][0]>=900000&&now-pt<300000?median(p30.map(v=>v[1])):null;
+ const night=Object.keys(days).sort().reverse().map(d=>[d,Object.entries(days[d].hour||{}).filter(([h,v])=>+h>=1&&+h<5&&v[3]>=2).map(([h,v])=>v[4])]).filter(v=>v[1].length===4&&days[v[0]].last>=Date.parse(v[0]+'T05:00Z')&&!days[v[0]].reset&&!days[v[0]].gaps);
+ const nightW=night.length?Math.round(night[0][1].reduce((s,k)=>s+k,0)/4):null;
+ const nightRef=night.length>=4?median(night.slice(1,8).map(v=>v[1].reduce((s,k)=>s+k,0)/4)):null;
+ if(D.offline)alert('Cached readings','Refresh before using the reports.','cache',0);
+ if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','No PC update within ten minutes. Check the entrance relays.','diagnostics',0);
+ if(a.pi&&now-a.pi.at>600000)alert('Pi diagnostics delayed','Last Pi report over ten minutes ago.','pihealth');
+ if(a.pi?.mqtt===false)alert('Pi broker disconnected','Check the local Zigbee connection.','pimqtt');
+ if(a.pi?.free<2)alert('Pi storage low',a.pi.free+' GiB available.','pidisk',0);
+ if(a.camera?.bridge===false||a.camera?.push===false)alert('Eufy connection interrupted','Check the camera bridge and notification connection.','eufy',0);
+ if(a.camera?.battery!=null&&a.camera.battery<20)alert('Doorbell battery low',a.camera.battery+'% remaining.','doorbattery');
+ if(a.camera&&now-a.camera.at>1800000)alert('Camera check delayed','No camera check for 30 minutes.','eufyage');
+ if(a.liftThrough&&now-a.liftThrough>900000)alert('Journey totals delayed','History is over 15 minutes behind.','liftage');
+ if(health.mqtt===false)alert('Zigbee link down','Collector lost its connection to the broker.','mqtt',0);
+ if(health.free!=null&&health.free<2)alert('Storage low',health.host+' has '+health.free+' GiB free.','disk',0);
+ for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
+ if(now-lt>300000)alert('Lift status delayed','Last lift reading over five minutes old.','lift');
+ if(now-pt>600000)alert('Meter report delayed','No reading within ten minutes.','power');
+ if(now-ct>3600000)alert('Climate report delayed','No reading within an hour.','climate');
+ if(B!=null&&B<20)alert('Climate battery low',B+'% remaining.','battery');
+ if(devices.contact?.battery<20)alert('Contact battery low',devices.contact.battery+'% remaining.','contactbattery');
+ if(health.config&&now-health.config>2*86400000)alert('Backup delayed','Last configuration file over two days old.','backup');
+ if(ratio!==null&&ratio>(a.ref?.rates?.[1]??Infinity))alert('More re-levelling than usual',ratio+' per 100 reported journeys today.','relevel');
+ if(recent.filter(delay).length>=3)alert('Longer lift journeys','At least three of the last twenty exceeded their route threshold.','slow');
+ if(base!==null&&run!==null&&run>Math.max(base+500,base*1.6))alert('Higher demand',Math.round(run-base)+' W above the earlier sample median.','load');
+ if(nightRef!=null&&nightW>nightRef+250)alert('Overnight use increased',Math.round(nightW-nightRef)+' W above recent nights.','night');
+ if(now-ct<3600000&&H>=75)alert('Humidity elevated',H.toFixed(1)+'% at the monitored point.','damp');
+ const contact=a.contact?.at(-1);
+ if(contact&&contact[1]===false&&now-contact[0]>180000&&now-devices.contact?.contactAt<900000)alert('Contact reported open','Unassigned sensor. Check its location before interpreting.','contact');
+ return {a,days,r,now,health,devices,today,day,W,pt,C,H,B,ct,lt,floor,dew,V,outside,routeRef,trips,slow,delay,alarms,ratio,sorted,avg,hourly,run,base,nightW,nightRef,night,contact}
+}
 function monitor(scope,D){
+
 "use strict";
 const $=s=>scope.querySelector(s), root=$('#bm'),content=$('#bm-content'),tabs=$('#bm-tabs');
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -450,6 +551,46 @@ const badge=(s,w=false)=>`<span class="badge ${w?'warn':''}">${s}</span>`,cap=s=
 const seg=(k,choices,cur)=>`<div class="seg">${choices.map((v,i)=>`<button data-key="${k}" data-value="${i}" aria-pressed="${cur===i}">${v}</button>`).join('')}</div>`;
 const table=(headers,rows)=>`<div class="scroll ${headers.length>4?'longtable':'compact'}" tabindex="0"><table><thead><tr>${headers.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((x,i)=>`<td data-title="${headers[i]}">${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const plot=(name,desc)=>`<div data-plot="${name}" role="img" tabindex="0" aria-label="${desc}. Use the left and right arrow keys to review samples." class="plot"></div>`;
+function tdInsights(i){
+ if(!i)return '';
+ const m=tdModel(D),{a,r,routeRef,devices,health,now,W,C,H,dew,V}=m;
+ const section=(icon,label,tag,body)=>card(icon,label,badge(tag),body,'half');
+ const v=(x,unit='',p=0)=>Number.isFinite(x)?x.toFixed(p)+unit:'—';
+ const dateAt=x=>x?when(x):'No report';
+ if(i===1){
+   const compare=Object.keys(routeRef).sort().map(k=>{
+      const q=m.trips.filter(x=>x[1]+x[2]===k),b=routeRef[k];
+      return [k[0]+' → '+k[1],v(q[0]?.[3],' s',1),v(b[1],' s',1),v(b[2],' s',1),q.filter(m.delay).length+' / '+q.length]
+   });
+   return section('lift','Journey checks',m.slow.length+' longer',table(['Stop','Last','Typical','95th','Longer'],compare)+fine('Controller stops 0–3 correspond to floors 2, 4, 5 and 6. Reference covers 4,570 single journeys, 1 Nov – 28 Dec 2026. Longer means above both the route median + 2 s and the 95th percentile + 15%.'))+
+     section('chart','Re-levelling trend','Per 100 trips',row('Today',m.ratio===null?'Waiting for 20 trips':m.ratio)+row('Reference median',a.ref?.rates?.[0]??'—')+row('Reference 90th percentile',a.ref?.rates?.[1]??'—')+table(['Day GMT','Trips','Re-levels','Longer'],m.sorted.slice(0,7).map(d=>[d.slice(5),m.days[d].trips||0,m.days[d].levels||0,m.days[d].slow||0]))+fine('Reported events only. Partial days and multi-leg trips can skew results. No assessment of lift safety.'))
+ }
+ if(i===2){
+   const price=D.tariff,monthly=m.avg===null?null:m.avg*new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
+   const cost=k=>price&&k!=null?'£'+(price*k/100).toFixed(2):'—';
+   const series=m.hourly.map(([k,x])=>[k.padStart(2,'0')+'h',v(x[4]/1000,'',2),x[1]+' W',cost(x[4]/1000)]).reverse();
+   const peaks=D.power.filter(([t,w])=>w>=10000&&t<=now&&now-t<86400000);
+   const matches=peaks.filter(([t])=>m.trips.some(([end,,,duration])=>t>=end-duration*1000-3000&&t<=end+3000));
+   return section('power','Meter & cost',price?price+' p/kWh':'Set tariff in Briefing',row('At last demand · per hour',cost(W/1000))+row('Today · observed',v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('At recent daily rate',monthly===null?'Needs 3 complete days':v(monthly,' kWh/mo')+' · '+cost(monthly))+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. No standing charge. Adjust the rate in Briefing.'))+
+   section('chart','Demand watch','GMT',row('Recent sample median',v(m.run,' W'))+row('Earlier 6 h window',v(m.base,' W'))+row('01–05 average'+(m.night.length?' · '+m.night[0][0].slice(5):''),v(m.nightW,' W'))+row('Prior nights',m.nightRef==null?'Needs 3 comparison nights':v(m.nightRef,' W'))+table(['Today','kWh','Peak','Cost'],series)+fine('Peak from sampled reports. Counter increments use receipt hour. An unusual peak alone cannot identify equipment.'))
+ }
+ if(i===3){
+   const margin=dew==null?null:C-dew;
+   return section('temp','Moisture watch','Single sensor',row('Calculated dew point',v(dew,' °C',1))+row('Air above dew point',v(margin,' °C',1))+row('Highest humidity today',v(r.rh,'%',1))+fine('Condensation is possible on surfaces at or below the dew point. Surface temperatures and other floors are unmeasured.'))+
+   section('temp','London City Airport',m.outside?'EGLC':'Older or missing',row('Observed',dateAt(V[0]))+row('Outdoor temperature',v(V[1],' °C',1))+row('Wind speed',v(V[3],' kt'))+row('Indoor minus outdoor',m.outside&&now-m.ct<3600000?v(C-V[1],' °C',1):'—')+fine('Nearby conditions from NOAA Aviation Weather Center. Wind at the tower roof may differ.'))
+ }
+ if(i===4){
+   const status=Object.entries(health.relays||{}).map(([k,on])=>row(clean(k)+' task',on?'Lock held':'Check task')).join('');
+   const pi=a.pi||{},cam=a.camera||{};
+   const services=Object.entries(pi.services||{}).map(([k,s])=>row(clean(k),clean(s))).join('');
+   const list=(a.paired||[]).map(k=>{const x=devices[k]||{};return [clean(k),dateAt(x.seen),v(x.battery,'%'),v(x.linkquality)]});
+   return section('status','Monitoring host',clean(health.host||'Waiting'),row('Last heartbeat',dateAt(health.at))+row('Uptime',v(health.up/3600,' h',1))+row('Free storage',v(health.free,' GiB',1))+row('Zigbee broker',health.mqtt==null?'Unknown':health.mqtt?'Connected':'Disconnected')+status+row('Config backup file',dateAt(health.config))+row('Data backup file',dateAt(health.data))+fine('File dates and task locks do not verify backup recovery or a camera stream.'))+
+   section('status','Doorbell connection',cam.bridge==null?'Unknown':cam.bridge?'Connected at check':'Check bridge',row('Last checked',dateAt(cam.at))+row('Notification link',cam.push==null?'Unknown':cam.push?'Connected':'Disconnected')+row('Eufy battery',v(cam.battery,'%'))+row('Signal',v(cam.wifiRssi,' dBm'))+fine('Read from the bridge every 15 minutes. This check does not start live video.'))+
+   section('status','Pi diagnostics',!pi.at?'Not installed':now-pi.at>600000?'Delayed':'Reporting',row('Last heartbeat',dateAt(pi.at))+row('Uptime',v(pi.up/3600,' h',1))+row('Processor',v(pi.cpu,' °C',1))+row('Free storage',v(pi.free,' GiB',1))+services+fine('The PC runs the entrance relays. A missing Pi report does not establish that the Pi is offline.'))+
+   section('log','Sensor inventory','Zigbee',table(['Source','Last update','Battery','Link'],list)+row('Unassigned contact',m.contact?(m.contact[1]?'Closed':'Open')+' · '+when(devices.contact?.contactAt):'No fresh report')+fine('The paired contact has no verified location. Water flow, leak detection, alarm state and door position are unverified.'))
+ }
+ return ''
+}
 let view=0,ui={audio:0,energy:0,range:0,air:0,history:0,park:0,devices:0,timer:7,month:0};
 function current(){
  $('#bm-kind').textContent=D.offline?'Cached reports':'Last report';
@@ -509,7 +650,7 @@ function energy(){
  <p class="analysis">The whole-building meter also sees other loads. These peaks fall near reconstructed lift movements. They cannot isolate lift demand.</p>${fine('Movement times are inferred from bus recordings. The replay quality describes the signal, not the cause of a peak.')}`,'half')+
  card('chart','Meter details','',`<div class="stack">${row('Optical reader','frient EMIZB-141')}${row('Meter','Elster A1100')}${row('Pulse setting','500 imp/kWh')}${row('Last counter',t[2].toFixed(2)+' kWh')}${row('Recent reports',P.length)}${row('Last received',when(t[0]))}</div>${fine('Meter times are report times. The counter change is relative to the first reading in the selected window. Some reports repeat stored values. Check calibration against the physical register before using these figures for billing.')}`,'half')+
  card('power','Historical re-levelling',badge('Model'),`${fine('Estimated correction energy by month from bus activity. February and December have partial coverage.')}
- ${table(['2026','Days','Ascents','Short bursts','Same-floor estimate','All bursts at full rate'],D.months.map(r=>[new Date(r[0]+'-01').toLocaleString('en-GB',{month:'long',timeZone:'UTC'}),...r.slice(1,4),...r.slice(4).map(v=>v.toFixed(2)+' kWh')]))}${note('The two columns use different assumptions about short motor runs. Neither is metered lift consumption.')}`,'full')
+ ${table(['Month','Days','Ascents','Short bursts','Same-floor estimate','All bursts at full rate'],D.months.map(r=>[new Date(r[0]+'-01').toLocaleString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'}),...r.slice(1,4),...r.slice(4).map(v=>v.toFixed(2)+' kWh')]))}${note('The two columns use different assumptions about short motor runs. Neither is metered lift consumption.')}`,'full')
 }
 function climate(){let vals=climateRange(),idx=ui.air+1,unit=ui.air?'%':'°C',arr=vals.map(x=>x[idx]);
  return card('temp','Building climate',seg('air',['Temperature','Humidity'],ui.air),`<div class="metrics">${metric('Latest',c[idx].toFixed(2),unit,true)}${metric('Low',Math.min(...arr).toFixed(2),unit)}${metric('High',Math.max(...arr).toFixed(2),unit)}</div>${plot('climate','Tuya readings over the last day')}
@@ -630,10 +771,15 @@ function doorGroups(sounds,trips,all=false){
  return list.reverse().map(g=>[g.first,[g.reason|| (g.impact?'Impact':'Unverified'),g.n>1?g.n+' sounds':'1 sound'].join(' · ')])
 }
 function render(){
+ const parent=scope.host;
+ if(parent){
+    parent.towerFeed={...D,sounds:doorGroups(D.door,D.lift)};
+    parent.dispatchEvent(new Event('tower-feed'))
+ }
  const lastClose=document.getElementById('tp-closure');
  if(lastClose)lastClose.textContent=close?'Filtered · '+when(close[0])+' · '+close[1]:'No recent sounds after filtering';
  tabs.innerHTML=titles.map((v,i)=>`<button aria-pressed="${view===i}" data-page="${i}">${v}</button>`).join('');
- content.innerHTML=`${D.offline?'<div class="notice">Cached readings. Check the connection before relying on timestamps.</div>':''}${[0,4].includes(view)?'<slot name="tower"></slot>':''}<div class="deck">${[overview,lift,energy,climate,systems][view]()}</div><div class="hint">${D.offline?'Cached readings · ':''}Chart times in GMT. ${view===0?'Open Systems to check the age of each source.':'Open Overview for room controls.'}</div>`;
+ content.innerHTML=`${D.offline?'<div class="notice">Cached readings. Check the connection before relying on timestamps.</div>':''}${[0,4].includes(view)?'<slot name="tower"></slot>':''}<div class="deck">${tdInsights(view)}${[overview,lift,energy,climate,systems][view]()}</div><div class="hint">${D.offline?'Cached readings · ':''}Chart times in GMT. ${view===0?'Open Systems to check the age of each source.':'Open Overview for room controls.'}</div>`;
  if(view===1){impact();$('#timer').oninput=e=>{ui.timer=+e.target.value;impact()}}
  draw();
 }
@@ -685,10 +831,12 @@ function startMonitor(db,uid){
   list(a.timers,4,x=>x.every(real));if(a.timers.length!==15)throw Error();
   for(const band of [a.bands.upper,a.bands.ground,a.traffic])list(band,3,x=>real(x[1])&&real(x[2]));
   list(a.daily,3,x=>/^\d{4}-\d\d-\d\d$/.test(x[0])&&real(x[1])&&real(x[2]));
-  list(a.months,6,x=>/^2026-\d\d$/.test(x[0])&&x.slice(1).every(real))
+  list(a.months,6,x=>/^20\d\d-(0[1-9]|1[012])$/.test(x[0])&&x.slice(1).every(real))
  }
  function refresh(){
   if(closed)return;
+  const backup=[inputs.pi,inputs.tower].filter(x=>x?.power?.length&&x?.climate?.length).sort((a,b)=>b.health.at-a.health.at)[0];
+  if(backup&&(!inputs.sensors||faults.has('sensors'))){inputs.sensors=backup;faults.delete('sensors')}
   let pending=['archive','sensors','status','lift','door','lights'].filter(k=>!inputs[k]);
   if(faults.size||pending.length){
    const msg=faults.size?'Unavailable · '+Array.from(faults).join(', '):'Waiting for '+pending.join(', ');
@@ -700,6 +848,26 @@ function startMonitor(db,uid){
   try{
    validate(a,z);
    const D={...a,archivePower:a.power,power:z.power,climate:z.climate,lift:inputs.lift,lights:inputs.lights,door:inputs.door,status:inputs.status,at:Date.now(),offline:offline.size>0||!navigator.onLine};
+   const pc=inputs.tower||{},pi=inputs.pi||{},piNew=pi.health?.at>(pc.health?.at||0)+240000;
+   D.tower={...pc,pi:pi.health,ref:pc.ref||pi.ref,days:{...pc.days}};
+   if(piNew){
+     for(const [d,v] of Object.entries(pi.days||{})){
+        const w=pc.days?.[d]||{};
+        D.tower.days[d]=(v.last||0)>(w.last||0)?{...w,...v}:{...v,...w}
+     }
+     for(const field of ['paired','liftThrough','micThrough'])if(pi[field])D.tower[field]=pi[field];
+   }
+   for(const key of ['power','climate','contact'])if(pi.devices?.[key]?.seen>(pc.devices?.[key]?.seen||0)){
+     D.tower.devices={...D.tower.devices,[key]:pi.devices[key]};
+     if(key==='contact')D.tower.contact=pi.contact
+   }
+   if(pi.camera?.at>(pc.camera?.at||0))D.tower.camera=pi.camera;
+   if(pi.weather?.[0]>(pc.weather?.[0]||0))D.tower.weather=pi.weather;
+   try{D.tariff=JSON.parse(localStorage.getItem('tower.desk.'+uid)||'{}').rate}catch{}
+   for(const src of [pc,pi])for(const key of ['power','climate']){
+     const rows=src[key];
+     if(Array.isArray(rows)&&rows.length>=2&&rows.at(-1)[0]>(D[key].at(-1)?.[0]||0)&&rows.every(r=>Array.isArray(r)&&r.length>=(key==='power'?3:4)&&r.every(Number.isFinite)))D[key]=rows;
+   }
    if(!update) update=monitor(scope,D);else update(D)
   }catch{
     q('#bm-kind').textContent='Reports unavailable';q('#captured').textContent='Check data';
@@ -716,6 +884,14 @@ function startMonitor(db,uid){
   },()=>{faults.add(key);queue()}))
  }
  const dash=db.collection('project_dashboard');
+ host.addEventListener('tower-options',queue);
+ unsub.push(()=>host.removeEventListener('tower-options',queue));
+ unsub.push(dash.doc('bmTowerPiV1').onSnapshot({includeMetadataChanges:true},s=>{
+    try{inputs.pi=s.exists?parse(s):null;queue()}catch{}
+ },()=>{inputs.pi=null;queue()}))
+ unsub.push(dash.doc('bmTowerV1').onSnapshot({includeMetadataChanges:true},s=>{
+    try{if(s.exists){inputs.tower=parse(s);queue()}}catch{}
+ },()=>{inputs.tower=null;queue()}))
  watch('archive',dash.doc('bmArchiveV1'),parse);
  watch('sensors',dash.doc('bmZigbeeV1'),parse);
  watch('status',db.collection('lift_monitor').doc('status'),v=>{let r=v.data();return [ms(r.timestamp),floor(r.floor),String(r.state||'Unknown')]});
@@ -732,7 +908,7 @@ function startMonitor(db,uid){
  window.addEventListener('online',queue);window.addEventListener('offline',queue);
  document.addEventListener('visibilitychange',queue);
  firebase.auth().onAuthStateChanged(user=>{
-  if(user?.uid!==uid){closed=true;clearInterval(timer);unsub.forEach(fn=>fn());scope.replaceChildren()}
+  if(user?.uid!==uid){closed=true;clearInterval(timer);unsub.forEach(fn=>fn());host.towerFeed=null;scope.replaceChildren()}
  })
 }
 
@@ -1963,7 +2139,7 @@ function protectPortalSession(user) {
     user.getIdTokenResult().then(token => {
         freshUntil = Date.parse(token.authTime) + idle;
     }).catch(() => {});
-    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button';
+    const controls = '#tp-on,#tp-off,#tp-set,#tp-live,#hx-live,#hx-restart,#door-unlock-btn,#hx-release,#tp-recordings,#dc-reload,#dc-list button,#td-apply,#td-sync,#td-activity,.td-stream button';
     window.addEventListener('click', e => {
         if (!active()) { e.preventDefault(); e.stopImmediatePropagation(); return; }
         if (!e.target.closest?.(controls) || Date.now() < freshUntil) return;
@@ -2470,7 +2646,215 @@ function protectPortalSession(user) {
             };
 
             // --- HELVAR CONTROL LOGIC (Updated) ---
-            function setupClips(db,auth,uid,localRead){
+            function tdModel(D){
+ const a=D.tower||{},now=D.at,day=t=>new Date(t).toISOString().slice(0,10),today=day(now),days=a.days||{},r=days[today]||{},health=a.health||{},devices=a.devices||{};
+ const [pt=0,W]=D.power.at(-1)||[],[ct=0,C,H,B]=D.climate.at(-1)||[],[lt=0,floor]=D.status||[];
+ const V=a.weather||[],outside=V[0]&&now-V[0]<5400000,routeRef=a.ref?.routes||{};
+ const g=H>0?Math.log(H/100)+17.62*C/(243.12+C):null,dew=g===null?null:243.12*g/(17.62-g);
+ const delay=([t,x,y,d,k])=>{const v=routeRef[x+y];return k==='TRIP'&&v&&d>Math.max(v[2]*1.15,v[1]+2)};
+ const trips=D.lift.filter(x=>x[4]==='TRIP'),slow=trips.filter(delay),recent=trips.slice(0,20);
+ const alarms=[];
+ const alert=(title,detail,key,n=1)=>alarms.push({title,detail,key,n});
+ const ratio=r.trips>=20?Math.round(100*(r.levels||0)/r.trips):null;
+ const sorted=Object.keys(days).sort().reverse(), prior=sorted.filter(d=>d<today&&days[d].coverage>=22*3600&&days[d].wh!=null&&!days[d].reset).slice(0,7);
+ const avg=prior.length>=3?prior.reduce((s,d)=>s+days[d].wh/1000,0)/prior.length:null;
+ const hourly=Object.entries(r.hour||{}).sort((a,b)=>+a[0]-b[0]);
+ const p30=D.power.filter(v=>v[0]<=now&&now-v[0]<=1800000);
+ const median=arr=>arr.length?[...arr].sort((a,b)=>a-b)[Math.floor(arr.length/2)]:null;
+ const base=median(D.power.filter(v=>now-v[0]>1800000&&now-v[0]<21600000).map(v=>v[1]));
+ const run=p30.length>=3&&now-p30[0][0]>=900000&&now-pt<300000?median(p30.map(v=>v[1])):null;
+ const night=Object.keys(days).sort().reverse().map(d=>[d,Object.entries(days[d].hour||{}).filter(([h,v])=>+h>=1&&+h<5&&v[3]>=2).map(([h,v])=>v[4])]).filter(v=>v[1].length===4&&days[v[0]].last>=Date.parse(v[0]+'T05:00Z')&&!days[v[0]].reset&&!days[v[0]].gaps);
+ const nightW=night.length?Math.round(night[0][1].reduce((s,k)=>s+k,0)/4):null;
+ const nightRef=night.length>=4?median(night.slice(1,8).map(v=>v[1].reduce((s,k)=>s+k,0)/4)):null;
+ if(D.offline)alert('Cached readings','Refresh before using the reports.','cache',0);
+ if(!health.at||now-health.at>600000)alert('PC diagnostics delayed','No PC update within ten minutes. Check the entrance relays.','diagnostics',0);
+ if(a.pi&&now-a.pi.at>600000)alert('Pi diagnostics delayed','Last Pi report over ten minutes ago.','pihealth');
+ if(a.pi?.mqtt===false)alert('Pi broker disconnected','Check the local Zigbee connection.','pimqtt');
+ if(a.pi?.free<2)alert('Pi storage low',a.pi.free+' GiB available.','pidisk',0);
+ if(a.camera?.bridge===false||a.camera?.push===false)alert('Eufy connection interrupted','Check the camera bridge and notification connection.','eufy',0);
+ if(a.camera?.battery!=null&&a.camera.battery<20)alert('Doorbell battery low',a.camera.battery+'% remaining.','doorbattery');
+ if(a.camera&&now-a.camera.at>1800000)alert('Camera check delayed','No camera check for 30 minutes.','eufyage');
+ if(a.liftThrough&&now-a.liftThrough>900000)alert('Journey totals delayed','History is over 15 minutes behind.','liftage');
+ if(health.mqtt===false)alert('Zigbee link down','Collector lost its connection to the broker.','mqtt',0);
+ if(health.free!=null&&health.free<2)alert('Storage low',health.host+' has '+health.free+' GiB free.','disk',0);
+ for(const [k,v] of Object.entries(health.relays||{}))if(!v)alert('Relay stopped',k+' task lock missing.','relay'+k,0);
+ if(now-lt>300000)alert('Lift status delayed','Last lift reading over five minutes old.','lift');
+ if(now-pt>600000)alert('Meter report delayed','No reading within ten minutes.','power');
+ if(now-ct>3600000)alert('Climate report delayed','No reading within an hour.','climate');
+ if(B!=null&&B<20)alert('Climate battery low',B+'% remaining.','battery');
+ if(devices.contact?.battery<20)alert('Contact battery low',devices.contact.battery+'% remaining.','contactbattery');
+ if(health.config&&now-health.config>2*86400000)alert('Backup delayed','Last configuration file over two days old.','backup');
+ if(ratio!==null&&ratio>(a.ref?.rates?.[1]??Infinity))alert('More re-levelling than usual',ratio+' per 100 reported journeys today.','relevel');
+ if(recent.filter(delay).length>=3)alert('Longer lift journeys','At least three of the last twenty exceeded their route threshold.','slow');
+ if(base!==null&&run!==null&&run>Math.max(base+500,base*1.6))alert('Higher demand',Math.round(run-base)+' W above the earlier sample median.','load');
+ if(nightRef!=null&&nightW>nightRef+250)alert('Overnight use increased',Math.round(nightW-nightRef)+' W above recent nights.','night');
+ if(now-ct<3600000&&H>=75)alert('Humidity elevated',H.toFixed(1)+'% at the monitored point.','damp');
+ const contact=a.contact?.at(-1);
+ if(contact&&contact[1]===false&&now-contact[0]>180000&&now-devices.contact?.contactAt<900000)alert('Contact reported open','Unassigned sensor. Check its location before interpreting.','contact');
+ return {a,days,r,now,health,devices,today,day,W,pt,C,H,B,ct,lt,floor,dew,V,outside,routeRef,trips,slow,delay,alarms,ratio,sorted,avg,hourly,run,base,nightW,nightRef,night,contact}
+}
+function towerDesk(host,db,auth,uid,q,pop){
+ const get=id=>document.getElementById('td-'+id),slot='tower.desk.'+uid;
+ const read=()=>{try{return JSON.parse(localStorage.getItem(slot)||'{}')}catch{return {}}};
+ let prefs=read(),gone=false,feed,seen=new Set(),bells=[],people=[],visits=[],clips=[],mode='',first=true;
+ let ack=Array.isArray(prefs.ack)?prefs.ack:[];
+ const stamp=t=>new Date(t).toISOString().slice(0,10);
+ const time=t=>new Date(t).toLocaleString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ const save=()=>{try{localStorage.setItem(slot,JSON.stringify({...prefs,ack}))}catch{}};
+ const add=(p,tag,text,style)=>{const e=document.createElement(tag);e.textContent=text;if(style)e.className=style;p.append(e);return e};
+ const head=(p,t)=>add(p,'h4',t,'td-head');
+ const detail=(p,t,v)=>{const el=add(p,'div','','td-line');add(el,'span',t);add(el,'b',String(v??'—'));return el};
+ const btn=(p,t,f)=>{const b=add(p,'button',t);b.type='button';b.onclick=f;return b};
+ const label=(p,t)=>add(p,'p',t,'td-help');
+ const open=t=>{const p=pop(t);return add(p,'div','','td-sheet')};
+ const displayDay=d=>new Date(d+'T12:00Z').toLocaleString('en-GB',{day:'numeric',month:'short',weekday:'short',timeZone:'UTC'});
+ const safe=()=>!gone&&auth.currentUser?.uid===uid;
+ function jump(i){q('pop').close();host.shadowRoot?.querySelector('#bm-tabs [data-page="'+i+'"]')?.click()}
+ function notify(key,title,priority,group='events'){
+    if(seen.has(key))return;
+    seen.add(key);
+    if(!prefs.notify||!prefs[group]||!safe()||!('Notification' in window)||Notification.permission!=='granted')return;
+    const h=new Date().getHours(),a=prefs.start??22,b=prefs.end??7;
+    if(priority!==0&&(a>b?h>=a||h<b:h>=a&&h<b))return;
+    try{new Notification('Somerset · '+['Critical','Attention','Information'][priority],{body:title,tag:'sms-'+key})}catch{}
+ }
+ function update(){
+    if(!safe()||!host.towerFeed)return;
+    feed=host.towerFeed;
+    const m=tdModel(feed),{r,health}=m;
+    get('hub').hidden=false;
+    get('summary').textContent=displayDay(m.today)+(m.a.liftThrough?' · '+(r.trips??0)+' trips · '+(r.levels??0)+' re-levels':' · Awaiting journey history');
+    get('metrics').textContent=(r.wh!=null?(r.wh/1000).toFixed(1)+' kWh measured':'Awaiting meter history')+' · '+(r.people??(people.length?people.filter(e=>stamp(e.ms)===m.today).length:'—'))+' person alerts';
+    get('doorlink').onclick=()=>document.getElementById('tp-live').closest('.tp-card')?.scrollIntoView({block:'start'});
+    get('issues').textContent='Alerts · '+m.alarms.length;
+    get('issues').classList.toggle('td-attention',m.alarms.length>0);
+    get('issues').classList.toggle('td-critical',m.alarms.some(x=>x.n===0));
+    const car=q('car'),valid=/^[0-3]$/.test(m.floor);
+    car.hidden=!valid;
+    if(valid){
+       car.style.top=([540.63,459.33,402.77,363.58][+m.floor]-32)/6+'%';
+       car.classList.toggle('td-old',m.now-m.lt>120000);
+       car.title='Controller stop '+m.floor+' · '+time(m.lt);
+    }
+    get('liftfloor').textContent=valid?'Lift · '+['L02','L04','L05','L06'][+m.floor]+' / stop '+m.floor:'Lift · unknown';
+    get('liftage').textContent=(m.now-m.lt>120000?'Stale · ':'Reported · ')+time(m.lt);
+    for(const x of m.alarms)if(!first)notify(m.today+x.key,x.title,x.n,'systems');
+    first=false;
+    if(new Date().getHours()>=7)notify('brief'+m.today,'Your daily briefing is ready.',2,'brief');
+    if(mode==='activity'&&q('pop').open&&get('timeline'))renderTimeline()
+ }
+ function brief(day){
+    if(!feed)return;
+    const m=tdModel(feed),d=day||m.today,x=m.days[d]||{},p=open('Daily briefing');mode='brief';
+    const menu=add(p,'select','');menu.setAttribute('aria-label','Report day');
+    for(const k of [...new Set([m.today,...m.sorted])])menu.add(new Option(displayDay(k)+(k===m.today?' · Today':''),k));
+    menu.value=d;menu.onchange=()=>brief(menu.value);
+    const report=add(p,'div','');
+    head(report,displayDay(d)+' · GMT');
+    if(x.last)label(report,'Meter window '+new Date(x.first).toISOString().slice(11,16)+' – '+new Date(x.last).toISOString().slice(11,16)+' GMT'+(x.gaps?' · gaps in sampling':'')+(x.reset?' · counter reset':''));
+    detail(report,'Electricity recorded',x.wh!=null?(x.wh/1000).toFixed(2)+' kWh':'—');
+    if(prefs.rate>0&&x.wh!=null)detail(report,'Estimated usage cost','£'+(x.wh*prefs.rate/100000).toFixed(2));
+    detail(report,'Trips / re-levelling',x.trips!=null||x.levels!=null?(x.trips??0)+' / '+(x.levels??0):'—');
+    detail(report,'Longer than route threshold',x.trips?(x.slow??0):'—');
+    detail(report,'Estimated lift ascents',x.ascent!=null?(x.ascent/10000).toFixed(2)+' kWh':'—');
+    detail(report,'Person alerts / button presses',(x.people??'—')+' / '+(x.press??'—'));
+    const labels=visits.filter(e=>stamp(e.ms)===d&&e.movement);
+    if(labels.length)detail(report,'Manual visit tags',['Entry','Exit','Passing','Uncertain'].map(k=>[k,labels.filter(e=>e.movement===k).length]).filter(v=>v[1]).map(v=>v.join(' ')).join(' · '));
+    detail(report,'Microphone reports',x.raw??'—');
+    detail(report,'Air temperature',x.low==null?'—':x.low.toFixed(1)+' – '+x.high.toFixed(1)+' °C');
+    detail(report,'Peak humidity',x.rh==null?'—':x.rh.toFixed(1)+'%');
+    label(report,'Observed records only. A dash indicates no report. Individual feeds can start partway through a day. Totals refresh every few minutes.');
+    if(d===m.today){
+      head(report,'Needs attention');
+      if(!m.alarms.length)label(report,'No current monitoring alerts.');
+      for(const x of m.alarms)detail(report,x.title,x.detail)
+    }
+    const actions=add(p,'div','','td-buttons');
+    btn(actions,'Save report',()=>{const txt='St Mary Somerset · '+d+'\n'+Array.from(report.children,e=>e.innerText).join('\n');const href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));const a=document.createElement('a');a.href=href;a.download='Somerset-'+d+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000)});
+    btn(actions,'Lift',()=>jump(1));btn(actions,'Energy',()=>jump(2));btn(actions,'Climate',()=>jump(3));
+    head(p,'Electricity tariff');
+    const bar=add(p,'div','','td-buttons'),input=add(bar,'input','');input.type='number';input.max='999';input.min='0';input.step='0.01';input.placeholder='p/kWh';input.setAttribute('aria-label','Pence per kWh');input.value=prefs.rate||'';
+    btn(bar,'Save rate',()=>{if(!input.checkValidity()||+input.value>999)return input.reportValidity();prefs.rate=+input.value;save();host.dispatchEvent(new Event('tower-options'));brief(d)});
+    label(p,'Pence per kWh, excluding standing charges. Stored on this device.')
+ }
+ function alerts(){
+    if(!feed)return;
+    const m=tdModel(feed),p=open('Alerts & notifications');mode='alerts';
+    for(const [n,t] of ['Critical','Attention','Information'].entries()){
+       head(p,t);
+       const rows=m.alarms.filter(x=>x.n===n);
+       if(n===2){
+          if(bells.length)detail(p,'Last button press',time(bells[0]));
+          if(people.length)detail(p,'Latest person alert',time(people[0].ms));
+          detail(p,'Monitoring host',m.health.host||'Waiting')
+       }else if(!rows.length)label(p,'No current alerts in this category.');
+       rows.forEach(x=>detail(p,x.title,x.detail))
+    }
+    btn(p,'View system health',()=>jump(4));
+    head(p,'This device');
+    const toggle=(name,k)=>{const l=add(p,'label','','td-option'),v=add(l,'input','');v.type='checkbox';v.checked=!!prefs[k];v.onchange=()=>{prefs[k]=v.checked;save()};add(l,'span',name)};
+    toggle('Monitoring faults and unusual readings','systems');toggle('Button and person alerts','events');toggle('Daily brief after 07:00','brief');
+    const bar=add(p,'div','','td-buttons');
+    add(bar,'span','Quiet hours');
+    for(const [name,h] of [['start',22],['end',7]]){
+       const sel=add(bar,'select','');sel.setAttribute('aria-label','Quiet hours '+name);
+       for(let i=0;i<24;i++)sel.add(new Option(String(i).padStart(2,'0')+':00',i));
+       sel.value=prefs[name]??h;sel.onchange=()=>{prefs[name]=+sel.value;save()}
+    }
+    label(p,'Browser notifications require this dashboard to stay open and permission on this device. Critical alerts ignore quiet hours. Equal times disable quiet hours. The page always shows alerts.');
+    if('Notification' in window){
+       const b=btn(p,prefs.notify?'Disable browser notifications':'Enable browser notifications',async()=>{
+          try{prefs.notify=!prefs.notify&&(await Notification.requestPermission())==='granted';save();if(prefs.notify){const n=new Notification('St Mary Somerset',{body:'Dashboard notifications enabled'});n.close()}alerts()}
+          catch{prefs.notify=false;save();label(p,'Notifications unavailable here. Use the in-page alerts.')}
+       });
+       if(Notification.permission==='denied')label(p,'Notifications blocked by browser settings.')
+    }else label(p,'This browser supports only the in-page alerts.')
+ }
+ function renderTimeline(){
+    const list=get('timeline');if(!list||!feed)return;
+    const m=tdModel(feed),rows=[],type=get('kind').value;
+    const push=(t,k,title,extra='',action=null)=>{if(Number.isFinite(t)&&t>=Date.now()-172800000&&(!type||type===k))rows.push({t,k,title,extra,action})};
+    for(const x of people)push(x.ms,'door',x.name||'Person detected',[x.movement||'See image',bells.some(t=>Math.abs(t-x.ms)<=20000)?'Press within 20 s':'',(feed.sounds||[]).some(([t])=>Math.abs(t-x.ms)<=20000)?'Sound within 20 s':''].filter(Boolean).join(' · '),()=>{q('pop').close();host.dispatchEvent(new CustomEvent('tower-select',{detail:x.ms}))});
+    for(const ms of bells)push(ms,'door','Doorbell pressed');
+    for(const ms of ack)push(ms,'door','Release acknowledged','This browser only');
+    for(const x of clips)push(x.start*1000,'door','Camera recording',x.seconds?Math.round(x.seconds)+' s':'Open recordings',()=>{q('pop').close();host.nextClip=x.id;document.getElementById('tp-recordings').click()});
+    for(const [t,n] of feed.sounds||[])push(t,'door','Possible impact',n);
+    for(const x of m.a.contact||[])push(x[0],'contact','Unassigned contact',x[1]?'Closed':'Open');
+    for(const x of feed.lift)if(x[4]==='TRIP')push(x[0],'lift','Lift · '+x[1]+' → '+x[2],x[3].toFixed(1)+' s');
+    for(const x of feed.lights)if(/^R\d\d (Relay|Dimmer)$/.test(x[1]))push(x[3],'light',x[1],x[2]===null?'Unknown':x[2]+'%');
+    const pos=list.scrollTop;list.replaceChildren();
+    for(const x of rows.sort((a,b)=>b.t-a.t).slice(0,180)){
+        const line=add(list,x.action?'button':'div','','td-item');
+        add(line,'small',time(x.t));add(line,'b',x.title);add(line,'span',x.extra);
+        if(x.action)line.onclick=x.action
+    }
+    if(!list.children.length)label(list,'No recent reports in this view.');
+    list.scrollTop=pos;
+ }
+ function timeline(){
+    const p=open('Activity · 48 hours');mode='activity';
+    const bar=add(p,'div','','td-buttons'),sel=add(bar,'select','');sel.id='td-kind';sel.setAttribute('aria-label','Activity type');
+    for(const [k,v] of [['','All activity'],['door','Front door'],['lift','Lift'],['light','Last light reports'],['contact','Contact']])sel.add(new Option(v,k));
+    sel.onchange=renderTimeline;
+    btn(bar,'Clips',()=>{q('pop').close();document.getElementById('tp-recordings').click()});
+    label(p,'London time · Recent reports only. Timing does not prove who entered. Open Clips to load the private recording index.');
+    add(p,'div','','td-stream').id='td-timeline';renderTimeline()
+ }
+ get('brief').onclick=()=>brief();get('issues').onclick=alerts;get('activity').onclick=timeline;
+ const visitor=e=>{
+    const old=people[0]?.ms;people=e.detail.people;visits=e.detail.visits;bells=e.detail.bells;
+    if(bells.length&&Date.now()-bells[0]<45000)notify('bell'+bells[0],'Doorbell pressed',2);
+    if(people[0]&&people[0].ms!==old&&Date.now()-people[0].ms<45000)notify('person'+people[0].ms,'Person at the entrance',2);
+    update()
+ };
+ const media=e=>{clips=e.detail;update()};
+ const release=()=>{ack=[Date.now(),...ack].slice(0,16);save()};
+ const events={'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
+ for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
+ update();
+ return ()=>{gone=true;feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
+}
+function setupClips(db,auth,uid,localRead){
  const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
  const note=by('note'),caption=by('caption'),about=by('about'),list=by('list'),days=by('date');
  const rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -2577,6 +2961,8 @@ function protectPortalSession(user) {
        if(!alive(n))return;
        const v=JSON.parse(new TextDecoder().decode(result));
        clips=v.clips;
+       const ctl=document.getElementById('somerset-monitor');
+       if(ctl)ctl.dispatchEvent(new CustomEvent('tower-clips',{detail:clips.map(c=>({...c}))}));
        source=v.sounds;by('all').checked=false;rebuild();
        const dates=new Set([...clips.map(c=>c.start),...source.map(s=>s[0])].sort((a,b)=>b-a).map(day));
        dates.forEach(s=>days.add(new Option(s,s)));
@@ -2585,6 +2971,10 @@ function protectPortalSession(user) {
        caption.textContent='Updated '+clock(v.at);
        about.textContent='Times are approximate. A sound alone cannot confirm a door movement.';
        draw()
+       if(ctl?.nextClip){
+          const wanted=clips.find(c=>c.id===ctl.nextClip);ctl.nextClip=null;
+          if(wanted){days.value=day(wanted.start);draw();play(wanted,nearest(wanted))}
+       }
     }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the PC and sign in again if needed.'}
  }
  function rebuild(){
@@ -2636,6 +3026,7 @@ function setupDoorRelease(){
        show('Sending one release request…');
        const res=await fetch(DOOR_UNLOCK_API,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',redirect:'error',signal:cancel.signal});
        const data=await res.json();
+       if(res.ok&&data.success===true)document.getElementById('somerset-monitor')?.dispatchEvent(new Event('tower-release'));
        show(res.ok&&data.success===true?'Release acknowledged · Check the door.':'Release unconfirmed. Check the door before retrying.')
      }catch{show('Release unconfirmed. Check the door and building network before retrying.')}
      finally{clearTimeout(timer)}
@@ -2658,7 +3049,7 @@ function setupDoorRelease(){
  const keys=Object.keys(rooms),reports=new Map(),picked=new Set(['R12']),dim=r=>[18,28].includes(rooms[r]);
  const valid=r=>reports.has(r),level=d=>Number.isInteger(d?.level)&&d.level>=0&&d.level<=100?d.level:null;
  const notice=q('msg');
- let owner=false,closed=false,online=false,pending=false,receipt=null,multi=false,devices=[],stopPeople=()=>{},edited=false;
+ let owner=false,closed=false,online=false,pending=false,receipt=null,multi=false,devices=[],stopPeople=()=>{},stopDesk=()=>{},edited=false;
  const can=()=>!closed&&online&&owner&&!pending&&navigator.onLine&&auth.currentUser?.uid===uid;
  const date=t=>t?.toDate?.().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})||'No report';
  const add=(parent,type,text)=>{let el=document.createElement(type);el.textContent=text;parent.append(el);return el};
@@ -2666,13 +3057,9 @@ function setupDoorRelease(){
     q('caption').textContent=title;q('inside').replaceChildren();q('pop').showModal();return q('inside');
  }
  q('dismiss').onclick=()=>q('pop').close();
- for(const [i,row] of [['6',['R62','R61']],['5',['R52','R51']],['4',['R42','R41']],['3',[]],['2',['R21']],['1',['R13','R12','R11']]]){
-    let floor=add(q('decks'),'div','');floor.className='tp-floor';add(floor,'small','L'+i);
-    if(!row.length)add(floor,'span','SERVICES');
-    row.forEach(r=>{
-      let b=add(floor,'button',r);b.id='tp-'+r;b.disabled=true;
-      b.onclick=()=>{if(!multi)picked.clear();if(picked.has(r))picked.delete(r);else picked.add(r);changed()};
-    });
+ for(const r of keys){
+    const b=q(r);
+    b.onclick=()=>{if(!multi)picked.clear();if(picked.has(r))picked.delete(r);else picked.add(r);changed()}
  }
  function changed(){edited=false;notice.textContent=multi?'Select rooms in the tower.':'Select a room to see its controls.';refresh()}
  q('all').onclick=()=>{picked.clear();multi=true;keys.filter(valid).forEach(r=>picked.add(r));changed()};
@@ -2688,8 +3075,10 @@ function setupDoorRelease(){
        b.setAttribute('aria-pressed',String(picked.has(r)));
        b.title=r+' · '+(!valid(r)?'No mapped output':l===null?'Unknown':l+'%');
        b.setAttribute('aria-label',b.title);
+       b.style.setProperty('--td-warm',String(.12+.54*(l||0)/100));
        if(l>0)n++;if(l!==null)known++;
     }
+    document.getElementById('td-scenes').disabled=!can();
     q('count').textContent=n+' on · '+known+' reported';
     const list=[...picked],single=list.length===1,r=list[0],one=reports.get(r),l=level(one);
     q('floor').textContent=single?'Level '+r[1]:'Lighting group';
@@ -2706,28 +3095,72 @@ function setupDoorRelease(){
     if(!owner||!online)notice.textContent=!online?'Waiting for server reports.':'Read-only lighting reports.';
     else if(notice.textContent==='Read-only lighting reports.'||notice.textContent==='Waiting for server reports.')notice.textContent='Tap a room to select it.';
  }
- async function send(list,pct){
-   if(!can()||!list.length||list.some(r=>!valid(r)||(!dim(r)&&pct!==0&&pct!==100))||!Number.isInteger(pct)||pct<0||pct>100)return;
-   if(list.length>1&&!confirm('Set '+list.join(', ')+' to '+(pct?'full brightness':'off')+'?'))return;
+const scenes={
+   Arrival:{R21:100,R42:100,R52:100},
+   Evening:{R61:100,R12:40,R13:35},
+   Night:{R12:15,R13:15},
+   Working:{R11:100,R21:100,R41:100,R51:100,R61:100},
+   Away:Object.fromEntries(keys.map(k=>[k,0])),
+   Inspection:Object.fromEntries(keys.map(k=>[k,100]))
+ };
+ function editScene(name){
+    const box=pop('Lighting scenes'),body=add(box,'div','');body.className='td-sheet';
+    const select=add(body,'select','');select.setAttribute('aria-label','Choose a lighting scene');
+    for(const n of Object.keys(scenes))select.add(new Option(n,n));select.value=name;
+    select.onchange=()=>editScene(select.value);
+    const storage='sms.light.v1.'+uid+'.'+name;
+    let values=scenes[name];try{values=JSON.parse(localStorage.getItem(storage)||'null')||values}catch{}
+    const tips=add(body,'p','Review each setting. Unchanged rooms keep their levels. R62 has no mapped output.');tips.className='td-help';
+    const inputs={};
+    for(const k of keys){
+       const el=add(body,'label','');el.className='td-line';
+       const current=level(reports.get(k));
+       add(el,'span',k+' · '+(current==null?'Unknown':current+'%')+' last reported');
+       const choice=add(el,'select','');inputs[k]=choice;choice.setAttribute('aria-label','Scene level for '+k);
+       choice.add(new Option('Unchanged',''));
+       for(let z=0;z<=100;z+=dim(k)?5:100)choice.add(new Option(z===0?'Off':z===100?'Full':z+'%',z));
+       choice.value=values[k]??'';
+    }
+    const plan=()=>Object.fromEntries(keys.filter(k=>inputs[k].value!=='').map(k=>[k,+inputs[k].value]));
+    const bar=add(body,'div','');bar.className='td-buttons';
+    const b=add(bar,'button','Save preset');b.onclick=()=>{try{localStorage.setItem(storage,JSON.stringify(plan()));tips.textContent='Preset saved on this device. No commands sent.'}catch{tips.textContent='This browser cannot store presets.'}};
+    const reset=add(bar,'button','Reset');reset.onclick=()=>{for(const k of keys)inputs[k].value=scenes[name][k]??'';tips.textContent='Defaults shown. Save to keep them.'};
+    const apply=add(bar,'button','Review & apply');apply.id='td-apply';apply.disabled=!can();
+    apply.onclick=e=>{
+       if(!e.isTrusted||!can()||document.hidden)return;
+       const levels=plan(),list=Object.keys(levels);
+       if(!list.length||!list.every(valid)){tips.textContent='Choose at least one currently mapped room. Check device reports.';return}
+       send(list,null,levels,name)
+    }
+ }
+ document.getElementById('td-scenes').onclick=()=>editScene('Arrival');
+ async function send(list,pct,map=null,name=''){
+   const target=r=>map?map[r]:pct;
+   if(!can()||!list.length||list.some(r=>!valid(r)||!Number.isInteger(target(r))||target(r)<0||target(r)>100||(!dim(r)&&![0,100].includes(target(r)))))return;
+   if(map||list.length>1){
+     const description=list.map(r=>r+' → '+(target(r)===0?'off':target(r)+'%')).join('\n');
+     if(!confirm((map?'Apply '+name+' lighting?':'Set these rooms?')+'\n'+description+'\nCommands may be delayed until the bridge processes them.'))return
+   }
+   if(!can()||document.hidden)return;
+   if(map)q('pop').close();
    pending=true;refresh();notice.textContent='Submitting…';
    try{
      await db.runTransaction(async tx=>{
        if(!owner||closed||!navigator.onLine||auth.currentUser?.uid!==uid)throw Error();
-       const access=await tx.get(db.collection('entrance_live').doc('request'));
+       await tx.get(db.collection('entrance_live').doc('request'));
        if(closed||!online||list.some(r=>!valid(r)))throw Error();
        for(const room of list)tx.set(db.collection('helvar_commands').doc(),{
-         subnet:1,addr:rooms[room],state:pct?'ON':'OFF',level:pct,room,
+         subnet:1,addr:rooms[room],state:target(room)?'ON':'OFF',level:target(room),room,
          timestamp:firebase.firestore.FieldValue.serverTimestamp()
-       });
+       })
      },{maxAttempts:1});
-     receipt={list,pct,time:Date.now()};
-     notice.textContent='Queued · '+list.join(', ')+' · waiting for reported level';
+     receipt={list,target,time:Date.now()};
+     notice.textContent='Queued · '+list.join(', ')+' · waiting for reports';
      const current=receipt;
-     setTimeout(()=>{if(receipt===current&&!closed)notice.textContent='No fresh confirmation. Check the lights before retrying.'},25000);
+     setTimeout(()=>{if(receipt===current&&!closed)notice.textContent='No fresh confirmation. Check the lights before retrying.'},25000)
    }catch{notice.textContent='Request unconfirmed. Check reports before retrying.'}
    finally{pending=false;refresh()}
  }
- 
  q('inventory').onclick=()=>{
    const box=pop('Lighting inventory');
    add(box,'p','R62 has a switch input only. The nine mapped rooms use last reported levels.');
@@ -2748,20 +3181,20 @@ function setupDoorRelease(){
      const r=keys.find(r=>Number(d.subnet)===1&&Number(d.addr)===rooms[r]&&d.name===r+(dim(r)?' Dimmer':' Relay'));
      if(r)reports.set(r,d);
    }
-   if(receipt&&receipt.list.every(r=>level(reports.get(r))===receipt.pct&&reports.get(r)?.timestamp?.toMillis?.()>=receipt.time-1500)){
+   if(receipt&&receipt.list.every(r=>level(reports.get(r))===receipt.target(r)&&reports.get(r)?.timestamp?.toMillis?.()>=receipt.time-1500)){
       notice.textContent='New report matches the requested level.';receipt=null;
    }
    refresh()
  },()=>{online=false;refresh()});
  db.collection('entrance_live').doc('request').get({source:'server'}).then(()=>{
    if(closed)return;owner=true;document.body.classList.add('entrance-admin');refresh();q('live').hidden=false;
-   setupDoorRelease();stopPeople=visitPanel(db,uid,q,pop);setupClips(db,auth,uid);
+   setupDoorRelease();stopDesk=towerDesk(host,db,auth,uid,q,pop);stopPeople=visitPanel(db,uid,q,pop);setupClips(db,auth,uid);
  }).catch(()=>refresh());
  const invalidate=()=>{online=false;refresh()};
  window.addEventListener('offline',invalidate);
  auth.onAuthStateChanged(u=>{
    if(u?.uid===uid)return;
-   closed=true;document.body.classList.remove('entrance-admin');sub();stopPeople();q('pop').close();q('inside').replaceChildren();panel.remove();window.removeEventListener('offline',invalidate);
+   closed=true;document.body.classList.remove('entrance-admin');sub();stopDesk();stopPeople();q('pop').close();q('inside').replaceChildren();panel.remove();window.removeEventListener('offline',invalidate);
  });
  refresh();
 }
@@ -2792,9 +3225,50 @@ function showPresses(input){
  const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
  const state=t=>q('state').textContent=t;
  const controls=[];
+const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
+ const tagDoc=db.collection('project_dashboard').doc('bmNotesV1');
+ let syncing=false,stopTags=()=>{},lastPresses=[];
+ const keep=()=>{try{localStorage.setItem(store,JSON.stringify(tags))}catch{}};
+ const share=(ms,fields)=>{
+    const data={};
+    for(const [k,v] of Object.entries(fields))if(k==='name'||k==='movement')data[k]=String(v).slice(0,36);
+    return tagDoc.set({['t'+ms]:data},{merge:true})
+ };
+ function setSharing(on){
+    stopTags();syncing=on;
+    syncButton.setAttribute('aria-pressed',String(on));syncButton.textContent=on?'Sync on':'Sync tags';
+    try{localStorage.setItem(sharing,on?'on':'off')}catch{}
+    if(!on)return;
+    stopTags=tagDoc.onSnapshot(s=>{
+      if(dead||!syncing||!s.exists)return;
+      for(const [k,obj] of Object.entries(s.data()||{})){
+        if(!/^t\d{13}$/.test(k))continue;
+        const t=k.slice(1);
+        tags[t]={...tags[t],...(typeof obj?.name==='string'?{name:obj.name.slice(0,36)}:{}),...(kind.includes(obj?.movement)?{movement:obj.movement}:{})}
+      }
+      keep();draw()
+    },()=>{syncing=false;syncButton.textContent='Sync unavailable'})
+ }
+ syncButton.onclick=async()=>{
+   if(syncing){setSharing(false);q('saved').textContent='Sync off. Existing shared tags are retained.';return}
+   if(!confirm('Sync manual names and directions for recent visits to the private administrator dashboard? This stores text in the project database. Photos stay separate.'))return;
+   const copy=items.filter(e=>tags[e.ms]).map(e=>[e.ms,{...tags[e.ms]}]);
+   try{
+     for(const [t,v] of copy)await share(t,v);
+     if(dead)return;setSharing(true);q('saved').textContent='Tag sync enabled for this browser.'
+   }catch{q('saved').textContent='Could not complete sync. Check your sign-in.'}
+ };
+ const tapVisit=e=>{
+   const match=items.find(x=>x.ms===e.detail);if(!match)return;
+   q('filter').value='';selected=match;draw();q('scene').scrollIntoView({block:'center'})
+ };
+ const tower=document.getElementById('somerset-monitor');
+ tower.addEventListener('tower-select',tapVisit);
+ try{setSharing(localStorage.getItem(sharing)==='on')}catch{}
  function record(k,v){
    if(!selected)return;
    tags[selected.ms]={...fields(selected),[k]:v};
+   if(syncing)share(selected.ms,{[k]:v}).catch(()=>{q('saved').textContent='Saved locally. Sync failed.'});
    try{localStorage.setItem(store,JSON.stringify(tags));q('saved').textContent='Tag saved in this browser.'}
    catch{q('saved').textContent='Browser storage unavailable. Temporary tag only.'}
    q('filter').value='';draw()
@@ -2823,6 +3297,7 @@ function showPresses(input){
     img.src='data:image/jpeg;base64,'+e.image;
  }
  function draw(){
+   tower.dispatchEvent(new CustomEvent('tower-people',{detail:{visits:Object.entries(tags).filter(([k])=>/^\d{13}$/.test(k)).map(([t,v])=>({ms:+t,movement:v.movement})),people:items.map(x=>({ms:x.ms,name:who(x),movement:fields(x).movement})),bells:lastPresses}}));
    const filter=q('filter'),val=filter.value;
    filter.replaceChildren(new Option('All visits',''),new Option('Untagged','-'));
    q('names').replaceChildren();
@@ -2876,7 +3351,7 @@ function showPresses(input){
           if(dead||id!==current)return;
           const data=JSON.parse(new TextDecoder().decode(plain)),list=data.visits||data;
           groups=data.groups||['A','B','C'];
-          showPresses(data.rings);const newer=items.length&&list[0]?.ms>items[0].ms;
+          lastPresses=Array.isArray(data.rings)?[...data.rings].reverse():[];showPresses(data.rings);const newer=items.length&&list[0]?.ms>items[0].ms;
           items=list;clearTimeout(timer);off();key=null;requested=false;if(queued){queued=false;queueMicrotask(load)}
           if(newer){selected=null;q('filter').value='';q('saved').textContent='New person alert'}
           draw()
@@ -2892,7 +3367,7 @@ function showPresses(input){
  let queued=false;const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache){if(requested)queued=true;else load()}},()=>state('Unable to receive person alerts.'));
  const show=()=>{if(!document.hidden)load()};
  document.addEventListener('visibilitychange',show);
- return ()=>{dead=true;clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
+ return ()=>{dead=true;stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
 function installEntrance(){
  const db=firebase.firestore(),auth=firebase.auth(), uid=auth.currentUser?.uid;
