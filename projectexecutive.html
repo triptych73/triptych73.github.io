@@ -364,6 +364,23 @@ function planEnd(x){
 .tp-tools select{max-width:59%;font-size:13px;background:#1e232b}
 .tp-visits{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding-bottom:8px}
 #tp-strip{display:flex;flex-direction:column;gap:6px}
+/* Front door visit history */
+#somerset-monitor .tp-visits{display:block;min-width:0;max-width:100%}
+#somerset-monitor #tp-strip{display:flex;flex-direction:row;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#59646c transparent;padding:0 0 3px;margin:0;max-width:100%}
+#somerset-monitor #tp-strip button{box-sizing:border-box;flex:0 0 clamp(49px,calc((100% - 25px)/6),88px);max-width:none;min-width:0;height:auto;min-height:0;scroll-snap-align:start;display:grid;grid-template-rows:auto 19px;border:1px solid #303840}
+#somerset-monitor #tp-strip button[aria-pressed=true]{outline:2px solid #f0c88e;outline-offset:-2px}
+#somerset-monitor #tp-strip button canvas{position:static;display:block;width:100%;aspect-ratio:1;height:auto;max-height:84px;object-fit:cover}
+#somerset-monitor #tp-strip button span{position:static;width:100%;font:11px/17px monospace;padding:0 1px;text-align:center;background:#171d22}
+#somerset-monitor .td-photo-nav{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:1px 0 6px}
+#somerset-monitor .td-photo-nav button,#somerset-monitor #tp-play-visit,.td-visit-play{font-size:13px;line-height:1.2;min-height:34px;padding:5px 10px;border-radius:8px;border:1px solid #40505a;background:#111b23;color:#f0c88e;white-space:nowrap;cursor:pointer}
+#somerset-monitor .td-photo-nav button:disabled{opacity:.47;cursor:default}
+#tp-gallery-note{font:12px monospace;color:#b8c0c6}
+#somerset-monitor #tp-scene{touch-action:manipulation}
+#somerset-monitor #tp-play-visit{display:block;margin:3px 0 7px auto}
+.td-visit-play{display:block;margin:12px auto}
+#tp-pop img{cursor:pointer}
+
+
 #tp-strip button{display:grid;place-items:center;padding:0;position:relative;overflow:hidden;background:#0a0d11;height:62px}
 #tp-strip button[aria-pressed=true]{border:2px solid #f0c88e}
 #tp-strip canvas{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
@@ -797,9 +814,9 @@ function planEnd(x){
 <details id="tp-presses" hidden><summary id="tp-press-status" aria-live="polite">Checking button presses</summary><div id="tp-press-list"></div></details>
 <div id="tp-private" hidden>
 <div class="tp-tools"><strong>People</strong><button id="td-sync" type="button">Sync tags</button><select id="tp-filter" aria-label="Filter by manual tag"><option value="">All visits</option></select></div>
-<div class="tp-visits"><div id="tp-strip" aria-label="Recent visits"></div>
+<div class="tp-visits"><div id="tp-strip" aria-label="Recent visits"></div><div class="td-photo-nav"><button type="button" id="tp-newer">‹ Newer</button><span id="tp-gallery-note" aria-live="polite"></span><button type="button" id="tp-older">Older ›</button></div>
 <div id="tp-picked">
-<button id="tp-scene" title="Open full picture"><img id="tp-picture" hidden alt="Selected entrance image"></button>
+<button id="tp-scene" type="button" title="Tap to enlarge or double-tap to play the recording"><img id="tp-picture" hidden alt="Selected entrance image"></button><button id="tp-play-visit" type="button">▶ Play clip</button>
 <div class="tp-flex"><b id="tp-date"></b><span id="tp-countframe"></span></div>
 <div id="tp-age"></div><p id="tp-detection"></p>
 <div class="tp-directions" id="tp-presets" style="grid-template-columns:repeat(3,1fr)" aria-label="Manual labels"></div>
@@ -4519,7 +4536,15 @@ function setupClips(db,auth,uid,localRead){
  const dist=t=>{const d=Math.max(1,Math.round(Math.abs(t)));return (d>=60?Math.floor(d/60)+' min ':'')+(d%60)+' s'};
  const relation=t=>t===null?'Timing pending':t===0?'Sound during clip':dist(t)+(t>0?' after clip':' before clip');
  let source=[],clips=[],sounds=[],tab=0,url=null,epoch=0,waiting=null,selected=null,dead=false;
- const alive=n=>!dead&&n===epoch&&box.open&&auth.currentUser?.uid===uid;
+ const pageRequest={};
+ const alive=n=>!dead&&auth.currentUser?.uid===uid&&(n===pageRequest? !document.hidden : n===epoch&&box.open);
+ const root=document.getElementById('somerset-monitor');
+ if(root)root.readVisitPage=async token=>{
+   if(!/^[0-9a-f]{24}$/.test(token)||!alive(pageRequest))throw Error();
+   const bytes=await request(token,pageRequest);
+   if(!alive(pageRequest))throw Error();
+   return JSON.parse(new TextDecoder().decode(bytes))
+ };
  function stop(){
    ++epoch;waiting?.();waiting=null;
    player.onerror=null;player.onloadedmetadata=null;player.pause();player.hidden=true;
@@ -4541,8 +4566,8 @@ function setupClips(db,auth,uid,localRead){
    if(!alive(n))throw Error();
    const head=await new Promise((resolve,reject)=>{
      let off=()=>{},timer;
-     const done=x=>{clearTimeout(timer);off();waiting=null;x?resolve(x):reject(Error())};
-     timer=setTimeout(()=>done(),item==='index'?22000:85000);waiting=()=>done();
+     const done=x=>{clearTimeout(timer);off();if(n!==pageRequest)waiting=null;x?resolve(x):reject(Error())};
+     timer=setTimeout(()=>done(),item==='index'?22000:85000);if(n!==pageRequest)waiting=()=>done();
      off=ref.onSnapshot(s=>{
         if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
         const v=s.data();if(v?.state)done(v)
@@ -4607,10 +4632,14 @@ function setupClips(db,auth,uid,localRead){
     if(!list.children.length)put(list,'small',tab?'No sounds in this view.':'No clips indexed for this day.');
  }
  async function load(){
-    stop();const n=epoch;selected=null;source=[];by('options').hidden=true;tab=0;note.textContent='Checking the private recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
+    stop();const n=epoch;selected=null;source=[];
+    const photo=root?.nextVisit,byID=root?.nextClip,quick=photo&&root?.photoIndex!=='index'&&root?.photoIndex;
+    by('sounds').hidden=!!quick;
+    if(root){root.nextVisit=null;root.nextClip=null}
+    by('options').hidden=true;tab=0;note.textContent='Checking the private recording library…';by('clips').textContent='Clips';by('sounds').textContent='Sounds';
     list.replaceChildren();days.replaceChildren();clips=[];sounds=[];caption.textContent=about.textContent='';
     try{
-       const result=await request('index',n);
+       const result=await request(quick||'index',n);
        if(!alive(n))return;
        const v=JSON.parse(new TextDecoder().decode(result));
        clips=v.clips;
@@ -4622,11 +4651,19 @@ function setupClips(db,auth,uid,localRead){
        if(clips.length)days.value=day(clips[0].start);
        note.textContent=clips.length?'Choose a recording to play.':'No recordings indexed yet.';
        caption.textContent='Updated '+clock(v.at);
-       about.textContent='Times are approximate. A sound alone cannot confirm a door movement.';
+       about.textContent=quick?'Matched by time. Refresh to include sounds.':'Times are approximate. A sound alone cannot confirm a door movement.';
        draw()
-       if(ctl?.nextClip){
-          const wanted=clips.find(c=>c.id===ctl.nextClip);ctl.nextClip=null;
-          if(wanted){days.value=day(wanted.start);draw();play(wanted,nearest(wanted))}
+       if(photo||byID){
+          const choices=byID?clips.filter(c=>c.id===byID):clips.filter(c=>{
+             const delta=photo/1000-c.start;
+             return delta>=0&&delta<=Math.min(22,c.seconds?c.seconds+1:22)
+          });
+          if(choices.length===1){
+             const wanted=choices[0];days.value=day(wanted.start);draw();play(wanted,nearest(wanted))
+          }else{
+             note.textContent=choices.length?'Several recordings overlap the picture. Choose a clip below.':'No matching recording yet. Refresh shortly or choose a clip below.';
+             if(photo){caption.textContent='Picture · '+clock(photo/1000);if(dates.has(day(photo/1000))){days.value=day(photo/1000);draw()}}
+          }
        }
     }catch(e){if(alive(n))note.textContent='Unable to load recordings. Check the relay and sign in again if needed.'}
  }
@@ -5044,7 +5081,7 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  };
  const tapVisit=e=>{
    const match=items.find(x=>x.ms===e.detail);if(!match)return;
-   q('filter').value='';selected=match;draw();q('scene').scrollIntoView({block:'center'})
+   q('filter').value='';selected=match;follow=match===items[0];draw();reveal();q('scene').scrollIntoView({block:'center'})
  };
  const tower=document.getElementById('somerset-monitor');
  tower.addEventListener('tower-select',tapVisit);
@@ -5075,12 +5112,89 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  });
  q('save').onclick=()=>record('name',q('who').value.trim());
  q('who').onkeydown=e=>{if(e.key==='Enter')q('save').click()};
- q('filter').onchange=()=>{selected=null;draw()};
- q('scene').onclick=()=>{
-   if(!selected)return;
-   const box=pop(q('date').textContent),img=new Image();
-   img.src=q('picture').src;img.alt='Entrance camera image';box.append(img)
- };
+ q('filter').onchange=()=>{selected=null;strip.scrollLeft=0;draw()};
+ const strip=q('strip'),older=q('older'),newerButton=q('newer'),galleryNote=q('gallery-note');
+ let cursor=null,fetching=false,generation=0,follow=true,scrollFrame=0;
+ function nav(){
+    const atEnd=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-3;
+    newerButton.disabled=strip.scrollLeft<3;
+    older.disabled=fetching||(atEnd&&!cursor);
+    older.textContent=fetching?'Loading…':'Older ›';
+    const visible=[...strip.children].map((el,i)=>[el,i+1]).filter(([el])=>{
+      const a=el.getBoundingClientRect(),b=strip.getBoundingClientRect();return a.right>b.left+5&&a.left<b.right-5
+    });
+    galleryNote.textContent=visible.length?(visible[0][1]+'–'+visible.at(-1)[1]+' of '+strip.children.length+(cursor?'+':'')):'';
+ }
+ function frame(){cancelAnimationFrame(scrollFrame);scrollFrame=requestAnimationFrame(nav)}
+ function reveal(){
+    const el=strip.querySelector('[aria-pressed=true]');if(!el)return;
+    const a=el.getBoundingClientRect(),b=strip.getBoundingClientRect();
+    if(a.left<b.left)strip.scrollLeft+=a.left-b.left;
+    else if(a.right>b.right)strip.scrollLeft+=a.right-b.right;
+    frame()
+ }
+ function shiftPage(sign){
+    const b=strip.firstElementChild;if(!b)return;
+    const w=b.offsetWidth+5;
+    strip.scrollBy({left:sign*Math.max(1,Math.floor((strip.clientWidth+5)/w))*w,behavior:'smooth'})
+ }
+ async function pageBack(){
+    if(fetching||dead)return;
+    if(strip.scrollLeft+strip.clientWidth<strip.scrollWidth-3){shiftPage(1);return}
+    if(!cursor||!tower.readVisitPage)return;
+    const ticket=++generation,token=cursor,oldCount=strip.children.length;
+    fetching=true;nav();state('Loading older pictures…');
+    try{
+       const data=await tower.readVisitPage(token);
+       if(dead||ticket!==generation)return;
+       if(!Array.isArray(data.visits)||!data.visits.length||data.more===token)throw Error();
+       const known=new Set(items.map(e=>e.ms));
+       items.push(...data.visits.filter(e=>!known.has(e.ms)));
+       cursor=data.more||null;follow=false;draw();
+       if(strip.children.length>oldCount)shiftPage(1);
+       else state('No more matches on this page. Change the filter or try Older again.')
+    }catch{if(!dead&&ticket===generation)state('Older pictures unavailable. Check your sign-in and try again.')}
+    finally{if(!dead&&ticket===generation){fetching=false;nav()}}
+ }
+ newerButton.onclick=()=>shiftPage(-1);older.onclick=pageBack;
+ strip.onscroll=frame;
+ let edgeX=null;
+ strip.addEventListener('touchstart',e=>{edgeX=strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-3?e.touches[0]?.clientX:null},{passive:true});
+ strip.addEventListener('touchend',e=>{if(edgeX!=null&&edgeX-e.changedTouches[0]?.clientX>45&&cursor)pageBack();edgeX=null},{passive:true});
+ const resizeStrip=new ResizeObserver(frame);resizeStrip.observe(strip);
+ function playVisit(visit){
+    if(dead||!visit||!tower.isConnected)return;
+    clearTimeout(single);
+    if(q('pop').open)q('pop').close();
+    const opener=q('recordings');
+    if(!opener||opener.hidden){state('Recording player unavailable.');return}
+    tower.photoIndex=visit.photoMs?'18d392e381613f7be4a5874b':'index';tower.nextClip=null;tower.nextVisit=visit.photoMs||visit.ms;opener.click()
+ }
+ let single=0,lastPhoto=null;
+ function tap(el,photo,onSingle){
+    let last=0;
+    el.onclick=event=>{
+      const visit=photo();if(!visit||dead)return;
+      const now=performance.now();
+      if(last&&now-last<350&&lastPhoto===visit.ms&&event.detail!==0){
+        clearTimeout(single);last=0;playVisit(visit);return
+      }
+      clearTimeout(single);last=now;lastPhoto=visit.ms;
+      if(onSingle){
+        if(event.detail===0){onSingle(visit);last=0}
+        else single=setTimeout(()=>{last=0;if(!dead&&selected?.ms===visit.ms&&!q('pop').open)onSingle(visit)},350)
+      }
+    };
+    el.ondblclick=e=>{e.preventDefault();if(!document.getElementById('dc-box').open)playVisit(photo())}
+ }
+ q('play-visit').onclick=()=>playVisit(selected);
+ tap(q('scene'),()=>selected,visit=>{
+   const box=pop(q('date').textContent),img=new Image(),play=document.createElement('button');
+   img.src=q('picture').src;img.alt='Entrance camera image. Double-tap to play clip.';img.style.touchAction='manipulation';
+   play.textContent='▶ Play clip';play.type='button';play.className='td-visit-play';play.onclick=()=>playVisit(visit);
+   box.append(img,play);tap(img,()=>visit)
+ });
+
  function thumb(e,button){
     const canvas=document.createElement('canvas');canvas.width=canvas.height=160;button.append(canvas);
     const img=new Image();
@@ -5104,7 +5218,7 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
    }
    if([...filter.options].some(o=>o.value===val))filter.value=val;
    const list=items.filter(e=>!filter.value||(filter.value==='-'?!who(e):who(e)===filter.value.slice(1)));
-   q('strip').replaceChildren();q('private').hidden=!items.length;
+   const scroll=strip.scrollLeft;strip.replaceChildren();frame();q('private').hidden=!items.length;
    q('picked').hidden=!list.length;
    if(!list.length){state(items.length?'No visits match this filter.':'No person images received yet.');return}
    const a=selected=list.find(x=>x.ms===selected?.ms)||list[0];
@@ -5113,9 +5227,9 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
       b.title=new Date(e.ms).toLocaleString('en-GB');b.setAttribute('aria-label',(who(e)||'Visit')+' · '+b.title);
       thumb(e,b);const caption=document.createElement('span');
       caption.textContent=who(e)||new Date(e.ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
-      b.append(caption);b.onclick=()=>{selected=e;draw()};q('strip').append(b);
+      b.append(caption);b.type='button';b.onclick=()=>{selected=e;follow=e===items[0];draw();reveal();strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};strip.append(b);
    }
-   q('picture').src='data:image/jpeg;base64,'+a.image;q('picture').hidden=false;
+   strip.scrollLeft=scroll;q('picture').src='data:image/jpeg;base64,'+a.image;q('picture').hidden=false;
    q('date').textContent=new Date(a.ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
    q('countframe').textContent=a.count===1?'1 image':a.count+' images';
    q('age').textContent=a.source==='Archive'?'Person · Phone archive':'Person detected';
@@ -5148,8 +5262,15 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
           const data=JSON.parse(new TextDecoder().decode(plain)),list=data.visits||data;
           groups=data.groups||['A','B','C'];
           lastPresses=Array.isArray(data.rings)?[...data.rings].reverse():[];showPresses(data.rings);const newer=items.length&&list[0]?.ms>items[0].ms;
-          items=list;clearTimeout(timer);off();key=null;requested=false;if(queued){queued=false;queueMicrotask(load)}
-          if(newer){selected=null;q('filter').value='';q('saved').textContent='New person alert'}
+          const prior=items,keepHistory=prior.length>6&&prior.some(x=>list.some(y=>y.ms===x.ms));
+          generation++;fetching=false;
+          const merged=new Map((keepHistory?prior:[]).map(x=>[x.ms,x]));
+          for(const x of list)merged.set(x.ms,x);
+          items=[...merged.values()].filter(x=>Date.now()-x.ms<=7*86400000).sort((x,y)=>y.ms-x.ms).slice(0,36);
+          if(!keepHistory)cursor=data.more||null;
+          if(items.length>=36)cursor=null;
+          clearTimeout(timer);off();key=null;requested=false;if(queued){queued=false;queueMicrotask(load)}
+          if(newer){if(follow&&strip.scrollLeft<4&&!q('filter').value){selected=null;strip.scrollLeft=0}q('saved').textContent='New person alert'}
           draw()
         }catch{state('Unable to display the latest pictures.')}
      },()=>state('Private pictures unavailable.'));
@@ -5163,7 +5284,7 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
  let queued=false;const signal=collection.doc('peopleSignal').onSnapshot(s=>{if(!s.metadata.fromCache){if(requested)queued=true;else load()}},()=>state('Unable to receive person alerts.'));
  const show=()=>{if(!document.hidden)load()};
  document.addEventListener('visibilitychange',show);
- return ()=>{dead=true;tower.removeEventListener('tower-recap',recapImages);stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
+ return ()=>{dead=true;generation++;clearTimeout(single);resizeStrip.disconnect();cancelAnimationFrame(scrollFrame);tower.removeEventListener('tower-recap',recapImages);stopTags();tower.removeEventListener('tower-select',tapVisit);clearTimeout(pressTimer);q('presses').hidden=true;q('press-list').replaceChildren();q('press-status').textContent='';clearTimeout(timer);signal();off();document.removeEventListener('visibilitychange',show);items=[];key=null;q('strip').replaceChildren();q('picture').removeAttribute('src')}
 }
 // Fragmented AVC for a single authorised live session. Recreate on every view.
 function cameraPlayer(onPicture,onFail){
