@@ -21,6 +21,22 @@ function billed(p,kwh,days=0){
  const cents=Math.round((kwh*p.rate+days*p.standing)*100000)/100000;
  return '£'+(Math.round(cents)/100).toFixed(2)
 }
+function tdSpend(m,p,cached){
+ const {now,pt,W,r,today,days}=m,valid=v=>Number.isFinite(v)&&v>=0;
+ const live=!cached&&pt>0&&now-pt<300000&&pt<=now+10000&&valid(W);
+ const last=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).toISOString().slice(0,10);
+ const good=Object.keys(days).filter(d=>{
+   const v=days[d];
+   return d<today&&Date.parse(d)>=Date.parse(today)-14*86400000&&Number.isFinite(v?.coverage)&&v.coverage>=79200&&valid(v.wh)&&!v.reset&&!v.gaps
+ }).sort().reverse().slice(0,7);
+ const avg=good.length>=3?good.reduce((a,d)=>a+days[d].wh,0)/(good.length*1000):null;
+ const n=+last.slice(-2),expires=p?.end&&p.end<last;
+ const rate=!p?'No tariff':!live?(cached?'Offline':pt?'Stale':'Waiting'):billed(p,W/1000);
+ const day=!p?'—':r.reset?'Reset':!valid(r.wh)?'—':billed(p,r.wh/1000,1);
+ const partial=!!(r.gaps||!r.first||!r.last||r.first>Date.parse(today)+600000||now-r.last>600000);
+ const month=!p?'—':expires?'Rate ends':avg===null?'Need '+(3-good.length)+(good.length===2?' day':' days'):billed(p,n*avg,n);
+ return {rate,day,month,avg,n,partial,expires,count:good.length,live,cached}
+}
 function planEnd(x){
  return new Date(x+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 }
@@ -662,6 +678,35 @@ function planEnd(x){
 @container(min-width:650px){#td-home .ts-control{grid-template-columns:repeat(9,minmax(0,1fr))}#td-home .ts-control button,#td-home .ts-control button[data-view]{grid-column:auto}}
 .td-layer .td5-bars div{display:flex;justify-content:space-between;margin:4px 0;padding:4px 8px}
 .td-layer .td5-layerbar [aria-pressed=true]{border-color:#83cabe;color:#a8efd8}
+#td-home #td-spend,#td-home #td-signals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;flex:none;width:100%;text-align:left;padding:7px 0;border-radius:6px;background:#101d27;border:1px solid #708ca343;color:#f2e9d4;font:500 13px/1.25 system-ui;font-variant-numeric:tabular-nums}
+#td-home #td-spend{margin-top:5px;background:linear-gradient(105deg,#183333,#12232c 75%);border-color:#69bfb552;position:relative}
+#td-home #td-spend:hover{border-color:#99dccc}
+#td-home #td-spend::after{content:'↗';color:#91c9bf;position:absolute;top:4px;right:6px;font-size:12px}
+#td-home :is(#td-spend,#td-signals)>span{min-width:0;display:grid;gap:2px;padding:0 10px}
+#td-home :is(#td-spend,#td-signals)>span+span{border-left:1px solid #7aa9b642}
+#td-home :is(#td-spend,#td-signals) small{font:10px/1.2 ui-monospace,monospace;letter-spacing:.045em;text-transform:uppercase;color:#b7cbd5}
+#td-home #td-spend b{font-size:16px;font-weight:550;overflow-wrap:anywhere}
+#td-home #td-spend[data-fresh=true]>span:first-child b{color:#93efd3}
+#td-home #td-signals{margin-top:-5px;color:#b5cbd6;background:#0f1e2a}
+#td-home #td-signals b{font-weight:500;font-size:12px}
+#td-home #td-signals>span{--light:#ffc16d}
+#td-home #td-signals>span:nth-child(2){--light:#74ebc7}
+#td-home #td-signals>span:nth-child(3){--light:#9acaff}
+#td-home #td-signals [data-active=true] small::before{display:inline-block;content:'';width:6px;height:6px;border-radius:50%;background:var(--light);margin:0 5px 1px 0}
+#td-home #td-signals [data-active=true] b{color:var(--light)}
+#tower-panels #td-home #tp-decks .td-r[data-aged=true]{border-style:dashed;border-color:#91a5b7}
+#tower-panels #td-home #tp-decks .td-r.lit{background:linear-gradient(to right,#ffc46e var(--td-level),#6e593f var(--td-level)) bottom/100% 3px no-repeat,linear-gradient(110deg,#805329,#473322)}
+#tower-panels #td-home #tp-decks .td-r.lit[data-aged=true]{background-color:#403931;background-image:linear-gradient(to right,#c49d69 var(--td-level),#6e593f var(--td-level)),none;box-shadow:none}
+#tower-panels #td-home #tp-decks .td-r[aria-pressed=true]{outline:1.5px solid #d0edff;outline-offset:1px}
+#tower-panels #td-home #tp-decks .td-r[aria-pressed=true]:not(.lit){background:#21405a}
+#tower-panels #td-home.wide-study :is(#td-spend,#td-signals){display:none}
+@container(max-width:380px){
+ #td-home :is(#td-spend,#td-signals)>span{padding:0 6px}
+ #td-home :is(#td-spend,#td-signals) small{font-size:9px;letter-spacing:0}
+ #td-home #td-spend b{font-size:14px}
+ #td-home #td-signals b{font-size:11px}
+ #td-home #td-spend::after{display:none}
+}
 #td-home.wide-study .tp-desk{flex-shrink:0}
 :is(#tp-inside,#td-page) .td-layer{margin-top:18px}
 :is(#tp-inside,#td-page) .td-layer input{width:100%}
@@ -716,6 +761,9 @@ function planEnd(x){
     <section class="tp-card" id="td-home" aria-label="Interactive 3D tower and extension">
 <div class="tp-top"><h3><svg viewBox="0 0 24 24"><path d="M9 17C9 14 5 13 5 9a7 7 0 0 1 14 0c0 4-4 5-4 8zM9 20h6m-5 3h4"/></svg>Tower in 3D</h3><span id="tp-count">Last reports</span></div>
 <div class="ts-rail" role="group" aria-label="Building readings"><button type="button" data-ts="power"><em>Demand</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="air"><em>Indoor</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="lift"><em>Lift stop</em><strong>—</strong><small>Waiting</small></button><button type="button" data-ts="door"><em>Entrance</em><strong>—</strong><small>Waiting</small></button></div><div class="tp-plan">
+<button type="button" id="td-spend" aria-label="Electricity costs and tariff">
+<span><small>Power now</small><b>—</b></span><span><small>Today</small><b>—</b></span><span><small>Month est.</small><b>—</b></span>
+</button>
 <div id="td-stars" hidden></div>
 <div class="ts-control" role="group" aria-label="3D view">
 <button type="button" data-view="whole" aria-pressed="true">Whole</button>
@@ -726,7 +774,10 @@ function planEnd(x){
 <button type="button" data-turn="-30" aria-label="Rotate left">↶</button><button type="button" data-turn="30" aria-label="Rotate right">↷</button>
 <button type="button" data-turn="0" aria-label="Reset view">Reset</button><button type="button" data-expand aria-pressed="false">Expand</button></div>
 <div class="td-cut" id="tp-decks"><canvas tabindex="0" role="img" aria-label="Ghosted 3D tower and extension. Drag or use arrow keys to rotate. Choose a room by its label."></canvas><button type="button" class="td-r" id="tp-R61" data-room="R61" disabled>R61</button><button type="button" class="td-r" id="tp-R62" data-room="R62" disabled>R62</button><button type="button" class="td-r" id="tp-R51" data-room="R51" disabled>R51</button><button type="button" class="td-r" id="tp-R52" data-room="R52" disabled>R52</button><button type="button" class="td-r" id="tp-R41" data-room="R41" disabled>R41</button><button type="button" class="td-r" id="tp-R42" data-room="R42" disabled>R42</button><button type="button" class="td-r" id="tp-R11" data-room="R11" disabled>R11</button><button type="button" class="td-r" id="tp-R21" data-room="R21" disabled>R21</button><button type="button" class="td-r" id="tp-R13" data-room="R13" disabled>R13</button><button type="button" class="td-r" id="tp-R12" data-room="R12" disabled>R12</button><span class="td-car" id="tp-car" hidden></span></div>
-<p class="ts-caption">Drag to rotate · Tap a room to select · X-ray shows a symbolic spiral · Explode separates floors</p>
+<div id="td-signals" aria-label="Recent reports on the model" role="group">
+<span><small>Lighting</small><b>—</b></span><span><small>Lift</small><b>—</b></span><span><small>Entrance</small><b>—</b></span>
+</div>
+<p class="ts-caption">Tap a room · Drag to rotate · Amber shows brightness · Dashed means over 6 h old or unverified · Dots show 30 min of activity · Lift at last report · Entrance marker and X-ray stair are schematic</p>
 <div class="tp-desk">
 <div class="tp-key"><span><i></i>On</span><span><i></i>Off</span><span><i></i>Unmapped</span></div>
 <div><small id="tp-floor">Room</small><div class="tp-room" id="tp-room">Choose a room</div><div class="tp-reading" id="tp-reading"></div><p id="tp-time"></p><button id="td-roomlog" type="button">Room history</button></div>
@@ -933,13 +984,11 @@ function tdInsights(i){
      section('chart','Re-levelling trend','Per 100 trips',row('Today',m.ratio===null?'Waiting for 20 trips':m.ratio)+row('Mean timed correction today',r.timedCorrections?v(r.correctionDs/r.timedCorrections/10,' s',1):'—')+row('Reference median',a.ref?.rates?.[0]??'—')+row('Reference 90th percentile',a.ref?.rates?.[1]??'—')+table(['Day GMT','Trips','Re-levels','Longer'],m.sorted.slice(0,7).map(d=>[d.slice(5),m.days[d].trips||0,m.days[d].levels||0,m.days[d].slow||0]))+fine('Reported events only. Partial days and multi-leg trips can skew results. No assessment of lift safety.'))
  }
  if(i===2){
-   const price=D.tariff,monthly=m.avg===null?null:m.avg*new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
-   const cost=k=>billed(price,k),daysInMonth=new Date(Date.UTC(new Date(now).getUTCFullYear(),new Date(now).getUTCMonth()+1,0)).getUTCDate();
-   const expiry=price?.end&&price.end<m.today.slice(0,8)+daysInMonth;
+   const price=D.tariff,totals=tdSpend(m,price,D.offline),cost=k=>billed(price,k);
    const series=m.hourly.map(([k,x])=>[k.padStart(2,'0')+'h',v(x[4]/1000,'',2),x[1]+' W',cost(x[4]/1000)]).reverse();
    const peaks=D.power.filter(([t,w])=>w>=10000&&t<=now&&now-t<86400000);
    const matches=peaks.filter(([t])=>m.trips.some(([end,,,duration])=>t>=end-duration*1000-3000&&t<=end+3000));
-   return section('power','Meter & cost',price?(price.local?'Device · ':'')+price.rate.toFixed(2)+' p/kWh':'Check tariff in Briefing',row('At last demand · per hour',cost(W/1000))+row('Today · usage only',r.wh==null?'—':v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('Standing charge',price?price.standing.toFixed(2)+'p/day':'—')+row('Today incl. one day charge',billed(price,r.wh==null?NaN:r.wh/1000,1))+row('Month estimate incl. daily charges',monthly===null?'Needs 3 complete days':expiry?'Tariff ends this month':v(monthly,' kWh/mo')+' · '+billed(price,monthly,daysInMonth))+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. Hourly and lift figures exclude the standing charge. Today includes observed usage only plus one charge where shown. See Briefing for tariff details.'))+
+   return section('power','Meter & cost',price?(price.local?'Device · ':'')+price.rate.toFixed(2)+' p/kWh':'Check tariff in Briefing',row('Demand · per hour',totals.rate)+row('Today · usage only',r.wh==null?'—':v(r.wh/1000,' kWh',2)+' · '+cost(r.wh/1000))+row('Standing charge',price?price.standing.toFixed(2)+'p/day':'—')+row('Today incl. one day charge',totals.day)+row('Month estimate incl. daily charges',totals.month)+row('Modelled lift ascents today',v(r.ascent/10000,' kWh',2))+row('≥10 kW samples near trips',peaks.length?matches.length+' / '+peaks.length:'None in recent samples')+fine('Recent samples within ±3 s of a reported journey interval. Coincidence alone does not attribute demand. Whole-meter counter changes, subject to calibration. Lift estimate uses historical route medians and a two-ascent calibration. Hourly and lift figures exclude the standing charge. Today includes observed usage only plus one charge where shown. See Briefing for tariff details.'))+
    section('chart','Electricity and weather','Daily observations',table(['GMT','Meter h','kWh','Outside °C','Peak RH'],m.sorted.filter(d=>m.days[d].last).slice(0,10).map(d=>{
        const x=m.days[d];return [d.slice(5),v(x.coverage/3600,'',1),v(x.wh/1000,'',2),x.outN?v(x.outSum/x.outN,'',1):'—',v(x.rh,'%')]
    }))+fine('Weather is the mean of available London City observations. Partial days and different working patterns affect the comparison.'))+
@@ -3182,21 +3231,25 @@ function orbitTower(root,past=false){
    ctx.beginPath();ctx.arc(...compass,16,0,2*pi);ctx.strokeStyle='#7bacc264';ctx.stroke();
    ctx.save();ctx.translate(...compass);ctx.rotate(Math.atan2(sn,cs));ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-8,4);ctx.lineTo(-4,0);ctx.lineTo(-8,-4);ctx.closePath();ctx.fillStyle='#aad8d5';ctx.fill();ctx.restore();
    words('N',compass[0]+cs*24,compass[1]+sn*24+3,'#9acac6',10,'center');
-   const anchors={},extY=5.3+spread;
+   const lanterns=[],anchors={},extY=5.3+spread;
    function room(k){
       const [x,X,y0,Y0,lo,hi]=boxes[k],z=up(lo),Z=hi+rise(lo)*gap,y=y0+(y0>5?spread:0),Y=Y0+(y0>5?spread:0);
       const el=byId[k],selected=el.getAttribute('aria-pressed')==='true',lit=el.classList.contains('lit');
       const intensity=clamp(parseFloat(el.dataset.state)||0,0,100)/100;
-      const b=selected?'#ffe2a1':lit?'#f9bc66d9':k==='R62'?'#80919b68':'#89c6e982';
+      const old=el.dataset.aged==='true';
+      const b=selected?'#e1f6ff':lit?'#f9bc66d9':k==='R62'?'#80919b68':'#89c6e982';
+      ctx.save();if(old)ctx.globalAlpha=.54;
       const centre=P([(x+X)/2,(y+Y)/2,(z+Z)/2]);
       if(lit){
          const glow=ctx.createRadialGradient(...centre,0,...centre,scale*4);
          glow.addColorStop(0,'rgba(255,185,66,'+(.1+.27*intensity)+')');glow.addColorStop(1,'#f4ad3900');
          ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
       }
-      box(x,X,y,Y,z+.08,Z-.16,lit?'#ffc96894':selected?'#efca8344':'#7cb5dc26',
-        lit?'rgba(249,173,70,'+(.26+.47*intensity)+')':selected?'#c69b574d':'#4d9bc732',
-        lit?'rgba(246,154,47,'+(.22+.45*intensity)+')':selected?'#c69b573b':'#4d93c229',b,selected?1.6:.85,k);
+      box(x,X,y,Y,z+.08,Z-.16,lit?'rgba(255,197,95,'+(.1+.55*intensity)+')':selected?'#81cfff43':'#7cb5dc26',
+        lit?'rgba(249,173,70,'+(.26+.47*intensity)+')':selected?'#63baff46':'#4d9bc732',
+        lit?'rgba(246,154,47,'+(.22+.45*intensity)+')':selected?'#66bdef38':'#4d93c229',b,selected?1.6:.85,k);
+      ctx.restore();
+      if(lit)lanterns.push({x,X,y,Y,z,Z,intensity,old});
       const side=k[2]!=='1'||k==='R21';
       anchors[k]=[P([cs>0?X:x,sn>0?Y:y,(z+Z)/2]),centre,b,side];
    }
@@ -3278,6 +3331,24 @@ function orbitTower(root,past=false){
    }
    if(sn<0){extension();tower()}else{tower();extension()}
    if(split)for(const z of land.map(up))line([1.6,5.29,z],[1.6,extY,z],edge,.75,[2,3]);
+// Project light pools onto the floor of each lit volume, keeping the masonry visible.
+   for(const {x,X,y,Y,z,Z,intensity,old} of lanterns){
+     ctx.save();
+     ctx.globalAlpha=old?.25:1;
+     const pane=plane(x+.04,X-.04,y+.04,Y-.04,z+.14);
+     const centre=P([(x+X)/2,(y+Y)/2,z+.14]);
+     const pool=ctx.createRadialGradient(...centre,0,...centre,Math.max(1,scale*(X-x)*.68));
+     pool.addColorStop(0,'rgba(255,240,172,'+(.18+.78*intensity)+')');
+     pool.addColorStop(.6,'rgba(255,182,63,'+(.08+.64*intensity)+')');
+     pool.addColorStop(1,'#ee801200');
+     poly(pane,pool,'rgba(255,199,113,'+(.32+.53*intensity)+')',1.1);
+     for(const wall of [sn>=0?[pane[3],pane[2]]:[pane[0],pane[1]],cs>=0?[pane[1],pane[2]]:[pane[0],pane[3]]]){
+        const wash=ctx.createLinearGradient(...P(wall[0]),...P([...wall[0].slice(0,2),Z]));
+        wash.addColorStop(0,'rgba(255,161,42,'+(.06+.38*intensity)+')');wash.addColorStop(1,'#ffc77800');
+        poly([...wall,...wall.slice().reverse().map(([i,j])=>[i,j,Z-.2])],wash,null)
+     }
+     ctx.restore()
+   }
    // Draw the shaft through masonry. The car indicates the last reported landing only.
    for(const x of [-.575,1.008])for(const y of [5.36,7])line([x,y+spread,8.24],[x,y+spread,up(23.2)],'#7bebc183',.85,[2,2]);
    for(const z of land.map(up))poly(plane(-.575,1.008,extY+.06,7+spread,z),null,'#7bebc190',.7);
@@ -3299,17 +3370,39 @@ function orbitTower(root,past=false){
    const extLeft=cs<=0;
    const lines=Object.entries(anchors);
    const step=past?32:44;
+   const inset=past?7:Math.max(7,Math.round((w-scale*(12+spread)-2*labelW)*.30));
    for(const isExt of [true,false]){
       const left=extLeft===isExt,group=lines.filter(([k,a])=>a[3]===isExt);
       group.sort((a,b)=>a[1][1][1]-b[1][1][1]);
       let last=h-step/2-10;
       for(const [k,[p,mid,b]] of group.reverse()){
-         const el=byId[k],y=Math.min(last,mid[1]),x=left?7:w-labelW-7;last=y-step;
+         const el=byId[k],y=Math.min(last,mid[1]),x=left?inset:w-labelW-inset;last=y-step;
          el.style.left=x+'px';el.style.top=(y-step/2+2)+'px';el.style.width=labelW+'px';el.style.height=(step-4)+'px';
          const a=el.getAttribute('aria-pressed')==='true';
          lead(mid,left?x+labelW:x,y,a?'#ffdfa2':el.classList.contains('lit')?'#f0be74':'#8cb2c394',left?1:-1);
          el.dataset.zone=names[k];
       }
+   }
+const beacon=([x,y],color)=>{
+     ctx.save();ctx.fillStyle='#0e1c28';ctx.strokeStyle=color;ctx.lineWidth=1.2;
+     ctx.beginPath();ctx.arc(x,y,5.2,0,2*pi);ctx.fill();ctx.stroke();
+     ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,2.6,0,2*pi);ctx.fill();ctx.restore()
+   };
+   if(!past){
+     for(const [k,[,mid]] of lines)if(byId[k].dataset.recent==='true')beacon(mid,'#ffc16d');
+     if(car.dataset.entry)beacon(P([4.92,6.94+spread,up(9.342)+.9]),'#9acaff')
+   }
+   if(!car.hidden&&stop&&!motion){
+      const old=car.classList.contains('td-old'),color=old?'#b8c7d0':'#88f5ce';
+      const label=(old?'Old ':'')+['L02','L04','L05','L06'][+car.dataset.floor];
+      const p=P([.2,6.16+spread,stop+1.1]),bw=old?56:34;
+      const bx=clamp(p[0]+(extLeft?15:-15-bw),labelW+inset+4,w-labelW-bw-inset-4);
+      const by=clamp(p[1]-19,48,h-30);
+      ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(bx+bw/2,by);ctx.stroke();
+      ctx.fillStyle='#0b242b';ctx.fillRect(bx,by-9,bw,18);ctx.strokeRect(bx,by-9,bw,18);
+      words(label,bx+bw/2,by+3.6,color,10,'center');ctx.restore();
+      if(!past&&car.dataset.recent==='true')beacon(p,color)
    }
    if(!cut){
       for(const [z,name] of [[23.8,'07'],[26.16,'08'],[28.68,'09'],[31.36,'10']]){
@@ -3332,7 +3425,7 @@ function orbitTower(root,past=false){
  root.addEventListener('tower-journey',animate);
  const resize=new ResizeObserver(refresh);resize.observe(canvas);
  const changes=new MutationObserver(refresh);
- for(const el of [...rooms,car])changes.observe(el,{attributes:true,attributeFilter:['aria-pressed','data-state','hidden','class','data-floor']});
+ for(const el of [...rooms,car])changes.observe(el,{attributes:true,attributeFilter:['aria-pressed','data-state','hidden','class','data-floor','data-aged','data-recent','data-entry']});
  function move(dx,dy){yaw=(yaw+dx+360)%360;tilt=clamp(tilt+dy,6,44);refresh()}
  function set(v){view=v;for(const b of controls.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(v===b.dataset.view));refresh()}
  for(const b of controls.querySelectorAll('[data-view]'))b.onclick=()=>{if(b.dataset.view==="explode"){yaw=160;tilt=24}else if(b.dataset.view==="split"){yaw=158;tilt=18}set(b.dataset.view)};
@@ -3497,8 +3590,68 @@ function towerDesk(host,db,auth,uid,q,pop){
        }
     }
  }
+function costs(m){
+    const p=planFor(feed.contract,prefs.estimate,m.today);
+    return [p,tdSpend(m,p,feed.offline||!navigator.onLine||host.dataset.wait==='1')]
+ }
+ function showSpend(m){
+    const [p,c]=costs(m),bar=get('spend');
+    const names=[c.cached?'Cached':p?.local?'Device rate':c.live?'Power now':'Power',c.partial?'Today*':'Today','Month est.'];
+    const vals=[c.rate+(c.rate.startsWith('£')?'/h':''),c.day,c.month];
+    Array.from(bar.children).forEach((el,i)=>{
+      el.firstElementChild.textContent=names[i];el.lastElementChild.textContent=vals[i]
+    });
+    bar.dataset.fresh=String(c.live&&!!p);
+    bar.setAttribute('aria-label','Electricity cost details. '+names.map((v,i)=>v+' '+vals[i]).join('. ')+(c.partial?'. Partial day':''));
+    const box=q('pop').querySelector('.td-spend-detail');
+    if(box&&q('pop').open)costBreakdown(box,m);
+ }
+ function costBreakdown(box,m){
+    const [p,c]=costs(m);
+    box.replaceChildren();
+    head(box,'Electricity costs');
+    detail(box,'Last demand',m.pt?watts(m.W)+' · '+time(m.pt):'No reading');
+    if(c.cached)label(box,'Cached readings. Reconnect for updated costs.');
+    if(!p){label(box,'No valid tariff. Check the dates and rates in Briefing.');return}
+    detail(box,p.local?'Device override':'Building tariff',p.rate.toFixed(2)+'p/kWh');
+    detail(box,'Usage at this demand',c.live?c.rate+' per hour':c.cached?'Offline · cached':'Awaiting fresh meter data');
+    detail(box,'Daily standing charge',p.standing.toFixed(2)+'p');
+    detail(box,'Today · recorded use + one day',c.day);
+    if(c.partial||m.r.reset)label(box,m.r.reset?'Counter reset. Today’s total is unavailable.':'* Partial day. The recorded period may have gaps or be behind the latest demand.');
+    const month=new Date(m.now).toLocaleString('en-GB',{month:'long',timeZone:'UTC'});
+    detail(box,month+' estimate',c.expires?'Tariff ends before month end':c.avg===null?c.count+' of 3 days available':c.month);
+    label(box,c.avg===null?'The estimate needs at least three days with 22+ hours of coverage and no reported gaps or resets in the last fortnight.':c.expires?'Check the next tariff in Briefing.':'Estimate based on '+c.avg.toFixed(2)+' kWh/day over '+c.count+' recent metered days, plus standing charges for all '+c.n+' days. Actual usage may differ.');
+    label(box,'Meter days use GMT. The hourly figure excludes standing charges and pauses after five minutes without a fresh sample.');
+ }
+ function mapSignals(m){
+    const panel=get('signals'),car=q('car');
+    const fresh=t=>t>0&&t<=m.now&&m.now-t<=1800000&&!feed.offline;
+    const door=[...bells.map(t=>[t,'Bell']),...people.map(x=>[x.ms,'Person']),...(feed.sounds||[]).map(x=>[x[0],'Sound'])].filter(x=>fresh(x[0])).sort((a,b)=>b[0]-a[0])[0];
+    const trip=m.trips.find(x=>fresh(x[0])&&stopName(x[1])!=='—'&&stopName(x[2])!=='—');
+    const changes=[];
+    for(const [k,a] of lighting(feed)){
+       const el=q(k),at=+el.dataset.at;
+       el.dataset.aged=String(feed.offline||!at||at>m.now+10000||m.now-at>21600000);
+       const recent=a.length>1&&fresh(a.at(-1)[0])&&a.at(-1)[1]!=null&&a.at(-1)[1]!==a.at(-2)[1];
+       el.dataset.recent=String(recent);
+       if(recent)changes.push([a.at(-1)[0],k])
+    }
+    changes.sort((a,b)=>b[0]-a[0]);
+    car.dataset.entry=door?.[1]||'';
+    car.dataset.recent=String(!!trip);
+    const age=t=>m.now-t<60000?'now':Math.floor((m.now-t)/60000)+'m';
+    const labels=[['Lighting',changes.length?changes[0][1]+' · '+age(changes[0][0]):'—'],
+      ['Lift trip',trip?stopName(trip[1]).slice(1)+'→'+stopName(trip[2]).slice(1)+' · '+age(trip[0]):'—'],
+      ['Entrance',door?door[1]+' · '+age(door[0]):'—']];
+    Array.from(panel.children).forEach((el,i)=>{
+      el.lastElementChild.textContent=feed.offline?'Cached':labels[i][1];
+      el.dataset.active=String(labels[i][1]!=='—')
+    });
+ }
  function latest(m){
     rail(get('home'),feed,m.now);
+    showSpend(m);
+    mapSignals(m);
     const x=[...people.map(v=>[v.ms,'Person detected']),...bells.map(t=>[t,'Doorbell pressed']),...(feed.sounds||[]).map(([t])=>[t,'Possible impact']),...m.trips.slice(0,1).map(([t,a,b])=>[t,'Lift '+stopName(a)+' → '+stopName(b)]),...lighting(feed).flatMap(([k,a])=>a.slice(1).map(([t,v])=>[t,k+' · '+(v==null?'Unknown':v?v+'%':'Off')]))].filter(([t])=>t<=m.now&&m.now-t<=172800000).sort((x,y)=>y[0]-x[0])[0];
     get('latest').textContent=x?x[1]+' · '+ageAt(x[0],m.now)+' ↗':'Explore activity ↗';
  }
@@ -3541,7 +3694,7 @@ function towerDesk(host,db,auth,uid,q,pop){
        btn(p,'Lift details',()=>jump(1));return
     }
     if(k==='power'){
-      detail(p,'Last demand',watts(m.W)+' · '+time(m.pt));
+      costBreakdown(add(p,'div','','td-spend-detail'),m);
       detail(p,'Recent median',watts(m.run));detail(p,'Earlier median',watts(m.base));
       trace(p,feed.power.filter(x=>x[0]>=m.now-21600000),'W');
       detail(p,'Night demand · 01–05 GMT',watts(m.nightW));
@@ -3589,7 +3742,7 @@ function towerDesk(host,db,auth,uid,q,pop){
        rail(g,D,t,true);
        for(const [k,a] of lights){
          const b=plan.querySelector('[data-room="'+k+'"]'),[ts,v]=a.findLast(x=>x[0]<=t)||[];
-         b.classList.toggle('lit',v>0);b.style.setProperty('--td-warm',String(.12+.54*(v||0)/100));
+         b.dataset.aged=String(!!ts&&t-ts>21600000);b.classList.toggle('lit',v>0);b.style.setProperty('--td-warm',String(.12+.54*(v||0)/100));
          b.dataset.state=v==null?'—':(v?v+'%':'Off')+(t-ts>21600000?' *':'');b.title=ts?time(ts):'No earlier report'
        }
        changes.replaceChildren();head(changes,'Latest reports');
@@ -3971,7 +4124,7 @@ function towerDesk(host,db,auth,uid,q,pop){
     car.hidden=!valid;car.dataset.floor=valid?m.floor:'';
     if(valid){
        car.style.top=([540.63,459.33,402.77,363.58][+m.floor]-32)/6+'%';
-       car.classList.toggle('td-old',m.now-m.lt>120000);
+       car.classList.toggle('td-old',feed.offline||!m.lt||m.lt>m.now+10000||m.now-m.lt>120000);
        car.title='Controller stop '+m.floor+' · '+time(m.lt);
     }
     get('liftfloor').textContent=valid?'Lift · '+['L02','L04','L05','L06'][+m.floor]+' / stop '+m.floor:'Lift · unknown';
@@ -4343,10 +4496,16 @@ function recap(p,d){
  };
  const media=e=>{clips=e.detail;update()};
  const release=()=>{ack=[Date.now(),...ack].slice(0,16);save()};
+ get('spend').onclick=()=>inspect('power');
+ const resyncCost=()=>{if(safe()&&feed)showSpend(tdModel({...feed,at:Date.now()}))};
+ const meterWatch=new MutationObserver(resyncCost);
+ meterWatch.observe(host,{attributes:true,attributeFilter:['data-wait']});
+ window.addEventListener('offline',resyncCost);
+ document.addEventListener('visibilitychange',resyncCost);
  const events={'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
  for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
  update();
- return ()=>{gone=true;pageBox?.replaceChildren();refreshGroups=null;expanded.clear();positions.clear();recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
+ return ()=>{gone=true;meterWatch.disconnect();window.removeEventListener("offline",resyncCost);document.removeEventListener("visibilitychange",resyncCost);pageBox?.replaceChildren();refreshGroups=null;expanded.clear();positions.clear();recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
 }
 function setupClips(db,auth,uid,localRead){
  const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
@@ -4696,6 +4855,9 @@ function setupDoorRelease(){
        b.setAttribute('aria-label',b.title);
        b.dataset.state=r==='R62'?'Unmapped':l===null?'—':l?l+'%':'Off';
        b.style.setProperty('--td-warm',String(.12+.54*(l||0)/100));
+       b.style.setProperty('--td-level',(l||0)+'%');
+        b.dataset.at=String(reports.get(r)?.timestamp?.toMillis?.()||0);
+        if(valid(r))b.dataset.aged=String(!online||!+b.dataset.at||Date.now()-b.dataset.at>21600000||+b.dataset.at>Date.now()+10000);
        if(l>0)n++;if(l!==null)known++;
     }
     document.getElementById('td-scenes').disabled=!can();
