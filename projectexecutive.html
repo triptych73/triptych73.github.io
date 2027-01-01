@@ -163,7 +163,33 @@ function planEnd(x){
 
     <div id="protected-content" style="display: none;">
         <div id="td5-bar"><div>St Mary Somerset<small id="td-signal">Building monitoring · Connecting</small></div>
-<button id="td-alarm" type="button">Alerts</button><div><a href="projectexecutive.html">Portal ↗</a><button type="button" id="td5-exit" onclick="firebase.auth().signOut()">Sign out</button></div></div>
+<div class="sms-actions"><button id="td-alarm" type="button">Alerts</button><button id="sms-open" type="button">Passkeys</button></div><div><a href="projectexecutive.html">Portal ↗</a><button type="button" id="td5-exit" onclick="window.rememberBuilding();firebase.auth().signOut()">Sign out</button></div></div>
+<style>
+#td5-bar .sms-actions{display:flex;flex-direction:column;gap:4px}
+#td5-bar .sms-actions button{min-height:35px;margin:0}
+#td5-bar #sms-open{display:none}
+.entrance-admin #td5-bar #sms-open{display:block}
+#sms-keys{margin:auto;width:min(420px,calc(100vw - 24px));max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #43545c;border-radius:16px;background:#111e28;color:#eff1ec;padding:22px;font:15px/1.5 system-ui;text-align:left;color-scheme:dark}
+#sms-keys::backdrop{background:#050b11b8}
+#sms-keys h2{font:28px Georgia,serif;color:#eed5ae;margin:5px 0 18px}
+#sms-keys p,#sms-keys small{display:block;color:#c2d1db;margin:8px 0 14px}
+#sms-keys small{font-size:12px;margin:3px 0}
+#sms-keys input,#sms-keys button{font:inherit;border:1px solid #526974;padding:9px 13px;min-height:44px;border-radius:8px;background:#172935;color:#c6e9e3}
+#sms-keys input,#sms-keys #sms-add{width:100%;margin:6px 0;font-size:16px}
+#sms-keys #sms-add{background:#e4c38e;color:#17212a;font-weight:600}
+#sms-keys button:disabled{opacity:.55}#sms-keys #sms-close{float:right}
+#sms-keys li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #3b4c56;overflow-wrap:anywhere}
+#sms-keys #sms-status{color:#f1d3a3}#sms-keys #sms-signout{margin-top:12px}
+</style>
+<dialog id="sms-keys" aria-labelledby="sms-title">
+<button id="sms-close" type="button">Close</button><h2 id="sms-title">Passkeys</h2>
+<p>Use your fingerprint, face or device PIN to sign in. Your biometric data stays on your device.</p>
+<label for="sms-label">Name this passkey</label><input id="sms-label" maxlength="40" autocomplete="off" placeholder="My phone">
+<button type="button" id="sms-add" disabled>Add passkey</button>
+<p role="status" id="sms-status"></p><ul id="sms-list"></ul>
+<small>Add or remove a passkey within three minutes of signing in with your password. Your password remains available for recovery.</small>
+<button type="button" id="sms-signout">Sign out to use password</button>
+</dialog>
 <div id="td5-tabs" role="navigation" aria-label="Building">
 <button type="button" data-target="tower" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M6 21V7h12v14M4 7h16M6 7V2l2 5m10 0V2l-2 5M10 12h4m-4 4h4"/></svg>Tower</button><button type="button" data-target="door" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M6 21V3h12v18M14 13h1"/></svg>Door</button><button type="button" data-target="events" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg>Activity</button><button type="button" data-target="brief" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/></svg>Briefing</button><button type="button" data-target="4" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9M7 4h4v4H7zM14 10h4v4h-4zM8 16h4v4H8z"/></svg>Systems</button></div>
 <!-- Navbar -->
@@ -4470,9 +4496,112 @@ function setupClips(db,auth,uid,localRead){
  auth.onAuthStateChanged(u=>{if(u?.uid!==uid){dead=true;close();opener.hidden=true}});
 }
 
+const SomersetKeys=(()=>{
+ const service='https://somerset-passkeys-198760860999.europe-west2.run.app';
+ const supported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials?.get&&navigator.credentials?.create);
+ async function post(path,body,user){
+   const token=user?await user.getIdToken():null;
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+   try {
+     const res=await fetch(service+'/v1/'+path,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+       redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,
+       headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+     const data=await res.json();
+     if(!res.ok)throw Error(data.error||'denied');
+     return data;
+   }finally{clearTimeout(timer)}
+ }
+ const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+ const base=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ async function ceremony(purpose,user=null,label=''){
+   if(!supported)throw Error('unsupported');
+   const {options,flow}=await post('start',{purpose},user);
+   const register=purpose==='register';
+   if((register?options.rp.id:options.rpId)!=='stmsltd.uk')throw Error('denied');
+   options.challenge=bytes(options.challenge);
+   if(register){
+     options.user.id=bytes(options.user.id);
+     options.excludeCredentials?.forEach(k=>k.id=bytes(k.id));
+     options.authenticatorSelection.userVerification='required';
+   }else options.userVerification='required';
+   const c=await (register?navigator.credentials.create({publicKey:options}):navigator.credentials.get({publicKey:options}));
+   if(!c)throw Error('cancelled');
+   const r=c.response,response={clientDataJSON:base(r.clientDataJSON)};
+   if(register)response.attestationObject=base(r.attestationObject);
+   else Object.assign(response,{authenticatorData:base(r.authenticatorData),signature:base(r.signature),userHandle:r.userHandle?base(r.userHandle):null});
+   const credential={type:c.type,id:c.id,rawId:base(c.rawId),response};
+   const answer=await post('finish',{purpose,flow,credential,label},user);
+   if(purpose==='door'&&(!answer.verified||answer.flow!==flow))throw Error('denied');
+   return answer;
+ }
+ function explain(e){
+   if(e?.name==='NotAllowedError'||e?.message==='cancelled'||e?.name==='AbortError')return 'Passkey check cancelled or timed out. Try again or use your password.';
+   if(e?.name==='InvalidStateError')return 'A passkey is already saved with this provider.';
+   if(e?.message==='password_required')return 'For security, sign out and use your email and password. Return here within three minutes.';
+   if(e?.message==='use_mfa')return 'An authenticator is enabled. Use your password and authenticator code.';
+   if(e?.message==='slow')return 'Please wait a minute before trying again.';
+   return 'Passkey unavailable. Try your password or try again later.';
+ }
+ return {supported,ceremony,explain,post};
+})();
+
+(() => {
+ const $=id=>document.getElementById(id);
+ const modal=$('sms-keys'), note=$('sms-status'),list=$('sms-list'),label=$('sms-label'),create=$('sms-add');
+ const auth=firebase.auth();
+ let busy=false,seq=0;
+ const same=(user,op)=>user&&auth.currentUser===user&&seq===op&&modal.open;
+ function pending(state){
+   busy=state;
+   for(const b of modal.querySelectorAll('button:not(#sms-close),input'))b.disabled=state;
+   create.disabled=state||!SomersetKeys.supported||list.childElementCount>=8;
+ }
+ function report(msg){note.textContent=msg}
+ async function run(job){
+   if(busy||!modal.open)return;
+   const user=auth.currentUser,op=++seq;
+   pending(true);report('Checking account…');
+   try{
+     const text=await job(user);
+     if(!same(user,op))return;
+     const data=await SomersetKeys.post('list',{},user);
+     if(!same(user,op))return;
+     list.replaceChildren();
+     for(const key of data.keys){
+       const row=document.createElement('li'),info=document.createElement('div'),date=document.createElement('small'),btn=document.createElement('button');
+       info.textContent=key.label;
+       date.textContent=(key.used?'Last used ':'Added ')+new Date((key.used||key.created)*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+       info.append(date);btn.textContent='Remove';btn.type='button';
+       btn.setAttribute('aria-label','Remove '+key.label);
+       btn.onclick=()=>{
+         if(!confirm('Remove “'+key.label+'” from this account? This also stops future sign-ins with synced copies of this passkey.'))return;
+         run(async u=>{await SomersetKeys.post('remove',{id:key.id},u);return 'Passkey removed. Existing signed-in sessions remain active.'});
+       };
+       row.append(info,btn);list.append(row);
+     }
+     report(text||(data.keys.length?'Choose a passkey to remove it.':'No passkeys yet. Add one on this device.'));
+   }catch(e){if(same(user,op))report(SomersetKeys.explain(e))}
+   finally{if(same(user,op))pending(false)}
+ }
+ $('sms-open').onclick=()=>{
+   if(!auth.currentUser||modal.open)return;
+   label.value=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(navigator.userAgent)?'Android':/iPhone/.test(navigator.userAgent)?'iPhone':'My computer';
+   modal.showModal();pending(false);run(async()=>null)
+ };
+ $('sms-close').onclick=()=>modal.close();
+ modal.addEventListener('close',()=>{seq++;list.replaceChildren();note.textContent='';label.value='';busy=false});
+ auth.onAuthStateChanged(()=>{if(modal.open)modal.close()});
+ $('sms-signout').onclick=()=>{window.rememberBuilding();auth.signOut()};
+ create.onclick=()=>{
+    if(!label.value.trim()){report('Give the passkey a short name.');label.focus();return}
+    run(async u=>{const result=await SomersetKeys.ceremony('register',u,label.value.trim());if(!result.registered)throw Error();return 'Passkey added. You can now use it to sign in.'});
+ };
+})();
+
 function initHelvarControl(){
 const DOOR_UNLOCK_API = 'http://192.168.1.107:5050/api/door/unlock';
 function setupDoorRelease(){
+ const usedPassword=new Set();
  const buttons=['door-unlock-btn','hx-release'].map(id=>document.getElementById(id));
  const messages=['tp-release-note','hx-release-note'].map(id=>document.getElementById(id));
  let busy=false;
@@ -4484,11 +4613,33 @@ function setupDoorRelease(){
    if(!window.confirm('Release the front door for 3 seconds? Check who is there first.'))return;
    if(!allow()||busy)return;
    busy=true;update();show('Checking access…');
-   const start=Date.now();
+   const promptTime=Date.now();
    try{
+     const actor=auth.currentUser;
+     const login=await actor.getIdTokenResult();
+     const since=Date.now()-Date.parse(login.authTime);
+     if(!allow()||auth.currentUser!==actor||!Number.isFinite(since)||since < -30000||since>=3600000)return show('Sign in again. No command sent.');
+     const marker='somerset.door.password';
+     let passwordReady=false;
+     if(login.signInProvider==='password'&&since>=0&&since<60000&&!usedPassword.has(login.authTime)){
+        try{
+          if(localStorage.getItem(marker)!==login.authTime){
+             localStorage.setItem(marker,login.authTime);
+             usedPassword.add(login.authTime);
+             passwordReady=true;
+          }
+        }catch{}
+     }
+     if(!passwordReady){
+        show('Confirm release with your passkey…');
+        try{await SomersetKeys.ceremony('door',actor)}
+        catch{show('No release. Use your passkey or sign in with your password and retry within one minute.');return}
+     }
+     if(!allow()||auth.currentUser!==actor||Date.now()-promptTime>120000)return show('Request expired. No command sent.');
+     const start=Date.now();
      const [token]=await Promise.all([auth.currentUser.getIdTokenResult(),db.collection('entrance_live').doc('request').get({source:'server'})]);
      const age=Date.now()-Date.parse(token.authTime);
-     if(!allow()||!Number.isFinite(age)||age < -30000||age>=3600000||Date.now()-start>4500){show('Request expired. No command sent.');return}
+     if(!allow()||auth.currentUser!==actor||!Number.isFinite(age)||age < -30000||age>=3600000||Date.now()-start>4500){show('Request expired. No command sent.');return}
      const cancel=new AbortController(),timer=setTimeout(()=>cancel.abort(),4500);
      try{
        show('Sending one release request…');

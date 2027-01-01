@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Entrance | St Mary Somerset</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    
     
     
 
@@ -16,24 +16,36 @@
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap"
         rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'portland': '#F5F5F0',
-                        'midnight': '#0F1115',
-                        'bronze': '#9A8C74',
-                    },
-                    fontFamily: {
-                        'serif': ['Cinzel', 'serif'],
-                        'sans': ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-</head>
+    
+<style>html body{min-height:100vh;min-height:100dvh;height:auto!important;overflow-y:auto!important;padding:18px 12px}
+body>div.z-10{padding:clamp(20px,6vw,42px)}
+#pk-panel [hidden],#loginForm[hidden],#factorGroup[hidden]{display:none!important}
+#pk-panel button{min-height:46px;width:100%;cursor:pointer;font-size:14px;border-radius:6px}
+#pk-login{display:flex;justify-content:center;align-items:center;gap:10px;padding:14px;background:#d9bb8d;color:#101923;font-weight:600}
+#pk-panel button:disabled{opacity:.65}
+#pk-password{color:#c6d4da;text-decoration:underline;text-underline-offset:4px}
+#pk-status{font:14px/1.5 system-ui;color:#c7d3d9;margin-top:14px}
+#pk-status:empty{margin:0}
+#pk-panel:has(#pk-login:not([hidden])){margin-bottom:18px}
+#loginForm input{font-size:16px}#loginForm label{color:#ded5c8}#submitBtn{background:#d9bb8d;color:#101923}
+#loginForm button,#loginForm input{border-radius:5px}
+@media(max-height:600px){body>div.z-10 .mb-10{margin-bottom:15px}}
+*{box-sizing:border-box}body{margin:0;display:flex;align-items:center;justify-content:center;background:#0f1115;color:#f5f5f0;font:15px/1.5 Inter,system-ui,sans-serif}
+body>div:first-child{position:fixed;inset:0;pointer-events:none;opacity:.05}
+body>div.z-10{position:relative;text-align:center;width:100%;max-width:448px;background:#191c21;border:1px solid #9a8c7433;box-shadow:0 18px 60px #0006;border-radius:12px}
+p,h1{margin:0}h1{font:500 clamp(19px,5vw,24px)/1.5 Cinzel,Georgia,serif;letter-spacing:.1em;text-transform:uppercase}
+.mb-10{margin-bottom:32px}.h-px{height:1px;width:64px;margin:16px auto;background:#9a8c7480}
+.mb-10 p,#submitBtn,label{color:#ceb990;text-transform:uppercase;font-size:12px;letter-spacing:.15em}
+button,input{font:inherit;border:0;background:transparent;color:inherit}button{cursor:pointer}button:disabled{cursor:wait}
+#loginForm label{display:block;text-align:left;font-size:11px;margin:16px 0 5px}
+input{padding:12px;width:100%;border:1px solid #ffffff26;background:#ffffff09}
+:focus-visible{outline:2px solid #f3d8ac;outline-offset:3px}
+#submitBtn{width:100%;padding:16px;margin:22px 0 12px;font-weight:600}
+#startOver{text-decoration:underline;margin-top:14px;color:#d5bb96}
+#factorGroup p{margin:10px 0;text-align:left;font-size:14px}
+#loginForm>p{font-size:11px;color:#acb2b8}#errorMsg{color:#ffbabb;font-size:14px}
+[hidden],.hidden{display:none!important}
+</style></head>
 
 <body
     class="bg-midnight text-portland font-sans h-screen flex flex-col items-center justify-center relative overflow-hidden">
@@ -54,25 +66,29 @@
             <p class="text-xs uppercase tracking-[0.2em] text-bronze">Staff Entrance</p>
         </div>
 
-        <!-- Auth Form -->
+        <section id="pk-panel" aria-label="Sign in">
+  <button type="button" id="pk-login" hidden><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 19v-3a6 5 0 0 1 10-4M19 14v6l-2 2-2-2v-6"/><circle cx="17" cy="11" r="3.6"/></svg>Sign in with a passkey</button>
+  <p role="status" id="pk-status"></p>
+  <button type="button" hidden id="pk-password">Use email and password</button>
+</section>
+
         <form id="loginForm" class="space-y-6">
-            <div id="errorMsg"
+            <div role="alert" id="errorMsg"
                 class="hidden text-xs text-red-300 bg-red-900/20 p-2 rounded border border-red-800 uppercase tracking-wide">
             </div>
 
             <div class="space-y-4">
                 <div class="text-left">
-                    <label for="email" class="text-[10px] uppercase tracking-widest text-white/40 block mb-1">Email
-                        Access Code</label>
-                    <input type="email" id="email"
+                    <label for="email" class="text-[10px] uppercase tracking-widest text-white/40 block mb-1">Email address</label>
+                    <input type="email" id="email" name="email" autocomplete="username"
                         class="w-full bg-white/5 border-b border-white/10 p-3 text-sm text-portland focus:outline-none focus:border-bronze focus:bg-white/10 transition-colors"
                         placeholder="user@example.com" required>
                 </div>
 
                 <div class="text-left">
                     <label for="password"
-                        class="text-[10px] uppercase tracking-widest text-white/40 block mb-1">Passphrase</label>
-                    <input type="password" id="password"
+                        class="text-[10px] uppercase tracking-widest text-white/40 block mb-1">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password"
                         class="w-full bg-white/5 border-b border-white/10 p-3 text-sm text-portland focus:outline-none focus:border-bronze focus:bg-white/10 transition-colors"
                         placeholder="••••••••" required>
                 </div>
@@ -96,7 +112,56 @@
     <script src="firebase-config.js"></script>
     <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import {getAuth, onAuthStateChanged, signInWithEmailAndPassword, getMultiFactorResolver, TotpMultiFactorGenerator} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import {getAuth, signInWithCustomToken, onAuthStateChanged, signInWithEmailAndPassword, getMultiFactorResolver, TotpMultiFactorGenerator} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+const SomersetKeys=(()=>{
+ const service='https://somerset-passkeys-198760860999.europe-west2.run.app';
+ const supported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials?.get&&navigator.credentials?.create);
+ async function post(path,body,user){
+   const token=user?await user.getIdToken():null;
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+   try {
+     const res=await fetch(service+'/v1/'+path,{method:'POST',mode:'cors',cache:'no-store',credentials:'omit',
+       redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,
+       headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)});
+     const data=await res.json();
+     if(!res.ok)throw Error(data.error||'denied');
+     return data;
+   }finally{clearTimeout(timer)}
+ }
+ const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+ const base=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ async function ceremony(purpose,user=null,label=''){
+   if(!supported)throw Error('unsupported');
+   const {options,flow}=await post('start',{purpose},user);
+   const register=purpose==='register';
+   if((register?options.rp.id:options.rpId)!=='stmsltd.uk')throw Error('denied');
+   options.challenge=bytes(options.challenge);
+   if(register){
+     options.user.id=bytes(options.user.id);
+     options.excludeCredentials?.forEach(k=>k.id=bytes(k.id));
+     options.authenticatorSelection.userVerification='required';
+   }else options.userVerification='required';
+   const c=await (register?navigator.credentials.create({publicKey:options}):navigator.credentials.get({publicKey:options}));
+   if(!c)throw Error('cancelled');
+   const r=c.response,response={clientDataJSON:base(r.clientDataJSON)};
+   if(register)response.attestationObject=base(r.attestationObject);
+   else Object.assign(response,{authenticatorData:base(r.authenticatorData),signature:base(r.signature),userHandle:r.userHandle?base(r.userHandle):null});
+   const credential={type:c.type,id:c.id,rawId:base(c.rawId),response};
+   const answer=await post('finish',{purpose,flow,credential,label},user);
+   if(purpose==='door'&&(!answer.verified||answer.flow!==flow))throw Error('denied');
+   return answer;
+ }
+ function explain(e){
+   if(e?.name==='NotAllowedError'||e?.message==='cancelled'||e?.name==='AbortError')return 'Passkey check cancelled or timed out. Try again or use your password.';
+   if(e?.name==='InvalidStateError')return 'A passkey is already saved with this provider.';
+   if(e?.message==='password_required')return 'For security, sign out and use your email and password. Return here within three minutes.';
+   if(e?.message==='use_mfa')return 'An authenticator is enabled. Use your password and authenticator code.';
+   if(e?.message==='slow')return 'Please wait a minute before trying again.';
+   return 'Passkey unavailable. Try your password or try again later.';
+ }
+ return {supported,ceremony,explain,post};
+})();
+
 const auth=getAuth(initializeApp(firebaseConfig));
 const el=id=>document.getElementById(id);
 const form=el('loginForm'), submit=el('submitBtn'),error=el('errorMsg'),code=el('factorCode');
@@ -107,6 +172,7 @@ const dest=location.pathname.endsWith('/drawing-app/login.html')?'drawings-viewe
 let challenge=null, hint=null;
 function step(next) {
   challenge=next;
+  pk.hidden=!!next||!SomersetKeys.supported;pkStatus.textContent='';
   for(const id of ['email','password']){
     el(id).parentElement.hidden=!!next;
     el(id).disabled=!!next;
@@ -130,7 +196,7 @@ form.addEventListener('submit',async event=>{
  if(submit.disabled)return;
  error.classList.add('hidden');
  submit.disabled=true;
- submit.textContent='Verifying…';
+ submit.textContent='Verifying…';pkStatus.textContent='';
  try {
   if(challenge){
    const value=code.value.trim();
@@ -158,6 +224,28 @@ form.addEventListener('submit',async event=>{
  }
 });
 submit.disabled=false;
+const pk=document.getElementById('pk-login'), fallback=document.getElementById('pk-password'),pkStatus=document.getElementById('pk-status');
+function passwordView(message=''){
+   form.hidden=false;
+   fallback.hidden=true;
+   pkStatus.textContent=message;
+}
+if(SomersetKeys.supported){
+   pk.hidden=false;
+   fallback.hidden=false;
+   form.hidden=true;
+   fallback.onclick=()=>{passwordView();el('email').focus()};
+   pk.onclick=async()=>{
+     if(pk.disabled||challenge||submit.disabled)return;
+     pk.disabled=true;fallback.disabled=true;submit.disabled=true;pkStatus.textContent='Waiting for your device…';
+     try{
+       const result=await SomersetKeys.ceremony('login');
+       if(typeof result.token!=='string'||!result.token)throw Error('denied');
+       await signInWithCustomToken(auth,result.token);
+     }catch(e){passwordView(SomersetKeys.explain(e))}
+     finally{pk.disabled=false;fallback.disabled=false;submit.disabled=false}
+   };
+}else{passwordView()}
 
 </script>
 </body>
