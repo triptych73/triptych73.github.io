@@ -490,6 +490,27 @@ function planEnd(x){
 :is(#tp-inside,#td-page) .td-sheet select,:is(#tp-inside,#td-page) .td-sheet input{background:#202327;color-scheme:dark;max-width:100%}
 :is(#tp-inside,#td-page) .td-sheet input[type=number]{width:108px;font-size:16px}
 :is(#tp-inside,#td-page) .td-sheet input[type=checkbox]{min-height:0;accent-color:#cda25c;width:17px;height:17px}
+.nt-card{background:#0f1c24;color:#e9e3d7;border:1px solid #3b525c;border-radius:12px;padding:14px;margin:4px 0 18px}
+.nt-top,.nt-rule{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nt-top strong{font:500 19px/1.3 Georgia,serif;color:#f5dfba}
+.nt-top span{font:600 12px system-ui;border-radius:6px;padding:3px 10px;background:#35404a;color:#d1dbe5}
+.nt-top span.active{color:#a4eee3;background:#123d3b}
+.nt-note,.nt-rule small{display:block;font:13px/1.42 system-ui;color:#adbfcc;margin:7px 0}
+.nt-note:empty{display:none}
+.nt-card summary{font-weight:500;color:#b1e1dc;cursor:pointer;padding:12px 0;min-height:44px}
+.nt-card details{margin-top:8px;border-top:1px solid #40515d}
+.nt-card details+details{margin-top:0}
+.nt-rule{cursor:pointer;min-height:48px;padding:9px 0;border-bottom:1px solid #ffffff12}
+.nt-rule small{margin:2px 0 0}
+#tp-inside .nt-card button[hidden]{display:none}
+#tp-inside .nt-card button{min-height:44px;font-size:14px}
+#tp-inside .nt-card .td-buttons button:first-child{color:#ffda98;border-color:#d9a66578;background:#d99e4920}
+#tp-inside .nt-card button:disabled{opacity:.6}
+#tp-inside .td-sheet .nt-rule input[role=switch]{--track:#43505c;padding:0;border:0;appearance:none;flex:0 0 44px;width:44px;height:26px;border-radius:20px;background:radial-gradient(circle at 13px,#e6eff4 9px,transparent 10px),var(--track)}
+#tp-inside .td-sheet .nt-rule input[role=switch]:checked{background:radial-gradient(circle at 31px,#102c32 9px,transparent 10px),#77dacc}
+.nt-card :focus-visible{outline:2px solid #f7cc86;outline-offset:2px}
+@media(forced-colors:active){#tp-inside .td-sheet .nt-rule input[role=switch]{appearance:auto}}
+
 .td-option,.td-line{display:flex;gap:10px;align-items:center;padding:9px 0}
 .td-line{border-bottom:1px solid #ffffff10;justify-content:space-between;color:#bfc9d1}
 .td-line b{font-weight:500;color:#e7ddcb;text-align:right}
@@ -3742,7 +3763,7 @@ function towerDesk(host,db,auth,uid,q,pop){
  const safe=()=>!gone&&auth.currentUser?.uid===uid;
  function jump(i){q('pop').close();if(app){appTab(String(i));return}host.shadowRoot?.querySelector('#bm-tabs [data-page="'+i+'"]')?.click()}
  function notify(key,title,priority,group='events'){
-    if(seen.has(key))return;
+    if(prefs.webOn||seen.has(key))return;
     seen.add(key);
     if(!prefs.notify||!prefs[group]||!safe()||!('Notification' in window)||Notification.permission!=='granted')return;
     const h=new Date().getHours(),a=prefs.start??22,b=prefs.end??7;
@@ -4338,7 +4359,11 @@ function costs(m){
     get('liftage').textContent=(m.now-m.lt>120000?'Stale · ':'Reported · ')+time(m.lt);
     for(const x of m.alarms)if(!first&&(m.now-startedAt>15000||!['pihealth','relaymissing','diagnostics'].includes(x.key)))notify(m.today+x.key,x.title,x.n,'systems');
     first=false;
-    if(new Date().getHours()>=7)notify('brief'+m.today,'Your daily briefing is ready.',2,'brief');
+    if(pushTarget&&feed&&app){
+      const target=pushTarget;pushTarget=null;
+      history.replaceState(null,'',location.pathname+location.search);
+      queueMicrotask(()=>openAlert(target))
+    }
     if(app&&current==='groups'&&refreshGroups&&!pageBox.contains(document.activeElement))refreshGroups();
     if((app?current==='timeline':mode==='activity'&&q('pop').open)&&get('timeline'))renderTimeline()
  }
@@ -4624,9 +4649,146 @@ function recap(p,d){
 
 
  }
+ const pushAPI='https://somerset-notify-198760860999.europe-west2.run.app';
+ const pushScope='/somerset-app/';
+ const pushDefaults={bell:true,person:false,entry:true,exit:false,passing:false,unknown:false,lift:true,power:true,pi:true,camera:true,brief:false,start:prefs.start??22,end:prefs.end??7};
+ async function pushPost(path,data={}){
+   if(!safe())throw Error();
+   const token=await auth.currentUser.getIdToken();
+   if(!safe())throw Error();
+   const response=await fetch(pushAPI+'/'+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(24000)});
+   if(!response.ok)throw Error('push'+response.status);
+   return response.json()
+ }
+ async function pushReg(){
+   const r=await navigator.serviceWorker.register(pushScope+'alerts.js',{scope:pushScope,updateViaCache:'none'});
+   if(!r.active)await new Promise((ok,bad)=>{
+     let sw=r.installing||r.waiting;
+     if(!sw)return bad(Error());
+     const t=setTimeout(()=>bad(Error()),15000);
+     function state(){if(sw.state==='activated'){clearTimeout(t);ok()}}
+     sw.addEventListener('statechange',state);state()
+   });
+   return r
+ }
+ async function pushOff(all=false){
+   const r=await navigator.serviceWorker?.getRegistration(pushScope);
+   const sub=r?.scope===location.origin+pushScope?await r.pushManager.getSubscription():null;
+   if(all)await pushPost('disable-all');
+   let removed=all||!sub;
+   if(sub){
+     if(!all)try{await pushPost('remove',{sub});removed=true}catch{}
+     if(await sub.unsubscribe())removed=true
+   }
+   if(!removed)throw Error();
+   prefs.webOn=false;save()
+ }
+ function pushOptions(p){
+   const hostBox=add(p,'section','','nt-card');
+   const top=add(hostBox,'div','','nt-top');
+   add(top,'strong','Push notifications');
+   const status=add(top,'span',prefs.webOn?'On':'Off');
+   const supported=window.isSecureContext&&'PushManager'in window&&'serviceWorker'in navigator&&'Notification'in window;
+   const note=add(hostBox,'div','','nt-note');note.setAttribute('role','status');
+   const state={...pushDefaults,...prefs.webRules};
+   const controls=add(hostBox,'div','','td-buttons');
+   const main=btn(controls,'Enable on this device',()=>perform('enable'));
+   const test=btn(controls,'Send test',()=>perform('test'));
+   const detailBox=add(hostBox,'details','');
+   const summary=add(detailBox,'summary','Choose alerts & quiet hours');
+   const inputs=[];
+   function rule(k,title,info){
+     const row=add(detailBox,'label','','nt-rule'),text=add(row,'div','');
+     add(text,'span',title);if(info)add(text,'small',info);
+     const v=add(row,'input','');v.type='checkbox';v.checked=state[k];v.dataset.alert=k;v.setAttribute('role','switch');v.setAttribute('aria-label',title);
+     v.onchange=()=>{state[k]=v.checked;dirty()};inputs.push(v)
+   }
+   head(detailBox,'Front door');
+   rule('bell','Doorbell pressed','Immediate · all hours');
+   rule('person','Any person detected','Immediate · may also trigger a direction alert');
+   add(detailBox,'p','Direction estimates arrive after the camera analyses a clip, usually a few minutes later.','nt-note');
+   rule('entry','Possible entry');rule('exit','Possible exit');rule('passing','Passing pedestrian');rule('unknown','Direction uncertain');
+   head(detailBox,'Building');
+   rule('lift','Lift fault or lost signal','All hours');rule('power','Unusually high demand');
+   rule('pi','Pi connection lost','12 minutes without a check-in · all hours');
+   rule('camera','Doorbell camera offline','All hours');rule('brief','Daily briefing','Around 07:00 UK time');
+   head(detailBox,'Quiet hours · UK time');
+   const bar=add(detailBox,'div','','td-buttons');
+   for(const k of ['start','end']){
+     add(bar,'span',k==='start'?'From':'to');
+     const sel=add(bar,'select','');sel.setAttribute('aria-label','Quiet hours '+k);
+     for(let i=0;i<24;i++)sel.add(new Option(String(i).padStart(2,'0')+':00',i));
+     sel.value=state[k];sel.onchange=()=>{state[k]=+sel.value;dirty()};inputs.push(sel)
+   }
+   add(detailBox,'p','Matching times turn quiet hours off. All-hours alerts still follow your phone’s notification settings.','nt-note');
+   const actions=add(detailBox,'div','','td-buttons');
+   const apply=btn(actions,'Save choices',()=>perform('save'));
+   const off=btn(actions,'Turn off here',()=>perform('off'));
+   const bottom=add(detailBox,'div','','nt-note');bottom.setAttribute('role','status');
+   const privacy=add(hostBox,'details','');add(privacy,'summary','Privacy & devices');
+   add(privacy,'p','Alerts can appear on the lock screen even when the app is closed. No names or pictures are sent. Enable again after 180 days without saving your preferences. Turning off here only affects this browser. If you lose a device, stop all alerts and enable the devices you still use.','nt-note');
+   const all=btn(privacy,'Turn off on all devices',()=>{if(confirm('Stop Somerset push notifications on every device?'))perform('all')});
+   let busy=false,changed=false;
+   function dirty(){changed=true;bottom.textContent='Unsaved changes';apply.disabled=false}
+   function paint(message){
+     const on=!!prefs.webOn&&supported&&Notification.permission==='granted';
+     status.textContent=on?'On':'Off';status.className=on?'active':'';
+     main.hidden=on;test.hidden=!on;off.hidden=!prefs.webOn;
+     main.disabled=busy||!supported||Notification.permission==='denied';
+     test.disabled=all.disabled=off.disabled=busy;apply.disabled=busy||!changed;
+     for(const el of inputs)el.disabled=busy;
+     note.textContent=message||(!supported?'Use a browser with Web Push. On iPhone, open the Home Screen app.':Notification.permission==='denied'?'Allow notifications for this site in your browser and phone settings.':on?'Enabled on this device. Send a test to check delivery.':'Get alerts on this device even when Somerset is closed.');
+   }
+   async function perform(action){
+     if(!safe()||busy)return;
+     busy=true;paint('Working…');bottom.textContent='';let msg='';
+     try{
+       if(action==='off'||action==='all'){
+         await pushOff(action==='all');msg=action==='all'?'All devices switched off.':'Off on this device.'
+       }else if(action==='save'&&(!prefs.webOn||!supported||Notification.permission!=='granted')){
+         prefs.webRules={...state};save();changed=false;msg='Choices saved. Enable this device to receive alerts.'
+       }else{
+         if(action==='enable'&&(await Notification.requestPermission())!=='granted')throw Error('permission');
+         const r=await pushReg();
+         let sub=await r.pushManager.getSubscription();
+         if(action==='test'){
+           if(!sub)throw Error('lost');
+           await pushPost('test',{sub});msg='Test sent. Check your phone’s notification tray.'
+         }else{
+           const config=await pushPost('config');
+           const key=Uint8Array.from(atob(config.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+           if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+           const reply=await pushPost('save',{p:state,sub});
+           prefs.webRules={...state};prefs.webOn=true;save();changed=false;
+           msg=Date.now()-reply.beat>720000?'Saved. Waiting for the Pi to check in.':'Saved on this device. Send a test to check delivery.'
+         }
+       }
+     }catch(e){
+       if(e.message==='lost'||e.message==='push404'){prefs.webOn=false;save();msg='Enable this device again to reconnect.'}
+       else msg=e.message==='permission'?'Permission was not granted. Check your browser settings.':e.message==='push401'?'Sign in again and retry.':e.message==='push409'?'Device limit reached. Review Privacy & devices.':e.message==='push502'?'Delivery failed. Try turning alerts off here and enabling again.':'Could not complete the change. Check your connection and retry.'
+     }finally{busy=false;paint(msg);bottom.textContent=msg}
+   }
+   paint()
+ }
+ let pushTarget=location.hash.match(/^#alert-(door|lift|energy|systems|brief|alerts)$/)?.[1];
+ function openAlert(view){
+   if(!safe()||!app||!feed)return false;
+   if(view==='alerts')alerts();
+   else if(view==='brief')chooseTab('brief');
+   else if(view==='door')appTab('door','door',true);
+   else if(['systems','lift','energy'].includes(view)){
+     const i={systems:'4',lift:'1',energy:'2'}[view];appTab(i,i,true)
+   }else return false;
+   return true
+ }
+ function onAlert(e){
+   if(e.origin===location.origin&&e.source?.scriptURL===location.origin+pushScope+'alerts.js'&&openAlert(e.data?.somersetView))e.ports[0]?.postMessage(true)
+ }
+ navigator.serviceWorker?.addEventListener('message',onAlert);
+
  function alerts(){
     if(!feed)return;
-    const m=tdModel(feed),p=open('Alerts & notifications');mode='alerts';reminders(p);btn(p,'Energy & maintenance',trends);
+    const m=tdModel(feed),p=open('Alerts & notifications');mode='alerts';pushOptions(p);reminders(p);btn(p,'Energy & maintenance',trends);
     for(const [n,t] of ['Critical','Attention','Information'].entries()){
        head(p,t);
        const rows=m.alarms.filter(x=>x.n===n);
@@ -4638,24 +4800,6 @@ function recap(p,d){
        rows.forEach(x=>detail(p,x.title,x.detail))
     }
     checks(p,m);btn(p,'View system health',()=>jump(4));
-    head(p,'This device');
-    const toggle=(name,k)=>{const l=add(p,'label','','td-option'),v=add(l,'input','');v.type='checkbox';v.checked=!!prefs[k];v.onchange=()=>{prefs[k]=v.checked;save()};add(l,'span',name)};
-    toggle('Monitoring faults and unusual readings','systems');toggle('Button and person alerts','events');toggle('Daily brief after 07:00','brief');
-    const bar=add(p,'div','','td-buttons');
-    add(bar,'span','Quiet hours');
-    for(const [name,h] of [['start',22],['end',7]]){
-       const sel=add(bar,'select','');sel.setAttribute('aria-label','Quiet hours '+name);
-       for(let i=0;i<24;i++)sel.add(new Option(String(i).padStart(2,'0')+':00',i));
-       sel.value=prefs[name]??h;sel.onchange=()=>{prefs[name]=+sel.value;save()}
-    }
-    label(p,'Browser notifications require this dashboard to stay open and permission on this device. Critical alerts ignore quiet hours. Equal times disable quiet hours. The page always shows alerts.');
-    if('Notification' in window){
-       const b=btn(p,prefs.notify?'Disable browser notifications':'Enable browser notifications',async()=>{
-          try{prefs.notify=!prefs.notify&&(await Notification.requestPermission())==='granted';save();if(prefs.notify){const n=new Notification('St Mary Somerset',{body:'Dashboard notifications enabled'});n.close()}alerts()}
-          catch{prefs.notify=false;save();label(p,'Notifications unavailable here. Use the in-page alerts.')}
-       });
-       if(Notification.permission==='denied')label(p,'Notifications blocked by browser settings.')
-    }else label(p,'This browser supports only the in-page alerts.')
  }
  function renderTimeline(){
     const list=get('timeline');if(!list||!feed)return;
@@ -4696,9 +4840,8 @@ function recap(p,d){
  }
  get('brief').onclick=()=>brief();get('issues').onclick=alerts;get('activity').onclick=timeline;
  const visitor=e=>{
-    const old=people[0]?.ms;people=e.detail.people;visits=e.detail.visits;bells=e.detail.bells;
-    if(bells.length&&Date.now()-bells[0]<45000)notify('bell'+bells[0],'Doorbell pressed',2);
-    if(people[0]&&people[0].ms!==old&&Date.now()-people[0].ms<45000)notify('person'+people[0].ms,'Person at the entrance',2);
+    people=e.detail.people;visits=e.detail.visits;bells=e.detail.bells;
+
     update()
  };
  const media=e=>{clips=e.detail;update()};
@@ -4717,7 +4860,7 @@ function recap(p,d){
  },'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
  for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
  update();
- return ()=>{gone=true;meterWatch.disconnect();window.removeEventListener("offline",resyncCost);document.removeEventListener("visibilitychange",resyncCost);pageBox?.replaceChildren();refreshGroups=null;expanded.clear();positions.clear();recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
+ return ()=>{gone=true;navigator.serviceWorker?.removeEventListener('message',onAlert);meterWatch.disconnect();window.removeEventListener("offline",resyncCost);document.removeEventListener("visibilitychange",resyncCost);pageBox?.replaceChildren();refreshGroups=null;expanded.clear();positions.clear();recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
 }
 function setupClips(db,auth,uid,localRead){
  const by=id=>document.getElementById('dc-'+id),box=by('box'),player=by('video'),opener=document.getElementById('tp-recordings');
