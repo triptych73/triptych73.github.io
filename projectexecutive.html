@@ -3,6 +3,14 @@
 
 <head>
     <meta charset="UTF-8">
+    <link rel="preconnect" href="https://somerset-passkeys-198760860999.europe-west2.run.app" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-app-compat.min.js">
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-auth-compat.min.js">
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-firestore-compat.min.js">
+    <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.7.1/firebase-storage-compat.min.js">
+    <link rel="preload" as="script" href="firebase-config.js">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>St Mary Somerset | Construction Portal</title>
 <script>
@@ -56,7 +64,7 @@ function planEnd(x){
  document.querySelector('meta[name=viewport]').content+=', viewport-fit=cover';
  document.title='Somerset · Building';
  for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','icon-180.png'],['icon','icon-192.png']]){
-    const l=document.createElement('link');l.rel=rel;l.href='somerset-app/'+href;document.head.append(l)
+    const l=document.createElement('link');l.rel=rel;l.href='somerset-app/'+href+(rel==='manifest'?'':'?v=17');document.head.append(l)
  }
  for(const [name,content] of [['theme-color','#0c151e'],['apple-mobile-web-app-title','Somerset'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes']]){
     const m=document.createElement('meta');m.name=name;m.content=content;document.head.append(m)
@@ -177,8 +185,30 @@ function planEnd(x){
         <div class="font-mono text-[10px] text-white/40 mt-2">SMS-1694 SECURITY PROTOCOL</div>
     </div>
 
+    <style>#sms-gate[hidden],#sms-gate [hidden]{display:none!important}
+#sms-gate{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;background:#0b151f;color:#fef2d4;padding:16px;z-index:10030;font:15px/1.4 system-ui}
+#sms-gate section{width:min(394px,100%);text-align:center;background:#10212d;border:1px solid #32434a;border-radius:20px;padding:32px clamp(14px,5vw,32px)}
+.sms-crest{display:block;width:96px;height:96px;margin:0 auto 16px;border-radius:23%;box-shadow:0 0 0 1px #e7c58338,0 8px 30px #0002}
+#sms-gate h1{font:normal clamp(24px,6vw,29px)/1.2 Georgia,serif;color:#f3d8a8}
+#sms-gate small{display:block;color:#9db6be;letter-spacing:.19em;font:11px/1.6 system-ui;text-transform:uppercase;margin:8px auto 30px}
+#gate-passkey{display:flex;align-items:center;gap:10px;justify-content:center;background:#e9ce9f;color:#0e1c27;min-height:52px;width:100%;border:none;border-radius:10px;padding:10px 6px;font:600 15px/1.25 system-ui}
+#gate-passkey:disabled{opacity:.72}
+#gate-progress{font:14px/1.45 system-ui;color:#dce1df;margin:13px 0 0}
+#gate-password{display:inline-block;padding:12px 6px 3px;color:#99d8cf;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#sms-gate :focus-visible{outline:2px solid #98dcd5;outline-offset:4px}
+#td5-bar .td-emblem{display:flex;align-items:center;gap:11px;min-width:0}
+.td-emblem img{height:46px;width:46px;border-radius:11px}
+@media(max-width:580px){.td-emblem img{display:none}}
+@media(max-height:480px){#sms-gate section{padding:14px}.sms-crest{width:60px;height:60px;margin-bottom:8px}#sms-gate small{margin:5px 0 12px}}
+</style>
+    <div hidden id="sms-gate"><section aria-labelledby="gate-heading"><img class="sms-crest" src="somerset-app/icon-192.png?v=17" width="96" height="96" alt="">
+    <h1 id="gate-heading">St Mary Somerset</h1><small>Building access</small>
+    <button type="button" id="gate-passkey" hidden><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2 19v-3a6 5 0 0 1 10-4M19 14v6l-2 2-2-2v-6"/><circle cx="17" cy="11" r="3.6"/></svg>Sign in with a passkey</button>
+    <p role="status" id="gate-progress"></p>
+    <a id="gate-password" href="login.html?method=password">Use email and password</a>
+    </section></div>
     <div id="protected-content" style="display: none;">
-        <div id="td5-bar"><div>St Mary Somerset<small id="td-signal">Building monitoring · Connecting</small></div>
+        <div id="td5-bar"><div class="td-emblem"><img width="46" height="46" alt="" src="somerset-app/icon-192.png?v=17"><div>St Mary Somerset<small id="td-signal">Building monitoring · Connecting</small></div></div>
 <div class="sms-actions"><button id="td-alarm" type="button">Alerts</button><button id="sms-open" type="button">Passkeys</button></div><div><a href="projectexecutive.html">Portal ↗</a><button type="button" id="td5-exit" onclick="window.rememberBuilding();firebase.auth().signOut()">Sign out</button></div></div>
 <style>
 #td5-bar .sms-actions{display:flex;flex-direction:column;gap:4px}
@@ -395,6 +425,11 @@ function planEnd(x){
 #tp-load{position:absolute;bottom:9px;left:9px;max-width:calc(100% - 18px);padding:6px 11px;background:#0a141deb;color:#fff;border-radius:8px;font:13px/1.4 system-ui}
 #tp-transport,#tp-options{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 0}
 #tp-options{padding-bottom:8px}
+#tp-transport #tp-volume{padding:5px;flex:0 0 38px;min-height:38px}
+#tp-volume svg{display:block;margin:auto}
+#tp-volume[aria-pressed=true] .off,#tp-volume[aria-pressed=false] .on,#tp-volume[hidden]{display:none!important}
+#tp-transport #tp-scrub{min-width:0}
+@media(max-width:380px){#tp-transport{gap:4px;padding-inline:5px}#tp-transport #tp-clock{font-size:10px}}
 #tp-inline button{cursor:pointer;color:#f3d19d;font:13px/1.15 system-ui;min-height:36px;border:1px solid #515965;background:#15212a;padding:5px 9px;border-radius:8px}
 #tp-inline button:disabled{opacity:.55}
 #tp-inline #tp-toggle{min-width:61px}
@@ -840,6 +875,7 @@ function planEnd(x){
  <div id="tp-film"><video id="tp-movie" playsinline muted preload="auto" aria-label="Door recording"></video><span role="status" id="tp-load">Opening recording…</span></div>
  <div id="tp-transport">
   <button type="button" id="tp-toggle" disabled>Play</button><input id="tp-scrub" aria-label="Recording time" type="range" value="0" min="0" step="0.1" max="1" disabled><span id="tp-clock">0:00</span>
+  <button type="button" id="tp-volume" hidden aria-label="Recording sound" title="Turn on sound" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M16 9a4.5 4.5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
  </div>
  <div id="tp-options"><button type="button" id="tp-lower" aria-pressed="false" disabled>Show lower view</button><button type="button" id="tp-back">Back to photo</button></div>
 </section>
@@ -2648,16 +2684,49 @@ function protectPortalSession(user) {
     return true;
 }
 
+function startBuildingGate(){
+   const gate=document.getElementById('sms-gate'),button=document.getElementById('gate-passkey');
+   const status=document.getElementById('gate-progress'),pwd=document.getElementById('gate-password');
+   const auth=firebase.auth();
+   if(auth.currentUser&&!auth.currentUser.isAnonymous)return;
+   gate.hidden=false;
+   document.getElementById('loading-overlay').style.display='none';
+   button.hidden=!SomersetKeys.supported;
+   pwd.onclick=()=>{SomersetKeys.discardLogin();window.rememberBuilding()};
+   if(!SomersetKeys.supported)return;
+   SomersetKeys.prepareLogin();
+   button.onclick=async()=>{
+     if(button.disabled||gate.hidden)return;
+     status.textContent='Waiting for your device…';
+     button.disabled=true;
+     try{
+       const result=await SomersetKeys.ceremony('login');
+       if(typeof result.token!=='string'||!result.token)throw Error('denied');
+       status.textContent='Opening the building…';
+       await auth.signInWithCustomToken(result.token)
+     }catch(e){
+       status.textContent=SomersetKeys.explain(e);
+       button.disabled=false
+     }
+   }
+}
+
+
+        let portalSessionWasActive=false;
         firebase.auth().onAuthStateChanged((user) => {
                 const overlay = document.getElementById('loading-overlay');
                 const content = document.getElementById('protected-content');
 
                 if (user && !user.isAnonymous) {
+                    portalSessionWasActive=true;
+                    document.getElementById('sms-gate').hidden=true;
                     if (!protectPortalSession(user)) return;
                     // Authenticated: Show Content
                     setTimeout(() => {
+                        if(firebase.auth().currentUser?.uid!==user.uid)return;
+
                         overlay.style.opacity = '0';
-                        setTimeout(() => overlay.style.display = 'none', 300);
+                        overlay.style.display = 'none';
                         content.style.display = 'block';
 
                         // Initialize Analytics
@@ -2677,10 +2746,15 @@ function protectPortalSession(user) {
                         initHelvarControl();
                         // Initialize Door Audio Monitor
                         if(!document.documentElement.classList.contains('building-app'))initDoorAudio();
-                    }, 500);
+                    }, 0);
                 } else {
-                    // Not Authenticated: Redirect
-                    window.rememberBuilding();window.location.href = 'login.html';
+                    content.style.display='none';
+                    if(!portalSessionWasActive&&document.documentElement.classList.contains('building-app')){
+                       if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startBuildingGate,{once:true});
+                       else startBuildingGate()
+                    }else{
+                       window.rememberBuilding();window.location.href='login.html'
+                    }
                 }
             });
 
@@ -4590,7 +4664,7 @@ function setupClips(db,auth,uid,localRead){
         const h=s.data();if(!h?.state)return;
         queue=queue.then(async()=>{
            if(ended)return;
-           if(!alive(n)||!['stream','finished'].includes(h.state)||!Number.isInteger(h.count)||h.count>64||h.count<1||!/^avc1\.[a-f0-9]{6}$/.test(h.codec))throw Error();
+           if(!alive(n)||!['stream','finished'].includes(h.state)||!Number.isInteger(h.count)||h.count>64||h.count<1||!/^avc1\.[a-f0-9]{6}(?:,mp4a\.40\.2)?$/.test(h.codec))throw Error();
            if(!key)key=await crypto.subtle.unwrapKey('raw',h.wrapped.toUint8Array(),pair.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
            // A listener may jump straight to the last update.
            while(last<h.count){
@@ -4621,7 +4695,12 @@ function setupClips(db,auth,uid,localRead){
  }
  let abortSource=null;
  async function mount(c,n,target,fail,standard=false){
-    if(!standard&&progressive(c)){
+    target.muted=true;
+    const av=!standard&&c.av&&M?.isTypeSupported?.('video/mp4; codecs="avc1.64c032,mp4a.40.2"');
+    function audioAvailable(codec){
+      if(target===movie)volume.hidden=!codec.endsWith(',mp4a.40.2')
+    }
+    if(!standard&&(av||progressive(c))){
        const media=new M(),parts=[];
        let track=null,complete=false,disposed=false,codec='';
        function bad(){if(!disposed&&alive(n))fail()}
@@ -4642,16 +4721,26 @@ function setupClips(db,auth,uid,localRead){
        media.addEventListener('sourceopen',append);
        target.disableRemotePlayback=true;target.muted=true;target.playsInline=true;
        url=URL.createObjectURL(media);target.src=url;target.play().catch(()=>{});
-       await request(c.fast,n,block=>{
+       await request(av?c.av:c.fast,n,block=>{
          if(!alive(n)||disposed)return;
          if(codec&&codec!==block.codec)throw Error();
-         codec=block.codec;
+         codec=block.codec;audioAvailable(codec);
          if(block.data.byteLength)parts.push(block.data);
          if(block.final){complete=true;if(block.seconds>0)c.seconds=block.seconds}
          append()
        })
     }else{
-       const data = await request(c.id,n);
+       let data;
+       if(!standard&&c.av&&target.canPlayType('video/mp4; codecs="avc1.64c032,mp4a.40.2"')){
+         const parts=[];
+         await request(c.av,n,block=>{
+           if(!alive(n))return;
+           audioAvailable(block.codec);
+           parts.push(block.data);
+           if(block.final&&block.seconds>0)c.seconds=block.seconds
+         });
+         data=new Blob(parts,{type:'video/mp4'})
+       }else data=await request(c.id,n);
        if(!alive(n))return;
        url=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
        target.src=url;target.play().catch(()=>{})
@@ -4659,9 +4748,23 @@ function setupClips(db,auth,uid,localRead){
  }
 
  const tp=id=>document.getElementById('tp-'+id),pane=tp('inline'),movie=tp('movie'),film=tp('film'),status=tp('load'),slider=tp('scrub'),toggle=tp('toggle'),lower=tp('lower');
+ const volume=tp('volume');
+ function showVolume(){
+    const on=!movie.muted;
+    volume.setAttribute('aria-pressed',String(on));
+    volume.title=on?'Mute sound':'Turn on sound'
+ }
+ movie.addEventListener('volumechange',showVolume);
+ volume.onclick=()=>{
+    if(!viewing||volume.hidden||volume.disabled)return;
+    const playing=!movie.paused;
+    movie.muted=!movie.muted;showVolume();
+    if(playing&&movie.paused)movie.play().catch(()=>message('Press Play to continue.'))
+ };
  let viewing=null;
  const mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
  function resetInline(){
+    volume.hidden=volume.disabled=true;movie.muted=true;showVolume();
     viewing=null;movie.onerror=movie.onloadeddata=movie.onwaiting=movie.onplaying=movie.onpause=movie.onended=movie.ontimeupdate=movie.onprogress=movie.ondurationchange=null;
     movie.pause();movie.removeAttribute('src');movie.load();film.style.backgroundImage='';
     pane.hidden=true;pane.classList.remove('ready','both');tp('scene').hidden=tp('play-visit').hidden=false
@@ -4703,7 +4806,7 @@ function setupClips(db,auth,uid,localRead){
        ++epoch;waiting?.();waiting=null;abortSource?.();abortSource=null;
        movie.pause();movie.onerror=movie.ontimeupdate=movie.onprogress=movie.onpause=movie.onloadeddata=movie.onplaying=movie.onwaiting=movie.onended=movie.ondurationchange=null;
        message('Could not load this clip. Retry or open Clips.');
-       slider.disabled=lower.disabled=true;toggle.disabled=false;toggle.textContent='Retry';toggle.onclick=()=>root.playVisit(visit,true)
+       volume.hidden=true;slider.disabled=lower.disabled=true;toggle.disabled=false;toggle.textContent='Retry';toggle.onclick=()=>root.playVisit(visit,true)
     };
     try{
        let chosen=visit.clip;
@@ -4730,7 +4833,7 @@ function setupClips(db,auth,uid,localRead){
        movie.onplaying=()=>{if(alive(n)){message('');transport()}};
        movie.onloadeddata=()=>{
           if(!alive(n))return;
-          pane.classList.add('ready');toggle.disabled=lower.disabled=slider.disabled=false;
+          pane.classList.add('ready');volume.disabled=toggle.disabled=lower.disabled=slider.disabled=false;
           message('');transport()
        };
        movie.ontimeupdate=movie.onprogress=movie.onpause=movie.onended=movie.ondurationchange=()=>{if(alive(n))transport()};
@@ -4909,9 +5012,40 @@ const SomersetKeys=(()=>{
  }
  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
  const base=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ // Only the public, single-use sign-in options may be prepared early.
+ // No credentials, tokens or door challenges are stored or prefetched.
+ let prepared=null;
+ function discardLogin(){prepared=null}
+ function prepareLogin(){
+   if(!supported||prepared||document.visibilityState!=='visible'||!navigator.onLine)return;
+   try{
+     const key='sms.login-preparation.at',last=Number(sessionStorage.getItem(key));
+     if(Date.now()>=last&&Date.now()-last<20000)return;
+     sessionStorage.setItem(key,String(Date.now()))
+   }catch{}
+   const job={at:performance.now(),result:null};
+   prepared=job;
+   job.result=post('start',{purpose:'login'},null).catch(e=>{
+     if(prepared===job)discardLogin();
+     return {failed:e}
+   })
+ }
+ window.addEventListener('pagehide',discardLogin);
+ async function loginOptions(){
+   const job=prepared;
+   discardLogin();
+   // Server lifetime is 120s. Leave the device its normal 90s prompt plus margin.
+   if(job&&performance.now()-job.at<20000){
+     const result=await job.result;
+     if(result.failed)throw result.failed;
+     if(performance.now()-job.at<22000)return result
+   }
+   return post('start',{purpose:'login'},null)
+ }
+
  async function ceremony(purpose,user=null,label=''){
    if(!supported)throw Error('unsupported');
-   const {options,flow}=await post('start',{purpose},user);
+   const {options,flow}=purpose==='login'?await loginOptions():await post('start',{purpose},user);
    const register=purpose==='register';
    if((register?options.rp.id:options.rpId)!=='stmsltd.uk')throw Error('denied');
    options.challenge=bytes(options.challenge);
@@ -4938,7 +5072,7 @@ const SomersetKeys=(()=>{
    if(e?.message==='slow')return 'Please wait a minute before trying again.';
    return 'Passkey unavailable. Try your password or try again later.';
  }
- return {supported,ceremony,explain,post};
+ return {supported,ceremony,explain,post,prepareLogin,discardLogin};
 })();
 
 (() => {

@@ -3,6 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
+    <link rel="preconnect" href="https://somerset-passkeys-198760860999.europe-west2.run.app" crossorigin>
+    <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+    <link rel="icon" href="/somerset-app/icon-192.png?v=17">
+    <link rel="apple-touch-icon" href="/somerset-app/icon-180.png?v=17">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js">
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Staff Entrance | St Mary Somerset</title>
     
@@ -14,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap"
-        rel="stylesheet">
+        rel="stylesheet" media="print" onload="this.media='all'">
 
     
 <style>html body{min-height:100vh;min-height:100dvh;height:auto!important;overflow-y:auto!important;padding:18px 12px}
@@ -45,6 +51,12 @@ input{padding:12px;width:100%;border:1px solid #ffffff26;background:#ffffff09}
 #factorGroup p{margin:10px 0;text-align:left;font-size:14px}
 #loginForm>p{font-size:11px;color:#acb2b8}#errorMsg{color:#ffbabb;font-size:14px}
 [hidden],.hidden{display:none!important}
+
+.sms-crest{display:block;width:92px;height:92px;margin:0 auto 22px;border-radius:22px;box-shadow:0 0 0 1px #e7c58338}
+body{background:#0b151f}body>div.z-10{background:#10212d;border-radius:20px}
+#pk-login{border-radius:10px;font-size:15px;background:#e9ce9f}
+#pk-password{color:#9dd7cf}
+@media(max-height:650px){.sms-crest{height:54px;width:54px;margin-bottom:9px;border-radius:12px}.mb-10{margin-bottom:18px}}
 </style></head>
 
 <body
@@ -61,6 +73,7 @@ input{padding:12px;width:100%;border:1px solid #ffffff26;background:#ffffff09}
 
         <!-- Header -->
         <div class="mb-10">
+            <img class="sms-crest" src="/somerset-app/icon-192.png?v=17" width="96" height="96" alt="">
             <h1 class="font-serif text-2xl tracking-[0.15em] uppercase text-portland">St Mary Somerset</h1>
             <div class="h-px w-16 bg-bronze/40 mx-auto my-4"></div>
             <p class="text-xs uppercase tracking-[0.2em] text-bronze">Staff Entrance</p>
@@ -130,9 +143,40 @@ const SomersetKeys=(()=>{
  }
  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
  const base=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ // Only the public, single-use sign-in options may be prepared early.
+ // No credentials, tokens or door challenges are stored or prefetched.
+ let prepared=null;
+ function discardLogin(){prepared=null}
+ function prepareLogin(){
+   if(!supported||prepared||document.visibilityState!=='visible'||!navigator.onLine)return;
+   try{
+     const key='sms.login-preparation.at',last=Number(sessionStorage.getItem(key));
+     if(Date.now()>=last&&Date.now()-last<20000)return;
+     sessionStorage.setItem(key,String(Date.now()))
+   }catch{}
+   const job={at:performance.now(),result:null};
+   prepared=job;
+   job.result=post('start',{purpose:'login'},null).catch(e=>{
+     if(prepared===job)discardLogin();
+     return {failed:e}
+   })
+ }
+ window.addEventListener('pagehide',discardLogin);
+ async function loginOptions(){
+   const job=prepared;
+   discardLogin();
+   // Server lifetime is 120s. Leave the device its normal 90s prompt plus margin.
+   if(job&&performance.now()-job.at<20000){
+     const result=await job.result;
+     if(result.failed)throw result.failed;
+     if(performance.now()-job.at<22000)return result
+   }
+   return post('start',{purpose:'login'},null)
+ }
+
  async function ceremony(purpose,user=null,label=''){
    if(!supported)throw Error('unsupported');
-   const {options,flow}=await post('start',{purpose},user);
+   const {options,flow}=purpose==='login'?await loginOptions():await post('start',{purpose},user);
    const register=purpose==='register';
    if((register?options.rp.id:options.rpId)!=='stmsltd.uk')throw Error('denied');
    options.challenge=bytes(options.challenge);
@@ -159,7 +203,7 @@ const SomersetKeys=(()=>{
    if(e?.message==='slow')return 'Please wait a minute before trying again.';
    return 'Passkey unavailable. Try your password or try again later.';
  }
- return {supported,ceremony,explain,post};
+ return {supported,ceremony,explain,post,prepareLogin,discardLogin};
 })();
 
 const auth=getAuth(initializeApp(firebaseConfig));
@@ -168,6 +212,7 @@ const form=el('loginForm'), submit=el('submitBtn'),error=el('errorMsg'),code=el(
 const initialLabel=submit.textContent.trim();
 const allowed=['gantt/','todo.html','gantt_legacy.html','bell-chamber/bell_chamber.html','eufy_viewer.html'];
 const tool=new URLSearchParams(location.search).get('tool');
+const directPassword=new URLSearchParams(location.search).get('method')==='password';
 const dest=location.pathname.endsWith('/drawing-app/login.html')?'drawings-viewer.html':allowed.includes(tool)?'/'+tool:'/projectexecutive.html';
 let challenge=null, hint=null;
 function step(next) {
@@ -190,7 +235,10 @@ function notice(message){
  error.classList.remove('hidden');
 }
 el('startOver').addEventListener('click',()=>{if(!submit.disabled)step(null)});
-onAuthStateChanged(auth,user=>{ if(user&&!user.isAnonymous) location.replace(dest) });
+onAuthStateChanged(auth,user=>{
+ if(user&&!user.isAnonymous){SomersetKeys.discardLogin();location.replace(dest)}
+ else if(!directPassword&&form.hidden&&!challenge)SomersetKeys.prepareLogin()
+});
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  if(submit.disabled)return;
@@ -226,6 +274,7 @@ form.addEventListener('submit',async event=>{
 submit.disabled=false;
 const pk=document.getElementById('pk-login'), fallback=document.getElementById('pk-password'),pkStatus=document.getElementById('pk-status');
 function passwordView(message=''){
+   SomersetKeys.discardLogin();
    form.hidden=false;
    fallback.hidden=true;
    pkStatus.textContent=message;
@@ -241,10 +290,12 @@ if(SomersetKeys.supported){
      try{
        const result=await SomersetKeys.ceremony('login');
        if(typeof result.token!=='string'||!result.token)throw Error('denied');
+       pkStatus.textContent='Signing in…';
        await signInWithCustomToken(auth,result.token);
      }catch(e){passwordView(SomersetKeys.explain(e))}
      finally{pk.disabled=false;fallback.disabled=false;submit.disabled=false}
    };
+   if(directPassword)passwordView();
 }else{passwordView()}
 
 </script>
