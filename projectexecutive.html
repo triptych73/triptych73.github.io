@@ -4652,15 +4652,16 @@ function setupClips(db,auth,uid,localRead){
    return JSON.parse(new TextDecoder().decode(bytes))
  };
  // Per-fragment authentication allows playback before the recording is complete.
+ class ClipUnavailable extends Error {}
  async function receive(ref,id,item,pair,n,deliver){
    let last=0,bytes=0,key,queue=Promise.resolve();
    return new Promise((resolve,reject)=>{
      let off=()=>{},ended=false,timer;
-     function done(ok){
+     function done(ok,reason){
        if(ended)return;
        ended=true;clearTimeout(timer);off();
        if(waiting===cancel)waiting=null;
-       if(ok)resolve();else reject(new Error('stream ended early'))
+       if(ok)resolve();else reject(reason||new Error('stream ended early'))
      }
      const cancel=()=>done(false);
      waiting=cancel;timer=setTimeout(cancel,90000);
@@ -4669,6 +4670,7 @@ function setupClips(db,auth,uid,localRead){
         const h=s.data();if(!h?.state)return;
         queue=queue.then(async()=>{
            if(ended)return;
+           if(h.state==='unavailable'&&!last&&alive(n))return done(false,new ClipUnavailable());
            if(!alive(n)||!['stream','finished'].includes(h.state)||!Number.isInteger(h.count)||h.count>64||h.count<1||!/^avc1\.[a-f0-9]{6}(?:,mp4a\.40\.2)?$/.test(h.codec))throw Error();
            if(!key)key=await crypto.subtle.unwrapKey('raw',h.wrapped.toUint8Array(),pair.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
            // A listener may jump straight to the last update.
@@ -4700,6 +4702,29 @@ function setupClips(db,auth,uid,localRead){
  }
  let abortSource=null;
  async function mount(c,n,target,fail,standard=false){
+    // A camera can refuse playback while it finalises a recording or serves another viewer.
+    // Only retry an explicit refusal before the first delivered fragment.
+    const start=performance.now(),delays=[3,8,14];
+    async function fetchRecording(item,deliver){
+       for(let attempt=0;;attempt++){
+          if(!alive(n)||document.hidden)throw Error();
+          try{return await request(item,n,deliver)}
+          catch(e){
+             const seconds=delays[attempt];
+             if(!(e instanceof ClipUnavailable)||!seconds||!alive(n)||document.hidden||
+                 performance.now()-start+seconds*1000>35000)throw e;
+             const text='Clip unavailable. Retrying in '+seconds+' s…';
+             if(target===movie)message(text);else note.textContent=text;
+             await new Promise((resolve,reject)=>{
+                const cancel=()=>{clearTimeout(timer);reject(Error())};
+                const timer=setTimeout(()=>{if(waiting===cancel)waiting=null;resolve()},seconds*1000);
+                waiting=cancel
+             });
+             if(!alive(n)||document.hidden)throw Error();
+             if(target===movie)message('Opening recording…');else note.textContent='Loading private video…'
+          }
+       }
+    }
     target.muted=true;
     const av=!standard&&c.av&&M?.isTypeSupported?.('video/mp4; codecs="avc1.64c032,mp4a.40.2"');
     function audioAvailable(codec){
@@ -4726,7 +4751,7 @@ function setupClips(db,auth,uid,localRead){
        media.addEventListener('sourceopen',append);
        target.disableRemotePlayback=true;target.muted=true;target.playsInline=true;
        url=URL.createObjectURL(media);target.src=url;target.play().catch(()=>{});
-       await request(av?c.av:c.fast,n,block=>{
+       await fetchRecording(av?c.av:c.fast,block=>{
          if(!alive(n)||disposed)return;
          if(codec&&codec!==block.codec)throw Error();
          codec=block.codec;audioAvailable(codec);
@@ -4738,14 +4763,14 @@ function setupClips(db,auth,uid,localRead){
        let data;
        if(!standard&&c.av&&target.canPlayType('video/mp4; codecs="avc1.64c032,mp4a.40.2"')){
          const parts=[];
-         await request(c.av,n,block=>{
+         await fetchRecording(c.av,block=>{
            if(!alive(n))return;
            audioAvailable(block.codec);
            parts.push(block.data);
            if(block.final&&block.seconds>0)c.seconds=block.seconds
          });
          data=new Blob(parts,{type:'video/mp4'})
-       }else data=await request(c.id,n);
+       }else data=await fetchRecording(c.id);
        if(!alive(n))return;
        url=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
        target.src=url;target.play().catch(()=>{})
@@ -4806,11 +4831,11 @@ function setupClips(db,auth,uid,localRead){
     lowerView(false);toggle.disabled=lower.disabled=slider.disabled=true;
     slider.value='0';tp('clock').textContent='0:00';toggle.textContent='Play';
     message('Opening recording…');
-    const failed=()=>{
+    const failed=err=>{
        if(!alive(n))return;
        ++epoch;waiting?.();waiting=null;abortSource?.();abortSource=null;
        movie.pause();movie.onerror=movie.ontimeupdate=movie.onprogress=movie.onpause=movie.onloadeddata=movie.onplaying=movie.onwaiting=movie.onended=movie.ondurationchange=null;
-       message('Could not load this clip. Retry or open Clips.');
+       message(err instanceof ClipUnavailable?'Camera could not supply this clip. Retry shortly.':'Could not load this clip. Retry or open Clips.');
        volume.hidden=true;slider.disabled=lower.disabled=true;toggle.disabled=false;toggle.textContent='Retry';toggle.onclick=()=>root.playVisit(visit,true)
     };
     try{
@@ -4844,7 +4869,7 @@ function setupClips(db,auth,uid,localRead){
        movie.ontimeupdate=movie.onprogress=movie.onpause=movie.onended=movie.ondurationchange=()=>{if(alive(n))transport()};
        await mount(chosen,n,movie,failed,standard);
        if(alive(n)){viewing.seconds=chosen.seconds||0;transport()}
-    }catch{failed()}
+    }catch(err){failed(err)}
  };
  const panelWatch=new MutationObserver(()=>{if(viewing&&root.dataset.panel&&root.dataset.panel!=='door')stop()});
  panelWatch.observe(root,{attributes:true,attributeFilter:['data-panel']});
@@ -4881,6 +4906,7 @@ function setupClips(db,auth,uid,localRead){
         const v=s.data();if(v?.state)done(v)
      },()=>done())
    });
+   if(alive(n)&&head.state==='unavailable')throw new ClipUnavailable();
    if(!alive(n)||head.state!=='ready'||!Number.isInteger(head.count)||head.count<1||head.count>24)throw Error();
    const aes=await crypto.subtle.unwrapKey('raw',head.wrapped.toUint8Array(),pair.privateKey,{name:'RSA-OAEP'},{name:'AES-GCM'},false,['decrypt']);
    const parts=await Promise.all(Array.from({length:head.count},async(_,i)=>{
