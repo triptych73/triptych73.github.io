@@ -4185,7 +4185,7 @@ function costs(m){
 
  const app=document.documentElement.classList.contains('building-app');
  const pageBox=get('page'),positions=new Map();
- let current='tower',lastActivity='groups',lastSystem='4',programmatic=false;
+ let current='tower',lastActivity='groups',programmatic=false;
  let groupFilter='all',soundFilter='all',typeFilter='',nightOnly=false,reportDay='',refreshGroups=null;
  const expanded=new Map();
  const navState=key=>{
@@ -4207,7 +4207,6 @@ function costs(m){
     if(q('pop').open)q('pop').close();
     current=section;refreshGroups=null;
     if(page==='events')lastActivity=section;
-    if(/^[0-4]$/.test(page))lastSystem=page;
     pageBox.replaceChildren();
     pageBox.hidden=page!=='events'&&page!=='brief';
     pageBox.dataset.section=section;
@@ -4248,7 +4247,8 @@ function costs(m){
     if(!feed){get('signal').textContent='Waiting for reports';return}
     if(key==='events')showActivity(lastActivity);
     else if(key==='brief')brief(reportDay);
-    else appTab(key==='4'?lastSystem:key)
+    else if(key==='4')appTab('0','0',true)
+    else appTab(key)
  }
 
  const favourites=get('stars');
@@ -4291,7 +4291,7 @@ function costs(m){
        if(!safe()||programmatic)return;
        const tab=e.target.closest('[data-page]');
        if(!tab||!/^\d$/.test(tab.dataset.page))return;
-       rememberView();current=lastSystem=tab.dataset.page;
+       rememberView();current=tab.dataset.page;
        pageBox.hidden=true;pageBox.replaceChildren();refreshGroups=null;
        navState(current);window.scrollTo(0,0)
     },true);
