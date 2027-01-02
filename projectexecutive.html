@@ -889,7 +889,7 @@ function planEnd(x){
 </div>
 </div></div>
 <div id="tp-state" role="status">Administrator sign-in required for pictures.</div>
-<div class="tp-bottom"><span id="tp-closure">Checking sounds</span><button id="tp-history">Door log ↗</button></div>
+<div class="tp-bottom"><span id="tp-closure">Checking sounds</span><button id="tp-history">Door log →</button></div>
 </section>
 </div></div><div id="bm-tools"><dialog id="dc-box" aria-label="Front door recordings">
 <style>
@@ -4620,7 +4620,12 @@ function recap(p,d){
  meterWatch.observe(host,{attributes:true,attributeFilter:['data-wait']});
  window.addEventListener('offline',resyncCost);
  document.addEventListener('visibilitychange',resyncCost);
- const events={'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
+ const events={'tower-door-log':e=>{
+    if(!safe()||!feed)return;
+    e.preventDefault();
+    positions.delete('sounds');
+    review()
+ },'tower-feed':update,'tower-people':visitor,'tower-clips':media,'tower-release':release};
  for(const [k,f] of Object.entries(events))host.addEventListener(k,f);
  update();
  return ()=>{gone=true;meterWatch.disconnect();window.removeEventListener("offline",resyncCost);document.removeEventListener("visibilitychange",resyncCost);pageBox?.replaceChildren();refreshGroups=null;expanded.clear();positions.clear();recentSignals.clear();recentImpacts.clear();stopOrbit();releasePast();q('pop').removeEventListener('close',releasePast);clearRecap();q('pop').removeEventListener('close',clearRecap);feed=null;host.towerFeed=null;people=[];visits=[];bells=[];clips=[];for(const [k,f] of Object.entries(events))host.removeEventListener(k,f)}
@@ -5325,8 +5330,9 @@ const scenes={
    }
  };
  q('history').onclick=()=>{
-    const ctl=document.getElementById('building-controls');ctl.open=true;
-    document.getElementById('eufy-widget-container').scrollIntoView({block:'center',behavior:'smooth'});
+    if(!owner||closed)return;
+    if(!host.dispatchEvent(new Event('tower-door-log',{cancelable:true})))return;
+    q('closure').textContent='Door log is loading. Try again shortly.'
  };
  q('live').onclick=()=>{if(owner&&!closed)window.entranceViewer()};
  const sub=db.collection('helvar_devices').orderBy('addr').onSnapshot({includeMetadataChanges:true},snap=>{
@@ -5533,7 +5539,18 @@ const sharing=store+'.sync',syncButton=document.getElementById('td-sync');
     const canvas=document.createElement('canvas');canvas.width=canvas.height=160;button.append(canvas);
     const img=new Image();
     img.onload=()=>{
-      const w=img.naturalWidth,h=img.naturalHeight,[x,y,z]=e.box||[.5,h>w?.29:.5,1];
+      const w=img.naturalWidth,full=img.naturalHeight;
+      // Only crop unboxed dual-view previews with a dark dividing strip.
+      let h=full;
+      if(!e.box&&full/w>1.32&&full/w<1.43){
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,Math.floor(full*.535),w,2,0,0,160,1);
+        const row=ctx.getImageData(0,0,160,1).data;
+        let dark=0;
+        for(let j=0;j<row.length;j+=4)if(Math.max(row[j],row[j+1],row[j+2])<28)dark++;
+        if(dark>=154)h=Math.floor(full*.49)
+      }
+      const [x,y,z]=e.box||[.5,h>w?.29:.5,1];
       const side=Math.min(w,h,Math.max(36,z*Math.min(w,h)));
       const start=(v,n)=>Math.max(0,Math.min(n-side,v*n-side/2));
       canvas.getContext('2d').drawImage(img,start(x,w),start(y,h),side,side,0,0,160,160);
